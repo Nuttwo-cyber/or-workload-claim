@@ -438,19 +438,18 @@
     }
     .wt-table--compact thead th { background-color: #ffffff; border-color: #222222; }
     .wt-table thead th.wt-col-idx { font-size: 9.5px !important; padding: 0 !important; letter-spacing: -0.2px; }
-    .wt-table thead tr.wt-hdr-row-1 th { font-size: 11px; padding: 1px; }
-    .wt-table thead tr.wt-hdr-row-2 th { font-size: 10px; padding: 1px; }
-    .wt-table thead tr.wt-hdr-row-3 th { border-bottom: 1.5px solid #0f172a; font-size: 8px !important; letter-spacing: -0.25px; font-weight: 600; padding: 0 !important; white-space: nowrap; }
+    .wt-table thead tr.wt-hdr-row-1 th { height: 22px; line-height: 20px; font-size: var(--part-table-header-fs, 12.5px); padding: 2px 1px !important; }
+    .wt-table thead tr.wt-hdr-row-3 th { height: 22px; line-height: 20px; border-bottom: 1.5px solid #000000; font-size: var(--part-table-header-fs, 11px) !important; letter-spacing: -0.25px; font-weight: 600; padding: 2px 1px !important; white-space: nowrap; }
     .wt-table thead tr.wt-hdr-row-3 th.wt-col-oncall {
-      font-size: 7.5px !important;
+      font-size: 8.5px !important;
       white-space: normal;
       word-spacing: 100vw;
-      line-height: 0.88;
+      line-height: 0.95;
+      padding: 1px 0 !important;
     }
-    .wt-table--compact thead tr.wt-hdr-row-1 th { font-size: calc(var(--part-table-header-fs, 9pt) * var(--print-scale, 1)) !important; }
-    .wt-table--compact thead tr.wt-hdr-row-2 th { font-size: calc(var(--part-table-header-fs, 8.5pt) * var(--print-scale, 1)) !important; }
-    .wt-table--compact thead tr.wt-hdr-row-3 th { font-size: calc(var(--part-table-header-fs, 7pt) * var(--print-scale, 1)) !important; padding: 0; }
-    .wt-table--compact thead tr.wt-hdr-row-3 th.wt-col-oncall { font-size: calc(var(--part-table-header-fs, 6.2pt) * var(--print-scale, 1)) !important; }
+    .wt-table--compact thead tr.wt-hdr-row-1 th { height: 16px !important; line-height: 15px !important; padding: 1.5px 0 !important; font-size: calc(var(--part-table-header-fs, 9.5pt) * var(--print-scale, 1)) !important; }
+    .wt-table--compact thead tr.wt-hdr-row-3 th { height: 16px !important; line-height: 15px !important; padding: 1.5px 0 !important; font-size: calc(var(--part-table-header-fs, 8.5pt) * var(--print-scale, 1)) !important; }
+    .wt-table--compact thead tr.wt-hdr-row-3 th.wt-col-oncall { font-size: calc(var(--part-table-header-fs, 6.8pt) * var(--print-scale, 1)) !important; line-height: 0.88 !important; }
 
     .wt-day-clickable { cursor: pointer; transition: background-color 0.12s ease; }
     .wt-day-clickable:hover { background-color: #f1f5f9 !important; }
@@ -483,8 +482,8 @@
     .wt-shift-afternoon,
     .wt-shift-night { background: #ffffff !important; background-color: #ffffff !important; }
 
-    .wt-shift-label { white-space: nowrap; font-size: var(--part-shift-label-fs, 10px) !important; letter-spacing: -0.2px; font-weight: 500; color: #000000; text-align: center; padding: 0 1px !important; }
-    .wt-table--compact .wt-shift-label { font-size: calc(var(--part-shift-label-fs, 8.5pt) * var(--print-scale, 1)) !important; padding: 0 1px !important; }
+    .wt-shift-label { white-space: nowrap; font-size: var(--part-shift-label-fs, 12.5px) !important; letter-spacing: -0.2px; font-weight: 500; color: #000000; text-align: center; padding: 0 2px !important; }
+    .wt-table--compact .wt-shift-label { font-size: calc(var(--part-shift-label-fs, 10pt) * var(--print-scale, 1)) !important; font-weight: 500; padding: 0 2px !important; }
 
     /* 100% Pure Black & White Including Weekends & Holidays */
     .wt-holiday-cell { background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
@@ -588,7 +587,7 @@
     .wt-staff-pos-input { font-size: var(--part-staff-pos-fs, 10.5px); }
     .wt-table .wt-col-name { font-size: var(--part-staff-name-fs, 11px); }
     .wt-table .wt-col-pos { font-size: var(--part-staff-pos-fs, 10.5px); }
-    .wt-table .wt-shift-label { font-size: var(--part-shift-label-fs, 10px) !important; }
+    .wt-table .wt-shift-label { font-size: var(--part-shift-label-fs, 12.5px) !important; }
     .wt-table tbody .wt-col-shift-total { font-size: var(--part-shift-total-fs, 10.5px); }
     .wt-table tbody .wt-col-money-total { font-size: var(--part-money-total-fs, 11px); }
     .wt-table thead th { font-size: var(--part-table-header-fs, inherit); }
@@ -606,8 +605,8 @@
     .wt-table--compact td.wt-col-name { font-size: calc(var(--part-staff-name-fs, 10pt) * var(--print-scale, 1)) !important; padding: 0 2px !important; }
     .wt-col-pos { font-size: var(--part-staff-pos-fs, 10.5px); text-align: left !important; padding: 0 2px !important; white-space: nowrap; overflow: hidden; text-overflow: clip; }
     .wt-table--compact td.wt-col-pos { font-size: calc(var(--part-staff-pos-fs, 9.5pt) * var(--print-scale, 1)) !important; padding: 0 2px !important; }
-    .wt-col-shift { font-size: var(--part-shift-label-fs, 10px); white-space: nowrap; }
-    .wt-table--compact td.wt-col-shift { font-size: calc(var(--part-shift-label-fs, 8.5pt) * var(--print-scale, 1)) !important; }
+    .wt-col-shift { font-size: var(--part-shift-label-fs, 12.5px); white-space: nowrap; }
+    .wt-table--compact td.wt-col-shift { font-size: calc(var(--part-shift-label-fs, 10pt) * var(--print-scale, 1)) !important; }
 
     .wt-col-shift-total {
       font-size: var(--part-shift-total-fs, 10.5px);
@@ -1045,11 +1044,15 @@
       .pp-stage { display: block !important; overflow: visible !important; padding: 0 !important; margin: 0 !important; gap: 0 !important; }
       .pp-sheet {
         width: 100% !important;
-        min-height: auto !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        height: auto !important;
         margin: 0 !important;
         padding: 0 !important;
         border: none !important;
         box-shadow: none !important;
+        box-sizing: border-box !important;
         break-after: page;
         page-break-after: always;
         break-inside: avoid;
@@ -1057,21 +1060,21 @@
       }
       .pp-sheet:last-child { break-after: auto; page-break-after: auto; }
 
-      /* Larger Balanced MemoHeader in Print (11-Staff Layout, A-/A+ & Scale Resizable) */
-      .memo-header { font-size: calc(var(--part-memo-body-fs, 12.5pt) * var(--print-scale, 1)) !important; line-height: 1.16 !important; margin: 0 0 3px 0 !important; padding: 0 !important; background: #ffffff !important; color: #000000 !important; }
-      .memo-top-row { margin-bottom: 0 !important; min-height: 34px !important; }
-      .memo-garuda-img, .memo-garuda-svg { height: 34px !important; width: auto !important; }
-      .memo-title { font-size: calc(var(--part-memo-title-fs, 17pt) * var(--print-scale, 1)) !important; line-height: 1.08 !important; margin: 0 !important; color: #000000 !important; }
-      .memo-row { margin: 0 !important; font-size: calc(var(--part-memo-body-fs, 12.5pt) * var(--print-scale, 1)) !important; line-height: 1.16 !important; }
-      .memo-header input, .memo-header select { font-size: calc(var(--part-memo-body-fs, 12.5pt) * var(--print-scale, 1)) !important; line-height: 1.16 !important; color: #000000 !important; }
+      /* Universal Zero-Overflow Print Fit (<= 156mm for 11 Staff, Safe 7mm 8mm Margins, A-/A+ Resizable) */
+      .memo-header { font-size: calc(var(--part-memo-body-fs, 11.5pt) * var(--print-scale, 1)) !important; line-height: 1.15 !important; margin: 0 0 2px 0 !important; padding: 0 !important; background: #ffffff !important; color: #000000 !important; }
+      .memo-top-row { margin-bottom: 0 !important; min-height: 32px !important; }
+      .memo-garuda-img, .memo-garuda-svg { height: 32px !important; width: auto !important; }
+      .memo-title { font-size: calc(var(--part-memo-title-fs, 16pt) * var(--print-scale, 1)) !important; line-height: 1.06 !important; margin: 0 !important; color: #000000 !important; }
+      .memo-row { margin: 0 !important; font-size: calc(var(--part-memo-body-fs, 11.5pt) * var(--print-scale, 1)) !important; line-height: 1.15 !important; }
+      .memo-header input, .memo-header select { font-size: calc(var(--part-memo-body-fs, 11.5pt) * var(--print-scale, 1)) !important; line-height: 1.15 !important; color: #000000 !important; }
       .memo-checkbox-item { font-size: inherit !important; }
-      .memo-checkbox-box { width: 11.5px !important; height: 11.5px !important; font-size: 10px !important; }
-      .memo-page-label { font-size: 10pt !important; }
-      .canvas-table-section { margin: 2px 0 3px !important; }
+      .memo-checkbox-box { width: 11px !important; height: 11px !important; font-size: 9.5px !important; }
+      .memo-page-label { font-size: 9.5pt !important; }
+      .canvas-table-section { margin: 2px 0 2px !important; }
 
       /* 100% Pure B&W WorkloadTable in Print — Light Inner Gridlines, Crisp Black Outer Borders */
       .wt-scroll-wrapper { overflow: visible !important; border: none !important; background: #ffffff !important; }
-      .wt-table { border-collapse: collapse !important; width: 99.6% !important; margin: 0 auto !important; background: #ffffff !important; }
+      .wt-table { border-collapse: collapse !important; width: 100% !important; max-width: 100% !important; table-layout: fixed !important; margin: 0 auto !important; background: #ffffff !important; }
       .wt-table th, .wt-table td { position: static !important; box-shadow: none !important; padding: 0 1px !important; border: 1px solid #000000 !important; background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
       .wt-table thead tr.wt-hdr-row-3 th.wt-col-sub:not(.wt-day-start),
       .wt-table tbody td.wt-data-cell:not(.wt-day-start) { border-left: 0.5px solid #bfbfbf !important; }
@@ -1092,21 +1095,20 @@
       .wt-table .wt-staff-last td, .wt-table .wt-staff-span-cell { border-bottom: 1px solid #000000 !important; }
       .wt-table td.wt-highlighted, .wt-table td.wt-cell-highlighted { background: #ffff00 !important; background-color: #ffff00 !important; }
       .wt-table thead th.wt-col-idx { font-size: calc(var(--part-table-header-fs, 8.5pt) * var(--print-scale, 1)) !important; padding: 0 !important; }
-      .wt-table thead tr.wt-hdr-row-1 th { height: 13px !important; font-size: calc(var(--part-table-header-fs, 9pt) * var(--print-scale, 1)) !important; line-height: 1 !important; padding: 0 !important; }
-      .wt-table thead tr.wt-hdr-row-2 th { height: 12px !important; font-size: calc(var(--part-table-header-fs, 8.5pt) * var(--print-scale, 1)) !important; line-height: 1 !important; padding: 0 !important; }
-      .wt-table thead tr.wt-hdr-row-3 th { height: 13px !important; font-size: calc(var(--part-table-header-fs, 7pt) * var(--print-scale, 1)) !important; line-height: 0.9 !important; padding: 0 !important; }
-      .wt-table thead tr.wt-hdr-row-3 th.wt-col-oncall { font-size: calc(var(--part-table-header-fs, 6.2pt) * var(--print-scale, 1)) !important; line-height: 0.84 !important; }
-      .wt-table tbody tr { height: 12.5px !important; line-height: 12px !important; }
+      .wt-table thead tr.wt-hdr-row-1 th { height: 16px !important; font-size: calc(var(--part-table-header-fs, 9.5pt) * var(--print-scale, 1)) !important; line-height: 15px !important; padding: 1.5px 0 !important; }
+      .wt-table thead tr.wt-hdr-row-3 th { height: 16px !important; font-size: calc(var(--part-table-header-fs, 8.5pt) * var(--print-scale, 1)) !important; line-height: 15px !important; padding: 1.5px 0 !important; }
+      .wt-table thead tr.wt-hdr-row-3 th.wt-col-oncall { font-size: calc(var(--part-table-header-fs, 6.8pt) * var(--print-scale, 1)) !important; line-height: 0.88 !important; }
+      .wt-table tbody tr { height: 12px !important; line-height: 11.5px !important; }
       .pp-sheet--dense .wt-table tbody tr { height: 9px !important; line-height: 9px !important; }
-      .wt-table tbody td { padding: 0 1px !important; line-height: 12px !important; }
-      .wt-table input.wt-cell-input, .wt-table .wt-cell-value { height: 12px !important; font-size: calc(var(--cell-fs, 8.2pt) * var(--print-scale, 1)) !important; line-height: 12px !important; padding: 0 !important; display: inline-block !important; color: #000000 !important; }
+      .wt-table tbody td { padding: 0 1px !important; line-height: 11.5px !important; }
+      .wt-table input.wt-cell-input, .wt-table .wt-cell-value { height: 11.5px !important; font-size: calc(var(--cell-fs, 8.2pt) * var(--print-scale, 1)) !important; line-height: 11.5px !important; padding: 0 !important; display: inline-block !important; color: #000000 !important; }
       .wt-table input.wt-cell-input.wt-cell--4plus, .wt-table .wt-cell-value.wt-cell--4plus { width: 136% !important; margin-left: -18% !important; font-size: calc(var(--cell-fs, 7.2pt) * var(--print-scale, 1)) !important; letter-spacing: -0.35px !important; transform: scaleX(0.72) !important; transform-origin: center !important; }
       .wt-table input.wt-cell-input.wt-cell--5plus, .wt-table .wt-cell-value.wt-cell--5plus { width: 170% !important; margin-left: -35% !important; font-size: calc(var(--cell-fs, 6.5pt) * var(--print-scale, 1)) !important; letter-spacing: -0.45px !important; transform: scaleX(0.58) !important; transform-origin: center !important; }
       .wt-staff-name-input, .wt-staff-pos-input { border: none !important; background: transparent !important; padding: 0 1px !important; color: #000000 !important; }
       .wt-staff-name-input { font-size: calc(var(--part-staff-name-fs, 10pt) * var(--print-scale, 1)) !important; }
       .wt-staff-pos-input { font-size: calc(var(--part-staff-pos-fs, 9.5pt) * var(--print-scale, 1)) !important; }
       .wt-staff-name-input::-webkit-calendar-picker-indicator, .wt-staff-pos-input::-webkit-calendar-picker-indicator { display: none !important; }
-      .wt-shift-label, td.wt-col-shift { font-size: calc(var(--part-shift-label-fs, 8.5pt) * var(--print-scale, 1)) !important; line-height: 12px !important; color: #000000 !important; }
+      .wt-shift-label, td.wt-col-shift { font-size: calc(var(--part-shift-label-fs, 10pt) * var(--print-scale, 1)) !important; font-weight: 500 !important; padding: 0 2px !important; line-height: 11.5px !important; color: #000000 !important; }
       td.wt-col-idx { font-size: 8.5pt !important; line-height: 1 !important; }
       td.wt-col-name { font-size: calc(var(--part-staff-name-fs, 10pt) * var(--print-scale, 1)) !important; line-height: 1 !important; }
       td.wt-col-pos { font-size: calc(var(--part-staff-pos-fs, 9.5pt) * var(--print-scale, 1)) !important; line-height: 1 !important; }
@@ -1118,14 +1120,14 @@
       .wt-table .wt-holiday-cell { background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
 
       /* Larger Balanced 5-Column SignatureFooter in Print (A-/A+ & Scale Resizable) */
-      .signature-footer, .pp-sheet-footer { margin-top: 8px !important; padding: 2px 6px 0 !important; width: 100% !important; font-size: calc(var(--part-signature-fs, 11.5pt) * var(--print-scale, 1)) !important; line-height: 1.2 !important; color: #000000 !important; }
+      .signature-footer, .pp-sheet-footer { margin-top: 6px !important; padding: 0 4px !important; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; font-size: calc(var(--part-signature-fs, 11pt) * var(--print-scale, 1)) !important; line-height: 1.2 !important; color: #000000 !important; }
       .signature-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 12px !important; width: 100% !important; }
       .signature-block { display: grid !important; grid-template-columns: auto minmax(44px, 1fr) auto !important; row-gap: 1px !important; font-size: inherit !important; line-height: 1.2 !important; }
       .signature-footer input, .sig-input, .sig-name, .sig-role, .sig-prefix, .sig-title, .sig-input-title { font-size: inherit !important; line-height: 1.2 !important; color: #000000 !important; }
       .sig-dots { height: 0.9em !important; }
     }
   </style>
-  <style id="dynamic-page-size">@page { size: legal landscape; margin: 4mm 5mm; }</style>
+  <style id="dynamic-page-size">@page { size: legal landscape; margin: 7mm 8mm; }</style>
 </head>
 <body>
   <div class="app-shell">
@@ -1941,7 +1943,7 @@
         'part:memo-body': 16,
         'part:staff-name': 11,
         'part:staff-pos': 10.5,
-        'part:shift-label': 10,
+        'part:shift-label': 12.5,
         'part:shift-total': 10.5,
         'part:money-total': 11,
         'part:table-header': 10,
@@ -3184,8 +3186,8 @@
       function updateDynamicPageCss() {
         var styleTag = document.getElementById('dynamic-page-size');
         styleTag.textContent = state.paperSize === 'Legal'
-          ? '@page { size: legal landscape; margin: 4mm 5mm; }'
-          : '@page { size: A4 landscape; margin: 4mm 5mm; }';
+          ? '@page { size: legal landscape; margin: 7mm 8mm; }'
+          : '@page { size: A4 landscape; margin: 7mm 8mm; }';
       }
 
       function computeDayRanges(totalDays, splitMode) {
