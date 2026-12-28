@@ -1,0 +1,1272 @@
+/* ==========================================================================
+   OR Workload Compensation Claim — Workload Table & Legal / A4 Print Engine
+   Font Stack: TH Sarabun PSK / TH Sarabun New / THSarabunEmbedded / Sarabun
+   Fit-to-100% Percentage Grid for <= 16 days (Page 1: 1-16, Page 2: 17-end)
+   ========================================================================== */
+
+/* --- Workload Table Container --- */
+.wt-scroll-wrapper {
+  width: 100%;
+  background: #ffffff;
+  position: relative;
+}
+
+.wt-scroll-wrapper--fit,
+.wt-scroll-container--fit {
+  overflow-x: hidden;
+  overflow-y: visible;
+  border: none;
+}
+
+.wt-scroll-wrapper--scrollable {
+  overflow-x: auto;
+  overflow-y: visible;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+}
+
+/* --- Core Table Styles (table-layout: fixed + <colgroup> = ZERO overlap!) --- */
+.wt-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-family: 'TH Sarabun PSK', 'TH Sarabun New', 'THSarabunEmbedded', 'Sarabun', sans-serif;
+  font-size: 11px;
+  line-height: 1.1;
+  color: #111827;
+  background: #ffffff;
+  table-layout: fixed;
+}
+
+.wt-table--scrollable {
+  border-collapse: separate;
+}
+
+.wt-table--compact {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: calc(9.5pt * var(--print-scale, 1));
+  line-height: 1.05;
+  table-layout: fixed;
+}
+
+.wt-table th,
+.wt-table td {
+  border: 0.75px solid #475569;
+  padding: 1px 1px;
+  text-align: center;
+  vertical-align: middle;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.wt-table--scrollable th,
+.wt-table--scrollable td {
+  border: none;
+  border-right: 0.75px solid #475569;
+  border-bottom: 0.75px solid #475569;
+}
+
+.wt-table--scrollable thead tr:first-child th {
+  border-top: 1.25px solid #222222;
+}
+
+.wt-table--scrollable th:first-child,
+.wt-table--scrollable td:first-child {
+  border-left: 1.25px solid #222222;
+}
+
+.wt-table--compact th,
+.wt-table--compact td {
+  border: 0.75px solid #222222;
+  padding: 0 1px;
+}
+
+.wt-table--compact tbody tr {
+  height: 14px;
+}
+
+.pp-sheet--dense .wt-table--compact tbody tr {
+  height: 11px;
+}
+
+/* Header cells */
+.wt-table thead th {
+  background-color: #f8fafc;
+  font-weight: 700;
+  color: #111827;
+  user-select: none;
+}
+
+.wt-table--compact thead th {
+  background-color: #ffffff;
+  border-color: #222222;
+}
+
+.wt-table thead tr.wt-hdr-row-1 th {
+  font-size: var(--part-table-header-fs, 11px);
+  padding: 2px 1px;
+}
+
+.wt-table thead tr.wt-hdr-row-2 th {
+  font-size: var(--part-table-header-fs, 10px);
+  padding: 1px 0;
+}
+
+/* Row 3: OT | work | on call — equal 1:1:1 sub-columns, zero overlap! */
+.wt-table thead tr.wt-hdr-row-3 th {
+  border-bottom: 1.5px solid #222222;
+  font-size: 8px !important;
+  font-weight: 600;
+  letter-spacing: -0.25px;
+  line-height: 0.92;
+  padding: 0 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+.wt-table thead tr.wt-hdr-row-3 th.wt-col-oncall {
+  font-size: 7.5px !important;
+  white-space: normal;
+  word-spacing: 100vw; /* Cleanly stacks "on" above "call" */
+  line-height: 0.88;
+  padding: 0 !important;
+}
+
+.wt-table--compact thead tr.wt-hdr-row-1 th {
+  font-size: calc(9.5pt * var(--print-scale, 1));
+  padding: 1px 0;
+}
+
+.wt-table--compact thead tr.wt-hdr-row-2 th {
+  font-size: calc(8.5pt * var(--print-scale, 1));
+  padding: 0;
+}
+
+.wt-table--compact thead tr.wt-hdr-row-3 th {
+  font-size: calc(7pt * var(--print-scale, 1));
+  padding: 1px 0;
+}
+
+.wt-table--compact thead tr.wt-hdr-row-3 th.wt-col-oncall {
+  font-size: calc(6.5pt * var(--print-scale, 1));
+  white-space: normal;
+  word-spacing: 100vw;
+  line-height: 0.85;
+}
+
+.wt-table thead th.wt-hdr-money {
+  background-color: #f8fafc !important;
+  color: #111827 !important;
+}
+
+.wt-table--compact thead th.wt-hdr-money {
+  background-color: #ffffff !important;
+}
+
+.wt-day-clickable {
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.wt-day-clickable:hover {
+  background-color: #fee2e2 !important;
+}
+
+/* Day group separators (matches Image 2 crisp day boxes) */
+.wt-day-first {
+  border-left: 1.25px solid #222222 !important;
+}
+
+.wt-day-last {
+  border-right: 1.25px solid #222222 !important;
+}
+
+/* Staff block separator (thick black line after 00.00-8.00น. row) */
+.wt-staff-last td {
+  border-bottom: 1.25px solid #222222 !important;
+}
+
+.wt-staff-span-cell {
+  background-color: #ffffff;
+  border-bottom: 1.25px solid #222222 !important;
+}
+
+/* --- Shift Row Tints (Matching Image 2 Exactly) --- */
+.wt-shift-morning {
+  background-color: #edf2f8;
+}
+
+.wt-shift-afternoon {
+  background-color: #ececf4;
+}
+
+.wt-shift-night {
+  background-color: #fae8d8;
+}
+
+.wt-shift-label {
+  white-space: nowrap;
+  font-size: var(--part-shift-label-fs, 10px) !important;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: #111827;
+  text-align: center;
+  padding: 0 1px !important;
+  text-overflow: clip;
+}
+
+.wt-table--compact .wt-shift-label {
+  font-size: var(--part-shift-label-fs, calc(8.5pt * var(--print-scale, 1))) !important;
+  padding: 0 1px !important;
+}
+
+/* --- Weekend & Custom Holiday Red Styling (Matching Image 2) --- */
+.wt-holiday-cell {
+  color: #dc2626 !important;
+  border-color: #dc2626 !important;
+}
+
+.wt-holiday-cell.wt-day-first {
+  border-left: 1.5px solid #dc2626 !important;
+}
+
+.wt-holiday-cell.wt-day-last {
+  border-right: 1.5px solid #dc2626 !important;
+}
+
+.wt-table thead tr:first-child th.wt-holiday-cell {
+  border-top: 1.5px solid #dc2626 !important;
+}
+
+.wt-staff-last td.wt-holiday-cell {
+  border-bottom: 1.5px solid #dc2626 !important;
+}
+
+.wt-holiday-cell input {
+  color: #dc2626 !important;
+}
+
+/* --- Yellow Cell Highlight (Matching Image 2) --- */
+.wt-highlighted {
+  background-color: #ffff00 !important;
+}
+
+.wt-highlighted input {
+  background-color: transparent !important;
+}
+
+/* --- Cell Inputs (Edit Mode — Compact & Crisp) --- */
+.wt-data-cell {
+  overflow: hidden;
+  padding: 0 !important;
+  position: relative;
+}
+
+@media screen {
+  .wt-cell-selected {
+    box-shadow: inset 0 0 0 1.5px #2563eb !important;
+    background-color: rgba(59, 130, 246, 0.16) !important;
+  }
+
+  .wt-part-selected {
+    box-shadow: inset 0 0 0 1.5px #2563eb !important;
+    background-color: rgba(59, 130, 246, 0.12) !important;
+  }
+}
+
+.wt-data-cell--hl-mode {
+  cursor: pointer;
+}
+
+.wt-data-cell--hl-mode:hover {
+  outline: 2px solid #eab308;
+  outline-offset: -2px;
+}
+
+.wt-table input.wt-cell-input,
+.wt-table .wt-cell-value {
+  font-family: 'TH Sarabun PSK', 'TH Sarabun New', 'THSarabunEmbedded', sans-serif !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  text-align: center !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.wt-table input.wt-cell-input {
+  display: block;
+  height: 18px;
+  outline: none;
+  background: transparent;
+  font-size: var(--cell-fs, 10px) !important;
+  letter-spacing: -0.2px;
+  transform: none;
+  color: inherit;
+}
+
+/* 4-digit & 5-digit un-clipped wide inner box scaled back into 100% cell width */
+.wt-table input.wt-cell-input.wt-cell--4plus {
+  width: 136% !important;
+  margin-left: -18% !important;
+  font-size: var(--cell-fs, 9px) !important;
+  letter-spacing: -0.35px !important;
+  transform: scaleX(0.72) !important;
+  transform-origin: center !important;
+}
+
+.wt-table input.wt-cell-input.wt-cell--5plus {
+  width: 170% !important;
+  margin-left: -35% !important;
+  font-size: var(--cell-fs, 8.5px) !important;
+  letter-spacing: -0.45px !important;
+  transform: scaleX(0.58) !important;
+  transform-origin: center !important;
+}
+
+.wt-table input.wt-cell-input:focus {
+  outline: 1.5px solid #2563eb !important;
+  outline-offset: -1.5px !important;
+  background: rgba(37, 99, 235, 0.08) !important;
+  box-shadow: none !important;
+}
+
+.wt-data-cell--hl-mode .wt-cell-input {
+  cursor: pointer;
+  pointer-events: none;
+}
+
+.wt-table .wt-cell-value {
+  display: inline-block;
+  font-size: var(--cell-fs, calc(8.2pt * var(--print-scale, 1))) !important;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  line-height: 1.1;
+}
+
+.wt-table .wt-cell-value.wt-cell--4plus {
+  width: 136% !important;
+  margin-left: -18% !important;
+  font-size: var(--cell-fs, calc(7.2pt * var(--print-scale, 1))) !important;
+  letter-spacing: -0.35px !important;
+  transform: scaleX(0.72) !important;
+  transform-origin: center !important;
+}
+
+.wt-table .wt-cell-value.wt-cell--5plus {
+  width: 170% !important;
+  margin-left: -35% !important;
+  font-size: var(--cell-fs, calc(6.5pt * var(--print-scale, 1))) !important;
+  letter-spacing: -0.45px !important;
+  transform: scaleX(0.58) !important;
+  transform-origin: center !important;
+}
+
+/* Inline Editable Staff Name & Position Inputs */
+.wt-staff-name-input,
+.wt-staff-pos-input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: 'TH Sarabun PSK', 'TH Sarabun New', 'THSarabunEmbedded', 'Sarabun', sans-serif;
+  color: inherit;
+  padding: 1px 2px;
+  margin: 0;
+  box-sizing: border-box;
+  text-align: left;
+  border-radius: 2px;
+  transition: background-color 0.12s ease;
+}
+
+.wt-staff-name-input {
+  font-size: var(--part-staff-name-fs, 11px);
+  font-weight: 500;
+}
+
+.wt-staff-pos-input {
+  font-size: var(--part-staff-pos-fs, 10.5px);
+}
+
+.wt-staff-name-input:hover,
+.wt-staff-pos-input:hover {
+  background-color: rgba(37, 99, 235, 0.06);
+}
+
+.wt-staff-name-input:focus,
+.wt-staff-pos-input:focus {
+  background-color: rgba(37, 99, 235, 0.1);
+  outline: 1px solid #2563eb;
+  outline-offset: -1px;
+}
+
+/* ==========================================================================
+   Column Typography & Alignment (Zero Clipping!)
+   ========================================================================== */
+.wt-col-idx {
+  font-size: 10.5px;
+  text-align: center;
+  padding: 0 !important;
+  white-space: nowrap;
+}
+
+.wt-table thead th.wt-col-idx {
+  font-size: 9.5px !important;
+  padding: 0 !important;
+  letter-spacing: -0.2px;
+}
+
+.wt-col-name {
+  font-size: var(--part-staff-name-fs, 11px);
+  text-align: left !important;
+  padding: 0 3px !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+.wt-col-pos {
+  font-size: var(--part-staff-pos-fs, 10.5px);
+  text-align: left !important;
+  padding: 0 2px !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+.wt-col-shift {
+  white-space: nowrap;
+}
+
+.wt-col-shift-total {
+  font-size: var(--part-shift-total-fs, 10.5px);
+  text-align: right !important;
+  padding: 0 2px !important;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+  border-left: 1.25px solid #222222 !important;
+}
+
+.wt-table thead th.wt-col-shift-total {
+  font-size: var(--part-table-header-fs, 10px);
+  text-align: center !important;
+}
+
+.wt-col-money-total {
+  font-size: var(--part-money-total-fs, 11px);
+  background-color: #d9edf7 !important;
+  color: #1d4ed8 !important;
+  font-weight: 700;
+  text-align: right !important;
+  padding: 0 2px !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  border-bottom: 1.25px solid #222222 !important;
+}
+
+.wt-table thead th.wt-col-money-total {
+  font-size: var(--part-table-header-fs, 10.5px);
+  text-align: center !important;
+}
+
+.wt-col-signature {
+  font-size: 10px;
+  background-color: #ffffff;
+  border-bottom: 1.25px solid #222222 !important;
+  border-right: 1.25px solid #222222 !important;
+  white-space: nowrap;
+}
+
+/* Print / Compact Mode Column Font Sizes */
+.wt-table--compact .wt-col-idx {
+  font-size: calc(9pt * var(--print-scale, 1));
+}
+
+.wt-table--compact .wt-col-name {
+  font-size: calc(9.5pt * var(--print-scale, 1));
+  padding: 0 2px !important;
+}
+
+.wt-table--compact .wt-col-pos {
+  font-size: calc(9pt * var(--print-scale, 1));
+  padding: 0 2px !important;
+}
+
+.wt-table--compact .wt-col-shift-total {
+  font-size: calc(9pt * var(--print-scale, 1));
+}
+
+.wt-table--compact .wt-col-money-total {
+  font-size: calc(9.5pt * var(--print-scale, 1));
+}
+
+.wt-table--compact .wt-col-signature {
+  font-size: calc(8.5pt * var(--print-scale, 1));
+}
+
+/* A4 Landscape slightly tighter font scale so 16 days fit cleanly */
+.pp-sheet--a4 .wt-table--compact .wt-col-name {
+  font-size: calc(8.5pt * var(--print-scale, 1));
+}
+
+.pp-sheet--a4 .wt-table--compact .wt-col-pos,
+.pp-sheet--a4 .wt-table--compact .wt-col-idx,
+.pp-sheet--a4 .wt-table--compact .wt-col-shift-total {
+  font-size: calc(8pt * var(--print-scale, 1));
+}
+
+.pp-sheet--a4 .wt-table--compact .wt-shift-label,
+.pp-sheet--a4 .wt-table--compact .wt-cell-value {
+  font-size: calc(7.5pt * var(--print-scale, 1));
+}
+
+.pp-sheet--a4 .wt-table--compact thead tr.wt-hdr-row-3 th {
+  font-size: calc(6.2pt * var(--print-scale, 1));
+}
+
+.pp-sheet--a4 .wt-table--compact thead tr.wt-hdr-row-3 th.wt-col-oncall {
+  font-size: calc(5.8pt * var(--print-scale, 1));
+}
+
+.wt-zero-muted {
+  color: #94a3b8;
+}
+
+.wt-table--compact .wt-zero-muted {
+  color: #475569;
+}
+
+/* ==========================================================================
+   Scrollable Full-Month (> 16 days) Fixed Pixel Widths & Sticky Columns ONLY
+   (Disabled in <= 16 day fit mode so NO days are ever hidden!)
+   Left:  idx(29) + name(150) + pos(74) + shift(60) -> 0 / 29 / 179 / 253
+   Right: shift-total(58) + money-total(62) + sig(48) -> 110 / 48 / 0
+   ========================================================================== */
+.wt-table--scrollable .wt-col-idx { width: 29px; }
+.wt-table--scrollable .wt-col-name { width: 150px; }
+.wt-table--scrollable .wt-col-pos { width: 74px; }
+.wt-table--scrollable .wt-col-shift { width: 60px; }
+.wt-table--scrollable .wt-col-ot { width: 19px; }
+.wt-table--scrollable .wt-col-work { width: 19px; }
+.wt-table--scrollable .wt-col-oncall { width: 19px; }
+.wt-table--scrollable .wt-col-shift-total { width: 58px; }
+.wt-table--scrollable .wt-col-money-total { width: 62px; }
+.wt-table--scrollable .wt-col-signature { width: 48px; }
+
+.wt-table--scrollable .wt-sticky-idx {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+}
+
+.wt-table--scrollable .wt-sticky-name {
+  position: sticky;
+  left: 29px;
+  z-index: 3;
+}
+
+.wt-table--scrollable .wt-sticky-pos {
+  position: sticky;
+  left: 179px;
+  z-index: 3;
+}
+
+.wt-table--scrollable .wt-sticky-shift {
+  position: sticky;
+  left: 253px;
+  z-index: 3;
+  box-shadow: 2px 0 4px -1px rgba(15, 23, 42, 0.12);
+}
+
+.wt-table--scrollable .wt-sticky-shift-total {
+  position: sticky;
+  right: 110px;
+  z-index: 3;
+  box-shadow: -2px 0 4px -1px rgba(15, 23, 42, 0.12);
+}
+
+.wt-table--scrollable .wt-sticky-money-total {
+  position: sticky;
+  right: 48px;
+  z-index: 3;
+}
+
+.wt-table--scrollable .wt-sticky-sig {
+  position: sticky;
+  right: 0;
+  z-index: 3;
+}
+
+.wt-table--scrollable thead .wt-sticky-idx,
+.wt-table--scrollable thead .wt-sticky-name,
+.wt-table--scrollable thead .wt-sticky-pos,
+.wt-table--scrollable thead .wt-sticky-shift,
+.wt-table--scrollable thead .wt-sticky-shift-total,
+.wt-table--scrollable thead .wt-sticky-money-total,
+.wt-table--scrollable thead .wt-sticky-sig {
+  z-index: 5;
+  background-color: #f8fafc;
+}
+
+/* Explicitly ensure fit-mode (<=16 days) NEVER uses sticky */
+.wt-table--fit .wt-sticky-idx,
+.wt-table--fit .wt-sticky-name,
+.wt-table--fit .wt-sticky-pos,
+.wt-table--fit .wt-sticky-shift,
+.wt-table--fit .wt-sticky-shift-total,
+.wt-table--fit .wt-sticky-money-total,
+.wt-table--fit .wt-sticky-sig {
+  position: static;
+  box-shadow: none;
+}
+
+/* --- Grand Total Footer Row --- */
+.wt-grand-total-row td {
+  background-color: #f1f5f9;
+  font-weight: 700;
+  border-top: 1.5px solid #222222;
+  border-bottom: 1.5px solid #222222;
+  padding: 3px 4px;
+  font-size: 11px;
+}
+
+.wt-table--compact .wt-grand-total-row td {
+  padding: 1px 3px;
+  font-size: calc(9.5pt * var(--print-scale, 1));
+}
+
+.wt-grand-total-label {
+  text-align: right !important;
+  color: #111827;
+}
+
+.wt-grand-total-amount {
+  background-color: #d9edf7 !important;
+  color: #1d4ed8 !important;
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+}
+
+.wt-table--compact .wt-grand-total-amount {
+  font-size: calc(9.5pt * var(--print-scale, 1));
+}
+
+/* ==========================================================================
+   Print Preview Modal & Visual Sheet Cards (Screen View)
+   ========================================================================== */
+.pp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background-color: #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: 'TH Sarabun PSK', 'TH Sarabun New', 'THSarabunEmbedded', 'Sarabun', sans-serif;
+}
+
+.pp-toolbar {
+  flex: 0 0 auto;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  z-index: 10;
+  font-family: 'Sarabun', 'TH Sarabun PSK', sans-serif;
+}
+
+.pp-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.pp-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pp-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #e2e8f0;
+}
+
+.pp-select {
+  background: #1e293b;
+  color: #ffffff;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-family: 'Sarabun', 'TH Sarabun PSK', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pp-select:focus {
+  outline: 2px solid #38bdf8;
+  border-color: #38bdf8;
+}
+
+.pp-range {
+  width: 90px;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+
+.pp-badge {
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #93c5fd;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.pp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: none;
+  font-family: 'Sarabun', 'TH Sarabun PSK', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.pp-btn--primary {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.pp-btn--primary:hover {
+  background: #1d4ed8;
+}
+
+.pp-btn--secondary {
+  background: #334155;
+  color: #f8fafc;
+}
+
+.pp-btn--secondary:hover {
+  background: #475569;
+}
+
+.pp-stage {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+/* Visual Paper Sheets (Exact Legal & A4 Landscape Dimensions) */
+.pp-sheet {
+  background: #ffffff;
+  color: #000000;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.28);
+  border: 1px solid #94a3b8;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 5mm 6mm;
+  flex-shrink: 0;
+  font-family: 'TH Sarabun PSK', 'TH Sarabun New', 'THSarabunEmbedded', 'Sarabun', sans-serif;
+}
+
+.pp-sheet--legal {
+  width: 355.6mm;
+  min-height: 215.9mm;
+}
+
+.pp-sheet--a4 {
+  width: 297mm;
+  min-height: 210mm;
+}
+
+/* Official Thai Memo Typography inside Print Sheets (Compact 15-row / 2-page Fit) */
+.pp-sheet .memo-header {
+  font-family: 'TH Sarabun PSK', 'TH Sarabun New', 'THSarabunEmbedded', 'Sarabun', sans-serif;
+  font-size: calc(11pt * var(--print-scale, 1));
+  line-height: 1.15;
+  margin-bottom: 3px;
+}
+
+.pp-sheet .memo-title {
+  font-size: calc(15pt * var(--print-scale, 1));
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.pp-sheet .memo-row {
+  font-size: calc(11pt * var(--print-scale, 1));
+}
+
+.pp-sheet .memo-page-label {
+  font-size: calc(10pt * var(--print-scale, 1));
+}
+
+.pp-sheet .signature-footer {
+  font-family: 'TH Sarabun PSK', 'TH Sarabun New', 'THSarabunEmbedded', 'Sarabun', sans-serif;
+  font-size: calc(10.5pt * var(--print-scale, 1));
+  line-height: 1.15;
+}
+
+.pp-sheet-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pp-range-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: calc(9.5pt * var(--print-scale, 1));
+  color: #1e293b;
+  margin-bottom: 1px;
+  font-weight: 700;
+}
+
+.pp-sheet-footer {
+  margin-top: 4px;
+}
+
+/* ==========================================================================
+   @media print — Exact Single-Sheet Fit (15 Staff <= 174mm) for Direct Ctrl+P
+   AND PrintPreview on Legal Landscape & A4 Landscape
+   ========================================================================== */
+@page {
+  size: legal landscape;
+  margin: 4mm 5mm;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    box-sizing: border-box !important;
+  }
+
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    font-family: 'TH Sarabun PSK', 'TH Sarabun New', 'THSarabunEmbedded', 'Sarabun', sans-serif !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Hide UI chrome, toolbars, scrollbars & date picker icons */
+  .no-print,
+  .pp-toolbar,
+  .top-toolbar,
+  .app-toolbar,
+  .modal-backdrop,
+  .date-picker-native-btn {
+    display: none !important;
+  }
+
+  /* Hide empty input placeholders in print so blank fields/signatures look clean */
+  input::placeholder,
+  textarea::placeholder {
+    color: transparent !important;
+    opacity: 0 !important;
+  }
+
+  /* Prevent closed overlay from leaking into direct Ctrl+P */
+  body:not(.print-preview-open) .pp-overlay {
+    display: none !important;
+  }
+
+  /* Direct Ctrl+P reset: make .workspace-main & .document-canvas fit 100% width with zero right-edge clip */
+  body:not(.print-preview-open) .workspace-main {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  body:not(.print-preview-open) .document-canvas {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body:not(.print-preview-open) .canvas-table-section {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  /* When PrintPreview is open (rendered inside .app-shell), print ONLY .pp-overlay */
+  body.print-preview-open .app-shell > :not(.pp-overlay),
+  body.print-preview-open .workspace-main {
+    display: none !important;
+  }
+
+  body.print-preview-open .pp-overlay {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+    height: auto !important;
+    width: 100% !important;
+  }
+
+  .pp-stage {
+    display: block !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0 !important;
+  }
+
+  .pp-sheet {
+    width: 100% !important;
+    min-height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    break-after: page;
+    page-break-after: always;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .pp-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  /* --- Compressed MemoHeader in Print (~68px total, fits 100% scale with Chrome headers/footers) --- */
+  .memo-header {
+    font-size: 10pt !important;
+    line-height: 1.06 !important;
+    margin: 0 0 2px 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  .memo-top-row {
+    margin-bottom: 0 !important;
+    min-height: 24px !important;
+  }
+
+  .memo-garuda-svg,
+  .memo-garuda-img {
+    height: 24px !important;
+    width: auto !important;
+  }
+
+  .memo-title {
+    font-size: 13pt !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+  }
+
+  .memo-row {
+    font-size: 10pt !important;
+    line-height: 1.06 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+
+  .memo-page-label {
+    font-size: 9pt !important;
+  }
+
+  .memo-header input,
+  .memo-header select {
+    border: none !important;
+    border-bottom: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    height: auto !important;
+    font-size: inherit !important;
+    line-height: 1.06 !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    color: #000000 !important;
+  }
+
+  /* --- Compressed WorkloadTable in Print (<= 158mm total height at 100% scale!) --- */
+  .wt-scroll-wrapper,
+  .wt-scroll-wrapper--fit,
+  .wt-scroll-container--fit {
+    overflow: visible !important;
+    border: none !important;
+    width: 100% !important;
+  }
+
+  .wt-table {
+    width: 99.6% !important;
+    margin: 0 auto !important;
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+  }
+
+  .wt-table th,
+  .wt-table td {
+    position: static !important;
+    box-shadow: none !important;
+    border: 0.75px solid #222222 !important;
+    padding: 0 1px !important;
+  }
+
+  /* Preserve red weekend/holiday borders & text in print */
+  .wt-table .wt-holiday-cell {
+    color: #dc2626 !important;
+    border-color: #dc2626 !important;
+  }
+
+  .wt-table .wt-holiday-cell.wt-day-first {
+    border-left: 1.25px solid #dc2626 !important;
+  }
+
+  .wt-table .wt-holiday-cell.wt-day-last {
+    border-right: 1.25px solid #dc2626 !important;
+  }
+
+  .wt-table thead tr:first-child th.wt-holiday-cell {
+    border-top: 1.25px solid #dc2626 !important;
+  }
+
+  .wt-table .wt-staff-last td.wt-holiday-cell {
+    border-bottom: 1.25px solid #dc2626 !important;
+  }
+
+  .wt-table thead tr.wt-hdr-row-1 th {
+    height: 11px !important;
+    font-size: 8.5pt !important;
+    line-height: 0.95 !important;
+    padding: 0 !important;
+  }
+
+  .wt-table thead tr.wt-hdr-row-2 th {
+    height: 10px !important;
+    font-size: 7.8pt !important;
+    line-height: 0.95 !important;
+    padding: 0 !important;
+  }
+
+  .wt-table thead tr.wt-hdr-row-1 th.wt-col-idx {
+    font-size: 8pt !important;
+    padding: 0 !important;
+    letter-spacing: -0.2px !important;
+  }
+
+  .wt-table thead tr.wt-hdr-row-3 th {
+    height: 12px !important;
+    font-size: 6.5pt !important;
+    line-height: 0.85 !important;
+    padding: 0 !important;
+  }
+
+  .wt-table thead tr.wt-hdr-row-3 th.wt-col-oncall {
+    font-size: 6pt !important;
+    line-height: 0.82 !important;
+  }
+
+  .wt-table tbody tr {
+    height: 9.4px !important;
+    line-height: 9px !important;
+  }
+
+  .pp-sheet--dense .wt-table tbody tr {
+    height: 8.2px !important;
+    line-height: 8px !important;
+  }
+
+  .wt-table tbody td {
+    padding: 0 1px !important;
+    line-height: 9px !important;
+  }
+
+  .wt-cell-selected,
+  .wt-part-selected {
+    box-shadow: none !important;
+  }
+
+  .wt-table input.wt-cell-input,
+  .wt-table .wt-cell-value {
+    display: inline-block !important;
+    height: 9px !important;
+    font-size: var(--cell-fs, 7.5pt) !important;
+    line-height: 9px !important;
+    letter-spacing: -0.2px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  .wt-table input.wt-cell-input.wt-cell--4plus,
+  .wt-table .wt-cell-value.wt-cell--4plus {
+    width: 136% !important;
+    margin-left: -18% !important;
+    font-size: var(--cell-fs, 6.8pt) !important;
+    letter-spacing: -0.35px !important;
+    transform: scaleX(0.72) !important;
+    transform-origin: center !important;
+  }
+
+  .wt-table input.wt-cell-input.wt-cell--5plus,
+  .wt-table .wt-cell-value.wt-cell--5plus {
+    width: 170% !important;
+    margin-left: -35% !important;
+    font-size: var(--cell-fs, 6.2pt) !important;
+    letter-spacing: -0.45px !important;
+    transform: scaleX(0.58) !important;
+    transform-origin: center !important;
+  }
+
+  .wt-staff-name-input,
+  .wt-staff-pos-input {
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    color: #000000 !important;
+  }
+
+  .wt-staff-name-input {
+    font-size: var(--part-staff-name-fs, 8.2pt) !important;
+  }
+
+  .wt-staff-pos-input {
+    font-size: var(--part-staff-pos-fs, 8.2pt) !important;
+  }
+
+  .wt-staff-name-input::-webkit-calendar-picker-indicator,
+  .wt-staff-pos-input::-webkit-calendar-picker-indicator {
+    display: none !important;
+    opacity: 0 !important;
+  }
+
+  .wt-shift-label {
+    font-size: var(--part-shift-label-fs, 7.2pt) !important;
+    line-height: 9px !important;
+    letter-spacing: -0.2px !important;
+    padding: 0 1px !important;
+  }
+
+  .wt-col-idx {
+    font-size: 8.2pt !important;
+    line-height: 1 !important;
+  }
+
+  .wt-col-name {
+    font-size: var(--part-staff-name-fs, 8.2pt) !important;
+    line-height: 1 !important;
+  }
+
+  .wt-col-pos {
+    font-size: var(--part-staff-pos-fs, 8.2pt) !important;
+    line-height: 1 !important;
+  }
+
+  .wt-col-shift-total {
+    font-size: var(--part-shift-total-fs, 8.2pt) !important;
+    line-height: 1 !important;
+  }
+
+  .wt-col-money-total {
+    font-size: var(--part-money-total-fs, 8.2pt) !important;
+    line-height: 1 !important;
+  }
+
+  .wt-grand-total-row td {
+    height: 11.5px !important;
+    font-size: 8pt !important;
+    line-height: 11px !important;
+    padding: 0 3px !important;
+  }
+
+  .wt-grand-total-amount {
+    font-size: 8pt !important;
+  }
+
+  .pp-range-banner {
+    font-size: 8pt !important;
+    margin: 0 0 1px 0 !important;
+    line-height: 1 !important;
+  }
+
+  /* --- Compressed 5-Column SignatureFooter in Print (~38px total, ZERO right-edge clip) --- */
+  .signature-footer,
+  .pp-sheet-footer {
+    margin-top: 3px !important;
+    padding: 1px 6px 0 !important;
+    font-size: 8.5pt !important;
+    line-height: 1.08 !important;
+    width: 100% !important;
+  }
+
+  .signature-grid {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+
+  .signature-footer input {
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    height: auto !important;
+    font-size: inherit !important;
+    line-height: 1.12 !important;
+    color: #000000 !important;
+  }
+}
