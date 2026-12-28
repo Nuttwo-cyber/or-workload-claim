@@ -1142,8 +1142,8 @@
 
         <div class="toolbar-controls">
           <div class="form-variant-toggle" role="group" aria-label="เลือกรูปแบบตาราง">
-            <button type="button" class="variant-btn active" data-form-variant="with-oncall">แบบ 1: OT / work / on call</button>
-            <button type="button" class="variant-btn" data-form-variant="no-oncall">แบบ 2: OT / work (ไม่มี on call)</button>
+            <button type="button" class="variant-btn active" data-form-variant="with-oncall">แบบ 1: OT / WL / on call</button>
+            <button type="button" class="variant-btn" data-form-variant="no-oncall">แบบ 2: OT / WL (ไม่มี on call)</button>
           </div>
 
           <div class="control-group">
@@ -1447,7 +1447,7 @@
       ];
       var FIELDS = [
         { key: 'ot', label: 'OT' },
-        { key: 'work', label: 'work' },
+        { key: 'work', label: 'WL' },
         { key: 'oncall', label: 'on call' }
       ];
 
@@ -2285,20 +2285,20 @@
           html += '<col style="width:58px"><col style="width:62px"><col style="width:48px"></colgroup><thead' + hdrSelCls + ' data-select-part="part:table-header" data-select-label="หัวตาราง">';
         } else {
           var nDays = Math.max(1, visibleDays.length);
-          var subPct = (65.6 / (nDays * fCount)).toFixed(4) + '%';
-          html += '<colgroup><col style="width:2.3%"><col style="width:10.6%"><col style="width:5.5%"><col style="width:5.0%">';
+          var subPct = (64.8 / (nDays * fCount)).toFixed(4) + '%';
+          html += '<colgroup><col style="width:2.2%"><col style="width:10.4%"><col style="width:4.5%"><col style="width:4.8%">';
           for (var cg = 0; cg < visibleDays.length; cg++) {
             for (var cf = 0; cf < fCount; cf++) html += '<col style="width:' + subPct + '">';
           }
-          html += '<col style="width:4.3%"><col style="width:3.8%"><col style="width:2.9%"></colgroup><thead' + hdrSelCls + ' data-select-part="part:table-header" data-select-label="หัวตาราง">';
+          html += '<col style="width:4.2%"><col style="width:3.7%"><col style="width:5.4%"></colgroup><thead' + hdrSelCls + ' data-select-part="part:table-header" data-select-label="หัวตาราง">';
         }
 
-        // Header Row 1
+        // Header Row 1 (2-row thead: Day Numbers + OT / WL [| on call], no weekday row)
         html += '<tr class="wt-hdr-row-1">';
-        html += '<th rowspan="3" class="wt-col-idx wt-sticky-idx">ลำดับ</th>';
-        html += '<th rowspan="3" class="wt-col-name wt-sticky-name">ชื่อ - สกุล</th>';
-        html += '<th rowspan="3" class="wt-col-pos wt-sticky-pos">ตำแหน่ง</th>';
-        html += '<th rowspan="3" class="wt-col-shift wt-sticky-shift">เวร</th>';
+        html += '<th rowspan="2" class="wt-col-idx wt-sticky-idx">ลำดับ</th>';
+        html += '<th rowspan="2" class="wt-col-name wt-sticky-name">ชื่อ - สกุล</th>';
+        html += '<th rowspan="2" class="wt-col-pos wt-sticky-pos">ตำแหน่ง</th>';
+        html += '<th rowspan="2" class="wt-col-shift wt-sticky-shift">เวร</th>';
         for (var i = 0; i < visibleDays.length; i++) {
           var d = visibleDays[i];
           var hCls = isHol(d) ? 'wt-holiday-cell' : '';
@@ -2306,21 +2306,12 @@
           var clickAttr = readOnly ? '' : ' data-toggle-holiday="' + d.day + '" title="คลิกเพื่อกำหนด/ยกเลิกวันหยุดนักขัตฤกษ์"';
           html += '<th colspan="' + fCount + '" class="wt-day-first wt-day-last ' + hCls + ' ' + clickCls + '"' + clickAttr + '>' + d.day + '</th>';
         }
-        html += '<th rowspan="3" class="wt-col-shift-total wt-sticky-shift-total">รวมรายเวร</th>';
-        html += '<th rowspan="3" class="wt-col-money-total wt-sticky-money-total">รวมเงิน</th>';
-        html += '<th rowspan="3" class="wt-col-signature wt-sticky-sig">ลายมือชื่อ</th>';
+        html += '<th rowspan="2" class="wt-col-shift-total wt-sticky-shift-total">รวมรายเวร</th>';
+        html += '<th rowspan="2" class="wt-col-money-total wt-sticky-money-total">รวมเงิน</th>';
+        html += '<th rowspan="2" class="wt-col-signature wt-sticky-sig">ลายมือชื่อ</th>';
         html += '</tr>';
 
-        // Header Row 2 (Weekdays)
-        html += '<tr class="wt-hdr-row-2">';
-        for (var j = 0; j < visibleDays.length; j++) {
-          var d2 = visibleDays[j];
-          var hCls2 = isHol(d2) ? 'wt-holiday-cell' : '';
-          html += '<th colspan="' + fCount + '" class="wt-day-first wt-day-last ' + hCls2 + '">' + d2.weekday + '</th>';
-        }
-        html += '</tr>';
-
-        // Header Row 3 (OT | work [| on call])
+        // Header Row 2 (OT | WL [| on call])
         html += '<tr class="wt-hdr-row-3">';
         for (var k = 0; k < visibleDays.length; k++) {
           var d3 = visibleDays[k];
@@ -2533,6 +2524,106 @@
         showToast(clearAll ? 'รีเซ็ตขนาดตัวอักษรทั้งหมดแล้ว' : ('รีเซ็ตขนาด: ' + state.selectedFontLabel), 'info');
       }
 
+      var _fitMeasureCanvas = null;
+      function getFitCtx() {
+        if (!_fitMeasureCanvas) _fitMeasureCanvas = document.createElement('canvas');
+        return _fitMeasureCanvas.getContext('2d');
+      }
+
+      function autoFitTableCells(tableEl) {
+        if (!tableEl) return;
+        var ctx = getFitCtx();
+        if (!ctx) return;
+        var cells = tableEl.querySelectorAll('td.wt-col-name, td.wt-col-pos, td.wt-col-shift, td.wt-col-shift-total, td.wt-col-money-total, thead th');
+        cells.forEach(function (cell) {
+          if (cell.classList.contains('wt-col-oncall')) return;
+          var input = cell.querySelector('input');
+          var target = input || cell;
+          target.style.removeProperty('font-size');
+          if (target !== cell) cell.style.removeProperty('font-size');
+          var availW = cell.clientWidth - 4;
+          if (availW <= 4) return;
+          var text = input ? String(input.value || '').trim() : String(cell.textContent || '').trim();
+          if (!text) return;
+          var cs = window.getComputedStyle(target);
+          var currentPx = parseFloat(cs.fontSize);
+          if (!currentPx || !isFinite(currentPx)) return;
+          ctx.font = (cs.fontWeight || '400') + ' ' + currentPx + 'px ' + (cs.fontFamily || 'sans-serif');
+          var textW = ctx.measureText(text).width;
+          if (textW > availW) {
+            var fitted = Math.max(6.5, Math.floor(currentPx * (availW / textW) * 10) / 10);
+            target.style.setProperty('font-size', fitted + 'px', 'important');
+          }
+        });
+      }
+
+      var MEMO_INPUT_LIMITS = {
+        'memo-input-dept': [260, 680],
+        'memo-input-subject': [200, 460],
+        'memo-input-to': [200, 520],
+        'memo-input-docnum': [140, 360],
+        'memo-input-unit': [70, 220],
+        'memo-input-rolegroup': [50, 160]
+      };
+
+      function sizeMemoInputs(headerEl) {
+        var ctx = getFitCtx();
+        if (!ctx) return;
+        headerEl.querySelectorAll('input.memo-input').forEach(function (inp) {
+          var minW = 80, maxW = 500;
+          Object.keys(MEMO_INPUT_LIMITS).forEach(function (cls) {
+            if (inp.classList.contains(cls)) {
+              minW = MEMO_INPUT_LIMITS[cls][0];
+              maxW = MEMO_INPUT_LIMITS[cls][1];
+            }
+          });
+          var cs = window.getComputedStyle(inp);
+          ctx.font = (cs.fontWeight || '400') + ' ' + (cs.fontSize || '16px') + ' ' + (cs.fontFamily || 'sans-serif');
+          var sample = inp.value || inp.placeholder || '';
+          var w = Math.max(minW, Math.min(maxW, Math.ceil(ctx.measureText(sample).width) + 14));
+          inp.style.width = w + 'px';
+        });
+      }
+
+      function autoFitMemoHeader(headerEl, baseBodySizePx) {
+        if (!headerEl) return;
+        if (baseBodySizePx) {
+          headerEl.style.setProperty('--part-memo-body-fs', baseBodySizePx + 'px');
+        } else {
+          headerEl.style.removeProperty('--part-memo-body-fs');
+        }
+        sizeMemoInputs(headerEl);
+        var rows = headerEl.querySelectorAll('.memo-row');
+        var maxRatio = 1;
+        rows.forEach(function (row) {
+          var cw = row.clientWidth;
+          var sw = row.scrollWidth;
+          if (cw > 0 && sw > cw + 1) {
+            maxRatio = Math.max(maxRatio, sw / cw);
+          }
+        });
+        if (maxRatio > 1.005) {
+          var curPx = parseFloat(window.getComputedStyle(headerEl).fontSize) || 16;
+          var nextPx = Math.max(8, Math.floor((curPx / maxRatio) * 0.98 * 10) / 10);
+          headerEl.style.setProperty('--part-memo-body-fs', nextPx + 'px');
+          sizeMemoInputs(headerEl);
+        }
+      }
+
+      function runAutoFitMain() {
+        var customFs = (state.doc && state.doc.customFontSizes) || {};
+        autoFitMemoHeader(document.querySelector('#memo-header-root header.memo-header'), customFs['part:memo-body']);
+        autoFitTableCells(document.querySelector('#workload-table-root table.wt-table'));
+      }
+
+      function runAutoFitPrintPreview() {
+        var customFs = (state.doc && state.doc.customFontSizes) || {};
+        document.querySelectorAll('#pp-stage .pp-sheet').forEach(function (sheet) {
+          autoFitMemoHeader(sheet.querySelector('header.memo-header'), customFs['part:memo-body']);
+          autoFitTableCells(sheet.querySelector('table.wt-table'));
+        });
+      }
+
       function renderAll() {
         renderToolbarState();
         renderFontToolbar();
@@ -2540,7 +2631,15 @@
         document.getElementById('memo-header-root').innerHTML = buildMemoHeaderHtml(state.doc.header, getActivePageLabel(), false, customFs);
         document.getElementById('workload-table-root').innerHTML = buildWorkloadTableHtml(state.doc, { readOnly: false, compact: false, dayRange: getActiveDayRange() });
         document.getElementById('signature-footer-root').innerHTML = buildSignatureFooterHtml(state.doc.signatures, false, customFs);
+        runAutoFitMain();
       }
+
+      window.addEventListener('resize', function () {
+        runAutoFitMain();
+        if (document.body.classList.contains('print-preview-open')) {
+          runAutoFitPrintPreview();
+        }
+      });
 
       document.getElementById('btn-font-dec').addEventListener('click', function () { adjustSelectedFontSize(-0.5); });
       document.getElementById('btn-font-inc').addEventListener('click', function () { adjustSelectedFontSize(0.5); });
@@ -2654,6 +2753,8 @@
         if (!field) return;
         state.doc.header[field] = e.target.value;
         persistDoc();
+        var customFs = (state.doc && state.doc.customFontSizes) || {};
+        autoFitMemoHeader(memoRoot.querySelector('header.memo-header'), customFs['part:memo-body']);
       });
       memoRoot.addEventListener('change', function (e) {
         var checkKey = e.target.getAttribute('data-header-check');
@@ -3163,6 +3264,7 @@
         });
 
         document.getElementById('pp-stage').innerHTML = html;
+        runAutoFitPrintPreview();
       }
 
       document.getElementById('btn-print-preview').addEventListener('click', function () {
