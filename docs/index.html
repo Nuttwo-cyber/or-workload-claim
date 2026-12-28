@@ -89,6 +89,28 @@
       flex-wrap: wrap;
     }
 
+    .form-variant-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: #e2e8f0;
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .variant-btn {
+      border: none;
+      background: transparent;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .variant-btn:hover { color: #0f172a; }
+    .variant-btn.active { background: #ffffff; color: var(--color-primary); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); }
+
     .control-group {
       display: inline-flex;
       align-items: center;
@@ -245,11 +267,11 @@
     .canvas-table-section { margin: 6px 0 12px; }
 
     /* ================= Official Thai Memo Header (Image 1 Proportions) ================= */
-    .memo-header { color: #111111; font-family: var(--font-thai); font-size: 14px; line-height: 1.3; }
-    .memo-top-row { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; margin-bottom: 1px; }
+    .memo-header { color: #111111; font-family: var(--font-thai); font-size: var(--part-memo-body-fs, 16px); line-height: 1.3; }
+    .memo-top-row { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; margin-bottom: 1px; }
     .memo-garuda-wrap { display: flex; align-items: flex-start; justify-content: flex-start; }
-    .memo-garuda-img, .memo-garuda-svg { height: 38px; width: auto; display: block; object-fit: contain; }
-    .memo-title { margin: 0; text-align: center; font-size: 20px; font-weight: 700; letter-spacing: 0.3px; color: #000000; line-height: 1.15; }
+    .memo-garuda-img, .memo-garuda-svg { height: 46px; width: auto; display: block; object-fit: contain; }
+    .memo-title { margin: 0; text-align: center; font-size: var(--part-memo-title-fs, 24px); font-weight: 700; letter-spacing: 0.3px; color: #000000; line-height: 1.15; }
     .memo-row { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; flex-wrap: nowrap; }
     .memo-row-dept { justify-content: flex-start; gap: 28px; }
     .memo-field { display: inline-flex; align-items: center; gap: 5px; }
@@ -263,7 +285,7 @@
       border-bottom: 1px dashed #94a3b8;
       background: transparent;
       padding: 0 3px;
-      font-size: 14px;
+      font-size: inherit;
       line-height: 1.25;
       color: #000000;
       outline: none;
@@ -276,7 +298,7 @@
       border-bottom: 1px dashed #94a3b8;
       background: transparent;
       font-family: var(--font-thai);
-      font-size: 14px;
+      font-size: inherit;
       color: #000000;
       padding: 0 2px;
       cursor: pointer;
@@ -284,7 +306,7 @@
     }
     .memo-inline-select:hover { background: #f8fafc; }
     .memo-inline-select:focus { border-bottom: 1.5px solid var(--color-primary); background: #f0fdfa; }
-    .memo-inline-select-bold { font-weight: 700; font-size: 13.5px; }
+    .memo-inline-select-bold { font-weight: 700; font-size: inherit; }
     .memo-calendar-btn { width: 20px; height: 20px; border: none; background: transparent; cursor: pointer; padding: 0; margin-left: 2px; opacity: 0.7; }
     .memo-calendar-btn:hover { opacity: 1; }
     .memo-clear-date-btn {
@@ -307,11 +329,11 @@
     .memo-input-docnum { width: 180px; }
     .memo-input-subject { width: 280px; }
     .memo-input-to { width: 280px; }
-    .memo-input-unit { width: 88px; }
-    .memo-input-rolegroup { width: 64px; }
+    .memo-input-unit { width: 96px; }
+    .memo-input-rolegroup { width: 68px; }
 
     .memo-checkboxes { display: inline-flex; align-items: center; gap: 14px; flex-wrap: nowrap; margin-left: 14px; }
-    .memo-checkbox-item { display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; color: #111111; user-select: none; white-space: nowrap; }
+    .memo-checkbox-item { display: inline-flex; align-items: center; gap: 4px; font-size: inherit; color: #111111; user-select: none; white-space: nowrap; }
     .memo-checkbox-interactive { cursor: pointer; }
     .memo-checkbox-native { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
     .memo-checkbox-box {
@@ -327,20 +349,20 @@
       background: #ffffff;
       flex-shrink: 0;
     }
-    .memo-page-label { margin-left: auto; font-size: 12.5px; color: #334155; white-space: nowrap; }
-    .memo-row-body-intro { margin-top: 1px; gap: 5px; flex-wrap: nowrap; white-space: nowrap; font-size: 13.5px; }
+    .memo-page-label { margin-left: auto; font-size: 0.9em; color: #334155; white-space: nowrap; }
+    .memo-row-body-intro { margin-top: 1px; gap: 5px; flex-wrap: nowrap; white-space: nowrap; font-size: inherit; }
     .memo-inline-pad { margin: 0 4px; }
     .memo-intro-text { flex: 1 1 auto; white-space: nowrap; }
     .memo-intro-tail { margin-left: auto; white-space: nowrap; }
 
-    /* Print memo header proportions (15pt title / 11pt body) */
-    .memo-header-readonly { font-size: calc(11pt * var(--print-scale, 1)); line-height: 1.2; }
+    /* Print memo header proportions (17pt title / 12.5pt body — A-/A+ resizable) */
+    .memo-header-readonly { font-size: var(--part-memo-body-fs, calc(12.5pt * var(--print-scale, 1))); line-height: 1.16; }
     .memo-header-readonly .memo-garuda-img, .memo-header-readonly .memo-garuda-svg { height: calc(34px * var(--print-scale, 1)); width: auto; }
-    .memo-header-readonly .memo-title { font-size: calc(15pt * var(--print-scale, 1)); }
-    .memo-header-readonly .memo-checkbox-item { font-size: calc(10.5pt * var(--print-scale, 1)); }
+    .memo-header-readonly .memo-title { font-size: var(--part-memo-title-fs, calc(17pt * var(--print-scale, 1))); line-height: 1.08; }
+    .memo-header-readonly .memo-checkbox-item { font-size: inherit; }
     .memo-header-readonly .memo-checkbox-box { width: 12px; height: 12px; font-size: 10px; }
-    .memo-header-readonly .memo-page-label { font-size: calc(10pt * var(--print-scale, 1)); }
-    .memo-header-readonly .memo-row-body-intro { font-size: calc(10.5pt * var(--print-scale, 1)); }
+    .memo-header-readonly .memo-page-label { font-size: calc(10.5pt * var(--print-scale, 1)); }
+    .memo-header-readonly .memo-row-body-intro { font-size: inherit; }
 
     /* ================= Workload Table (100% Percentage Fit <= 16 days, Zero Clipping) ================= */
     .wt-scroll-wrapper {
@@ -395,7 +417,24 @@
     .wt-table--scrollable th:first-child, .wt-table--scrollable td:first-child { border-left: 1.5px solid #1e293b; }
     .wt-table--compact th, .wt-table--compact td { border: 0.75px solid #222222; padding: 0 1px; }
 
-    .wt-table thead th { background-color: #f8fafc; font-weight: 700; color: #0f172a; user-select: none; }
+    .wt-table thead th,
+    .wt-table thead th.wt-col-idx,
+    .wt-table thead th.wt-col-name,
+    .wt-table thead th.wt-col-pos,
+    .wt-table thead th.wt-col-shift,
+    .wt-table thead th.wt-col-shift-total,
+    .wt-table thead th.wt-col-money-total,
+    .wt-table thead th.wt-col-signature {
+      background: #ffffff !important;
+      background-color: #ffffff !important;
+      font-weight: 700;
+      color: #111827;
+      user-select: none;
+      text-align: center !important;
+      vertical-align: middle !important;
+      padding-left: 1px !important;
+      padding-right: 1px !important;
+    }
     .wt-table--compact thead th { background-color: #ffffff; border-color: #222222; }
     .wt-table thead th.wt-col-idx { font-size: 9.5px !important; padding: 0 !important; letter-spacing: -0.2px; }
     .wt-table thead tr.wt-hdr-row-1 th { font-size: 11px; padding: 1px; }
@@ -420,24 +459,25 @@
     .wt-staff-last td { border-bottom: 1.5px solid #0f172a !important; }
     .wt-staff-span-cell { background-color: #ffffff; border-bottom: 1.5px solid #0f172a !important; }
 
-    /* Shift tints matching Image 2 */
-    .wt-shift-morning { background-color: #edf2f8; }
-    .wt-shift-afternoon { background-color: #ececf4; }
-    .wt-shift-night { background-color: #fae8d8; }
+    /* Pure White Table Rows (Zero Grey Shading on B&W Print) */
+    .wt-table tbody td,
+    .wt-shift-morning,
+    .wt-shift-afternoon,
+    .wt-shift-night { background: #ffffff !important; background-color: #ffffff !important; }
 
     .wt-shift-label { white-space: nowrap; font-size: 10px !important; letter-spacing: -0.2px; font-weight: 500; color: #0f172a; text-align: center; padding: 0 1px !important; }
     .wt-table--compact .wt-shift-label { font-size: calc(7.8pt * var(--print-scale, 1)) !important; padding: 0 1px !important; }
 
-    /* Weekend & Holiday Red Styling */
-    .wt-holiday-cell { color: #dc2626 !important; border-color: #dc2626 !important; }
+    /* Weekend & Holiday Red Styling (Pure White Background) */
+    .wt-holiday-cell { background: #ffffff !important; background-color: #ffffff !important; color: #dc2626 !important; border-color: #dc2626 !important; }
     .wt-holiday-cell.wt-day-first { border-left: 1.5px solid #dc2626 !important; }
     .wt-holiday-cell.wt-day-last { border-right: 1.5px solid #dc2626 !important; }
     .wt-table thead tr:first-child th.wt-holiday-cell { border-top: 1.5px solid #dc2626 !important; }
     .wt-staff-last td.wt-holiday-cell { border-bottom: 1.5px solid #dc2626 !important; }
     .wt-holiday-cell input { color: #dc2626 !important; }
 
-    /* Yellow Cell Highlight */
-    .wt-highlighted { background-color: #ffff00 !important; }
+    /* Yellow Cell Highlight (Only when explicitly highlighted by user) */
+    .wt-highlighted, .wt-table tbody td.wt-highlighted { background: #ffff00 !important; background-color: #ffff00 !important; }
     .wt-highlighted input { background-color: transparent !important; }
 
     .wt-data-cell { padding: 0 !important; position: relative; overflow: hidden; }
@@ -557,6 +597,8 @@
 
     .wt-col-shift-total {
       font-size: 10.5px;
+      background: #ffffff !important;
+      background-color: #ffffff !important;
       text-align: right !important;
       padding: 0 2px !important;
       font-variant-numeric: tabular-nums;
@@ -569,8 +611,9 @@
 
     .wt-col-money-total {
       font-size: 11px;
-      background-color: #d9edf7 !important;
-      color: #1d4ed8 !important;
+      background: #ffffff !important;
+      background-color: #ffffff !important;
+      color: #111827 !important;
       font-weight: 700;
       text-align: right !important;
       padding: 0 2px !important;
@@ -614,10 +657,12 @@
     .wt-table--scrollable thead .wt-sticky-shift,
     .wt-table--scrollable thead .wt-sticky-shift-total,
     .wt-table--scrollable thead .wt-sticky-money-total,
-    .wt-table--scrollable thead .wt-sticky-sig { z-index: 5; background-color: #f8fafc; }
+    .wt-table--scrollable thead .wt-sticky-sig { z-index: 5; background-color: #ffffff; }
 
+    .wt-grand-total-row,
     .wt-grand-total-row td {
-      background-color: #f1f5f9;
+      background: #ffffff !important;
+      background-color: #ffffff !important;
       font-weight: 700;
       border-top: 1.5px solid #0f172a;
       border-bottom: 1.5px solid #0f172a;
@@ -625,10 +670,11 @@
       font-size: 11px;
     }
     .wt-table--compact .wt-grand-total-row td { padding: 1px 3px; font-size: calc(9.5pt * var(--print-scale, 1)); }
-    .wt-grand-total-label { text-align: right !important; color: #0f172a; }
+    .wt-grand-total-label { text-align: right !important; color: #111827; }
     .wt-grand-total-amount {
-      background-color: #d9edf7 !important;
-      color: #1d4ed8 !important;
+      background: #ffffff !important;
+      background-color: #ffffff !important;
+      color: #111827 !important;
       text-align: right !important;
       font-variant-numeric: tabular-nums;
       font-size: 11.5px;
@@ -636,20 +682,20 @@
     .wt-table--compact .wt-grand-total-amount { font-size: calc(9.5pt * var(--print-scale, 1)); }
 
     /* ================= Signature Footer (Dead-Center Under Dotted Line) ================= */
-    .signature-footer { margin-top: 12px; padding: 4px 10px 0; width: 100%; box-sizing: border-box; color: #111111; font-family: var(--font-thai); }
-    .signature-footer-readonly { margin-top: 6px; padding: 2px 6px 0; }
-    .signature-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: 100%; box-sizing: border-box; align-items: start; }
+    .signature-footer { margin-top: 12px; padding: 4px 10px 0; width: 100%; box-sizing: border-box; color: #111111; font-family: var(--font-thai); font-size: var(--part-signature-fs, 15px); }
+    .signature-footer-readonly { margin-top: 8px; padding: 2px 6px 0; font-size: var(--part-signature-fs, calc(11.5pt * var(--print-scale, 1))); line-height: 1.2; }
+    .signature-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; width: 100%; box-sizing: border-box; align-items: start; }
     .signature-block {
       display: grid;
       grid-template-columns: auto minmax(56px, 1fr) auto;
       row-gap: 2px;
       column-gap: 2px;
       align-items: baseline;
-      font-size: 12px;
+      font-size: inherit;
       line-height: 1.25;
       min-width: 0;
     }
-    .signature-footer-readonly .signature-block { font-size: calc(8.5pt * var(--print-scale, 1)); }
+    .signature-footer-readonly .signature-block { font-size: inherit; }
     .sig-prefix { grid-column: 1; white-space: nowrap; font-weight: 500; }
     .sig-dots { grid-column: 2; border-bottom: 1px dotted #333333; height: 1em; width: 100%; display: block; }
     .sig-role { grid-column: 3; white-space: nowrap; font-weight: 500; }
@@ -660,7 +706,7 @@
       border: none;
       border-bottom: 1px dashed transparent;
       background: transparent;
-      font-size: 12px;
+      font-size: inherit;
       color: #111111;
       text-align: center;
       padding: 0 1px;
@@ -670,7 +716,7 @@
     .sig-input:focus { border-bottom-color: var(--color-primary); background: #f0fdfa; }
     .sig-input-role { grid-column: 3; width: auto; min-width: 44px; max-width: 96px; text-align: left; font-weight: 500; white-space: nowrap; }
     .sig-input-name { flex-shrink: 0; width: 175px; text-align: center; white-space: nowrap; font-weight: 500; }
-    .sig-input-title { flex-shrink: 0; width: 195px; text-align: center; white-space: nowrap; font-size: 11px; color: #334155; }
+    .sig-input-title { flex-shrink: 0; width: 195px; text-align: center; white-space: nowrap; font-size: 0.92em; color: #334155; }
 
     /* ================= Modals ================= */
     .modal-backdrop {
@@ -997,45 +1043,56 @@
       }
       .pp-sheet:last-child { break-after: auto; page-break-after: auto; }
 
-      /* Vertical compression <= 158mm so Header + 15 staff + Total + Signatures fit 1 sheet at 100% scale */
-      .memo-header { font-size: 10pt !important; line-height: 1.06 !important; margin-bottom: 2px !important; padding-bottom: 0 !important; }
-      .memo-top-row { margin-bottom: 0 !important; }
-      .memo-garuda-img, .memo-garuda-svg { height: 24px !important; width: auto !important; }
-      .memo-title { font-size: 13pt !important; line-height: 1 !important; margin: 0 !important; }
-      .memo-row { margin: 0 !important; font-size: 10pt !important; line-height: 1.06 !important; }
-      .memo-checkbox-item { font-size: 9.5pt !important; }
-      .memo-checkbox-box { width: 10.5px !important; height: 10.5px !important; font-size: 9px !important; }
-      .memo-page-label { font-size: 9pt !important; }
+      /* Larger Balanced MemoHeader in Print (11-Staff Layout, A-/A+ Resizable) */
+      .memo-header { font-size: var(--part-memo-body-fs, 12.5pt) !important; line-height: 1.16 !important; margin: 0 0 3px 0 !important; padding: 0 !important; background: #ffffff !important; }
+      .memo-top-row { margin-bottom: 0 !important; min-height: 34px !important; }
+      .memo-garuda-img, .memo-garuda-svg { height: 34px !important; width: auto !important; }
+      .memo-title { font-size: var(--part-memo-title-fs, 17pt) !important; line-height: 1.08 !important; margin: 0 !important; }
+      .memo-row { margin: 0 !important; font-size: var(--part-memo-body-fs, 12.5pt) !important; line-height: 1.16 !important; }
+      .memo-header input, .memo-header select { font-size: var(--part-memo-body-fs, 12.5pt) !important; line-height: 1.16 !important; color: #000000 !important; }
+      .memo-checkbox-item { font-size: inherit !important; }
+      .memo-checkbox-box { width: 11.5px !important; height: 11.5px !important; font-size: 10px !important; }
+      .memo-page-label { font-size: 10pt !important; }
       .canvas-table-section { margin: 2px 0 3px !important; }
 
-      .wt-scroll-wrapper { overflow: visible !important; border: none !important; }
-      .wt-table { border-collapse: collapse !important; width: 99.6% !important; margin: 0 auto !important; }
-      .wt-table th, .wt-table td { position: static !important; box-shadow: none !important; padding: 0 1px !important; border: 0.75px solid #222222 !important; }
-      .wt-table thead th.wt-col-idx { font-size: 8pt !important; padding: 0 !important; }
-      .wt-table thead tr.wt-hdr-row-1 th { height: 11px !important; font-size: 8pt !important; line-height: 0.95 !important; padding: 0 !important; }
-      .wt-table thead tr.wt-hdr-row-2 th { height: 10px !important; font-size: 7.5pt !important; line-height: 0.95 !important; padding: 0 !important; }
-      .wt-table thead tr.wt-hdr-row-3 th { height: 12px !important; font-size: 6.5pt !important; line-height: 0.88 !important; padding: 0 !important; }
-      .wt-table thead tr.wt-hdr-row-3 th.wt-col-oncall { font-size: 6pt !important; }
-      .wt-table tbody tr { height: 9.4px !important; line-height: 9px !important; }
-      .pp-sheet--dense .wt-table tbody tr { height: 8.2px !important; line-height: 8px !important; }
-      .wt-table input.wt-cell-input, .wt-table .wt-cell-value { height: 9px !important; font-size: var(--cell-fs, 7.5pt) !important; line-height: 9px !important; padding: 0 !important; display: inline-block !important; }
-      .wt-table input.wt-cell-input.wt-cell--4plus, .wt-table .wt-cell-value.wt-cell--4plus { width: 136% !important; margin-left: -18% !important; font-size: var(--cell-fs, 6.8pt) !important; letter-spacing: -0.35px !important; transform: scaleX(0.72) !important; transform-origin: center !important; }
-      .wt-table input.wt-cell-input.wt-cell--5plus, .wt-table .wt-cell-value.wt-cell--5plus { width: 170% !important; margin-left: -35% !important; font-size: var(--cell-fs, 6.2pt) !important; letter-spacing: -0.45px !important; transform: scaleX(0.58) !important; transform-origin: center !important; }
-      .wt-staff-name-input, .wt-staff-pos-input { border: none !important; background: transparent !important; font-size: var(--part-staff-name-fs, 8pt) !important; padding: 0 1px !important; }
-      .wt-staff-pos-input { font-size: var(--part-staff-pos-fs, 8pt) !important; }
+      /* Pure White Crisp B&W WorkloadTable in Print (11 staff = 33 rows) */
+      .wt-scroll-wrapper { overflow: visible !important; border: none !important; background: #ffffff !important; }
+      .wt-table { border-collapse: collapse !important; width: 99.6% !important; margin: 0 auto !important; background: #ffffff !important; }
+      .wt-table th, .wt-table td { position: static !important; box-shadow: none !important; padding: 0 1px !important; border: 0.75px solid #000000 !important; background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
+      .wt-table td.wt-highlighted, .wt-table td.wt-cell-highlighted { background: #ffff00 !important; background-color: #ffff00 !important; }
+      .wt-table thead th.wt-col-idx { font-size: 8.5pt !important; padding: 0 !important; }
+      .wt-table thead tr.wt-hdr-row-1 th { height: 13px !important; font-size: 9pt !important; line-height: 1 !important; padding: 0 !important; }
+      .wt-table thead tr.wt-hdr-row-2 th { height: 12px !important; font-size: 8.5pt !important; line-height: 1 !important; padding: 0 !important; }
+      .wt-table thead tr.wt-hdr-row-3 th { height: 13px !important; font-size: 7pt !important; line-height: 0.9 !important; padding: 0 !important; }
+      .wt-table thead tr.wt-hdr-row-3 th.wt-col-oncall { font-size: 6.2pt !important; line-height: 0.84 !important; }
+      .wt-table tbody tr { height: 12.5px !important; line-height: 12px !important; }
+      .pp-sheet--dense .wt-table tbody tr { height: 9px !important; line-height: 9px !important; }
+      .wt-table tbody td { padding: 0 1px !important; line-height: 12px !important; }
+      .wt-table input.wt-cell-input, .wt-table .wt-cell-value { height: 12px !important; font-size: var(--cell-fs, 8.2pt) !important; line-height: 12px !important; padding: 0 !important; display: inline-block !important; color: #000000 !important; }
+      .wt-table .wt-holiday-cell input.wt-cell-input, .wt-table .wt-holiday-cell .wt-cell-value { color: #dc2626 !important; }
+      .wt-table input.wt-cell-input.wt-cell--4plus, .wt-table .wt-cell-value.wt-cell--4plus { width: 136% !important; margin-left: -18% !important; font-size: var(--cell-fs, 7.2pt) !important; letter-spacing: -0.35px !important; transform: scaleX(0.72) !important; transform-origin: center !important; }
+      .wt-table input.wt-cell-input.wt-cell--5plus, .wt-table .wt-cell-value.wt-cell--5plus { width: 170% !important; margin-left: -35% !important; font-size: var(--cell-fs, 6.5pt) !important; letter-spacing: -0.45px !important; transform: scaleX(0.58) !important; transform-origin: center !important; }
+      .wt-staff-name-input, .wt-staff-pos-input { border: none !important; background: transparent !important; font-size: var(--part-staff-name-fs, 8.8pt) !important; padding: 0 1px !important; color: #000000 !important; }
+      .wt-staff-pos-input { font-size: var(--part-staff-pos-fs, 8.5pt) !important; }
       .wt-staff-name-input::-webkit-calendar-picker-indicator, .wt-staff-pos-input::-webkit-calendar-picker-indicator { display: none !important; }
-      .wt-shift-label { font-size: 7.2pt !important; line-height: 9px !important; }
-      .wt-col-idx, .wt-col-name, .wt-col-pos, .wt-col-shift-total, .wt-col-money-total, .wt-col-signature { font-size: 8pt !important; line-height: 1 !important; }
-      .wt-grand-total-row td { height: 11.5px !important; font-size: 8pt !important; padding: 0 2px !important; }
-      .wt-table .wt-holiday-cell { color: #dc2626 !important; border-color: #dc2626 !important; }
+      .wt-shift-label { font-size: var(--part-shift-label-fs, 7.8pt) !important; line-height: 12px !important; color: #000000 !important; }
+      .wt-col-idx { font-size: 8.5pt !important; line-height: 1 !important; }
+      .wt-col-name { font-size: var(--part-staff-name-fs, 8.8pt) !important; line-height: 1 !important; }
+      .wt-col-pos { font-size: var(--part-staff-pos-fs, 8.5pt) !important; line-height: 1 !important; }
+      .wt-col-shift-total { font-size: var(--part-shift-total-fs, 8.5pt) !important; line-height: 1 !important; color: #000000 !important; }
+      .wt-col-money-total { font-size: var(--part-money-total-fs, 8.8pt) !important; line-height: 1 !important; color: #000000 !important; }
+      .wt-col-signature { font-size: 8.5pt !important; line-height: 1 !important; }
+      .wt-grand-total-row td { height: 14px !important; font-size: 8.8pt !important; line-height: 13px !important; padding: 0 3px !important; background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
+      .wt-grand-total-amount { font-size: 8.8pt !important; background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
+      .wt-table .wt-holiday-cell { background: #ffffff !important; background-color: #ffffff !important; color: #dc2626 !important; border-color: #dc2626 !important; }
       .wt-table .wt-holiday-cell.wt-day-first { border-left: 1.25px solid #dc2626 !important; }
       .wt-table .wt-holiday-cell.wt-day-last { border-right: 1.25px solid #dc2626 !important; }
 
-      .signature-footer { margin-top: 3px !important; padding: 1px 6px 0 !important; width: 100% !important; }
-      .signature-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 6px !important; width: 100% !important; }
-      .signature-block { display: grid !important; grid-template-columns: auto minmax(44px, 1fr) auto !important; row-gap: 1px !important; font-size: 8.5pt !important; line-height: 1.08 !important; }
-      .sig-input, .sig-name, .sig-role, .sig-prefix { font-size: 8.5pt !important; line-height: 1.08 !important; }
-      .sig-title, .sig-input-title { font-size: 8pt !important; line-height: 1.05 !important; }
+      /* Larger Balanced 5-Column SignatureFooter in Print (A-/A+ Resizable) */
+      .signature-footer, .pp-sheet-footer { margin-top: 8px !important; padding: 2px 6px 0 !important; width: 100% !important; font-size: var(--part-signature-fs, 11.5pt) !important; line-height: 1.2 !important; color: #000000 !important; }
+      .signature-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 12px !important; width: 100% !important; }
+      .signature-block { display: grid !important; grid-template-columns: auto minmax(44px, 1fr) auto !important; row-gap: 1px !important; font-size: inherit !important; line-height: 1.2 !important; }
+      .signature-footer input, .sig-input, .sig-name, .sig-role, .sig-prefix, .sig-title, .sig-input-title { font-size: inherit !important; line-height: 1.2 !important; color: #000000 !important; }
       .sig-dots { height: 0.9em !important; }
     }
   </style>
@@ -1055,6 +1112,11 @@
         </div>
 
         <div class="toolbar-controls">
+          <div class="form-variant-toggle" role="group" aria-label="เลือกรูปแบบตาราง">
+            <button type="button" class="variant-btn active" data-form-variant="with-oncall">แบบ 1: OT / work / on call</button>
+            <button type="button" class="variant-btn" data-form-variant="no-oncall">แบบ 2: OT / work (ไม่มี on call)</button>
+          </div>
+
           <div class="control-group">
             <span>📅</span>
             <select id="sel-month" class="toolbar-select" aria-label="เลือกเดือน"></select>
@@ -1088,6 +1150,8 @@
             <span id="font-size-readout" class="font-size-readout">10px</span>
             <button type="button" id="btn-font-inc" class="btn-font-step" title="เพิ่มขนาดตัวอักษร (+0.5px)">A+</button>
             <button type="button" id="btn-font-money-all" class="btn btn-ghost-sm btn-font-all-active" title="เลือกช่องกรอกเงินทั้งหมดในตาราง">เลือกช่องเงินทั้งหมด</button>
+            <button type="button" id="btn-font-memo-body" class="btn btn-ghost-sm" title="เลือกข้อความหัวกระดาษเพื่อปรับขนาดตัวอักษร">หัวกระดาษ</button>
+            <button type="button" id="btn-font-signature" class="btn btn-ghost-sm" title="เลือกส่วนผู้เซ็นรับรองท้ายตารางเพื่อปรับขนาดตัวอักษร">ผู้เซ็นรับรอง</button>
             <button type="button" id="btn-font-reset" class="btn btn-ghost-sm" title="รีเซ็ตขนาดส่วนที่เลือก (กด Shift+คลิก เพื่อรีเซ็ตทั้งหมด)">รีเซ็ตขนาด</button>
           </div>
           <span class="toolbar-divider"></span>
@@ -1155,12 +1219,12 @@
           <label class="pp-control">
             <span>คน/หน้า:</span>
             <select id="pp-staff-per-page" class="pp-select">
-              <option value="15" selected>15 คน/หน้า (มาตรฐาน 2 หน้า)</option>
+              <option value="11" selected>11 คน / หน้า (แนะนำ)</option>
+              <option value="8">8 คน / หน้า</option>
+              <option value="10">10 คน / หน้า</option>
+              <option value="12">12 คน / หน้า</option>
+              <option value="15">15 คน / หน้า</option>
               <option value="all">ทั้งหมดใน 2 หน้า (หน้า 1: 1–16, หน้า 2: 17–สิ้นเดือน)</option>
-              <option value="10">10 คน/หน้า</option>
-              <option value="8">8 คน/หน้า</option>
-              <option value="6">6 คน/หน้า</option>
-              <option value="5">5 คน/หน้า</option>
             </select>
           </label>
 
@@ -1256,6 +1320,14 @@
 
           <div class="sync-card">
             <h3>3. รายการเดือนที่บันทึกไว้บนคลาวด์ (เปิดข้ามเครื่องได้ทันที)</h3>
+            <div id="sync-list-feedback" class="sync-msg" style="margin-bottom:8px;"></div>
+            <div id="sync-bulk-bar" style="display:none;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:#ffffff;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:8px;font-size:13px;">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:#0f172a;">
+                <input type="checkbox" id="sync-select-all-cb" />
+                <span id="sync-select-all-label">เลือกทั้งหมด</span>
+              </label>
+              <button type="button" id="sync-bulk-delete-btn" class="btn btn-danger-outline" disabled>🗑️ ลบที่เลือก (0)</button>
+            </div>
             <div id="sync-remote-months-list" style="font-size:13px;color:#64748b;">
               กรอก URL แล้วกด "โหลดรายการเดือนบนคลาวด์" เพื่อดูข้อมูลที่บันทึกไว้
             </div>
@@ -1421,7 +1493,7 @@
       ];
 
       // Exact verbatim Code.gs for 1-click copy
-      var APPS_SCRIPT_CODE = "/**\n * ============================================================================\n * OR Workload Compensation Claim - Zero-Cost Google Sheets Cloud Backend (v2)\n * ============================================================================\n * วิธีติดตั้ง / อัปเดต (ใช้เวลา 3 นาที ฟรี 100%):\n * 1. สร้าง Google Sheet ใหม่ที่ https://sheets.new (หรือเปิดไฟล์เดิม)\n * 2. ไปที่เมนู ส่วนขยาย (Extensions) -\u003e Apps Script\n * 3. ลบโค้ดเดิมทั้งหมด แล้ววางโค้ดนี้ลงไป กดบันทึก (Ctrl+S)\n * 4. กดปุ่ม \"ทำให้ใช้งานได้\" (Deploy) -\u003e \"การทำให้ใช้งานได้รายการใหม่\" (New deployment)\n *    (หรือ Manage deployments -\u003e แก้ไข -\u003e เวอร์ชันใหม่ เพื่อคง URL เดิมไว้!)\n * 5. เลือกประเภทเป็น \"เว็บแอป\" (Web app)\n *    - ดำเนินการในฐานะ (Execute as): ฉัน (Me)\n *    - ผู้มีสิทธิ์เข้าถึง (Who has access): ทุกคน (Anyone)\n * 6. กด \"ทำให้ใช้งานได้\" (Deploy) และอนุญาตสิทธิ์ แล้วคัดลอก Web App URL ไปวางในแอป\n * ============================================================================\n */\n\nvar DB_SHEET_NAME = \u0027OR_Workload_DB\u0027;\nvar SUMMARY_SHEET_NAME = \u0027Summary_Log\u0027;\nvar CHUNK_SIZE = 45000; // แบ่งคอลัมน์อัตโนมัติเมื่อข้อมูลเกิน 45,000 ตัวอักษร (ขีดจำกัดเซลล์ Google Sheets คือ 50,000)\n\nvar THAI_MONTHS_MAP = [\n  \u0027\u0027,\n  \u0027มกราคม\u0027,\n  \u0027กุมภาพันธ์\u0027,\n  \u0027มีนาคม\u0027,\n  \u0027เมษายน\u0027,\n  \u0027พฤษภาคม\u0027,\n  \u0027มิถุนายน\u0027,\n  \u0027กรกฎาคม\u0027,\n  \u0027สิงหาคม\u0027,\n  \u0027กันยายน\u0027,\n  \u0027ตุลาคม\u0027,\n  \u0027พฤศจิกายน\u0027,\n  \u0027ธันวาคม\u0027\n];\n\nvar ENG_MONTHS_MAP = {\n  jan: \u002701\u0027,\n  feb: \u002702\u0027,\n  mar: \u002703\u0027,\n  apr: \u002704\u0027,\n  may: \u002705\u0027,\n  jun: \u002706\u0027,\n  jul: \u002707\u0027,\n  aug: \u002708\u0027,\n  sep: \u002709\u0027,\n  oct: \u002710\u0027,\n  nov: \u002711\u0027,\n  dec: \u002712\u0027\n};\n\nfunction pad2_(n) {\n  var num = Number(n);\n  return num \u003c 10 ? (\u00270\u0027 + num) : String(num);\n}\n\n/**\n * แปลงค่า id ทุกรูปแบบ (Date object, \"DOC_2569_12\", \"2569-12\", \"Fri Dec 01 2569...\")\n * ให้เป็นรูปแบบมาตรฐาน \"2569-12\" เพื่อใช้เปรียบเทียบและป้องกันแถวซ้ำ\n */\nfunction normalizeId_(val) {\n  if (val === null || val === undefined) return \u0027\u0027;\n  if (Object.prototype.toString.call(val) === \u0027[object Date]\u0027 \u0026\u0026 !isNaN(val.getTime())) {\n    var tz = Session.getScriptTimeZone() || \u0027Asia/Bangkok\u0027;\n    return Utilities.formatDate(val, tz, \u0027yyyy-MM\u0027);\n  }\n  var s = String(val).trim();\n  if (!s) return \u0027\u0027;\n\n  var docMatch = s.match(/^DOC_(\\d{4})_(\\d{1,2})$/i);\n  if (docMatch) {\n    return docMatch[1] + \u0027-\u0027 + pad2_(docMatch[2]);\n  }\n  var ymMatch = s.match(/^(\\d{4})-(\\d{1,2})$/);\n  if (ymMatch) {\n    return ymMatch[1] + \u0027-\u0027 + pad2_(ymMatch[2]);\n  }\n  var isoMatch = s.match(/^(\\d{4})-(\\d{2})-\\d{2}/);\n  if (isoMatch) {\n    return isoMatch[1] + \u0027-\u0027 + isoMatch[2];\n  }\n  var engMatch = s.match(/\\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\s+\\d{1,2}\\s+(\\d{4})\\b/i);\n  if (engMatch) {\n    var mm = ENG_MONTHS_MAP[engMatch[1].toLowerCase()];\n    if (mm) return engMatch[2] + \u0027-\u0027 + mm;\n  }\n  return s;\n}\n\n/**\n * แปลง id เป็นคีย์ข้อความปลอดภัยสำหรับ Google Sheets (\"DOC_2569_12\")\n */\nfunction toSafeCloudId_(val) {\n  var s = String(val || \u0027\u0027).trim();\n  if (!s) return \u0027\u0027;\n  if (/^DOC_/i.test(s)) return s;\n  var norm = normalizeId_(s);\n  var ymMatch = norm.match(/^(\\d{4})-(\\d{1,2})$/);\n  if (ymMatch) {\n    return \u0027DOC_\u0027 + ymMatch[1] + \u0027_\u0027 + pad2_(ymMatch[2]);\n  }\n  return s;\n}\n\n/**\n * สร้างหรือดึงชีตฐานข้อมูลหลัก (OR_Workload_DB)\n */\nfunction getOrCreateDbSheet_() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sheet = ss.getSheetByName(DB_SHEET_NAME);\n  if (!sheet) {\n    sheet = ss.insertSheet(DB_SHEET_NAME);\n    sheet.getRange(1, 1, 1, 4).setValues([[\u0027id\u0027, \u0027updatedAt\u0027, \u0027staffCount\u0027, \u0027jsonPayload\u0027]]);\n    sheet.getRange(1, 1, 1, 4).setFontWeight(\u0027bold\u0027).setBackground(\u0027#e2e8f0\u0027);\n    sheet.setFrozenRows(1);\n  }\n  // บังคับคอลัมน์ A เป็นข้อความล้วนเสมอ ป้องกัน Google Sheets แปลงเป็นวันที่\n  sheet.getRange(\u0027A:A\u0027).setNumberFormat(\u0027@\u0027);\n  return sheet;\n}\n\n/**\n * สร้างหรือดึงชีตสรุปรายการสำหรับอ่านง่าย (Summary_Log)\n */\nfunction getOrCreateSummarySheet_() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sheet = ss.getSheetByName(SUMMARY_SHEET_NAME);\n  if (!sheet) {\n    sheet = ss.insertSheet(SUMMARY_SHEET_NAME);\n    var headers = [\n      \u0027รหัสเดือน (ID)\u0027,\n      \u0027เดือน / ปี (พ.ศ.)\u0027,\n      \u0027หน่วยงาน\u0027,\n      \u0027จำนวนเจ้าหน้าที่ (คน)\u0027,\n      \u0027ยอดเบิกรวมทั้งสิ้น (บาท)\u0027,\n      \u0027อัปเดตล่าสุด\u0027\n    ];\n    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);\n    sheet.getRange(1, 1, 1, headers.length).setFontWeight(\u0027bold\u0027).setBackground(\u0027#dbeafe\u0027);\n    sheet.setFrozenRows(1);\n    sheet.setColumnWidth(1, 130);\n    sheet.setColumnWidth(2, 160);\n    sheet.setColumnWidth(3, 280);\n    sheet.setColumnWidth(4, 150);\n    sheet.setColumnWidth(5, 180);\n    sheet.setColumnWidth(6, 200);\n  }\n  sheet.getRange(\u0027A:A\u0027).setNumberFormat(\u0027@\u0027);\n  return sheet;\n}\n\n/**\n * ส่งผลลัพธ์กลับเป็น JSON\n */\nfunction jsonResponse_(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\n/**\n * คำนวณยอดเงินรวมทั้งสิ้น (บาท) จากข้อมูล doc\n */\nfunction computeTotalBaht_(doc) {\n  var total = 0;\n  if (!doc || !Array.isArray(doc.staff)) return 0;\n  var shifts = [\u0027morning\u0027, \u0027afternoon\u0027, \u0027night\u0027];\n  for (var i = 0; i \u003c doc.staff.length; i++) {\n    var person = doc.staff[i];\n    if (!person || !person.entries) continue;\n    for (var s = 0; s \u003c shifts.length; s++) {\n      var shiftEntries = person.entries[shifts[s]];\n      if (!shiftEntries) continue;\n      var days = Object.keys(shiftEntries);\n      for (var d = 0; d \u003c days.length; d++) {\n        var cell = shiftEntries[days[d]];\n        if (!cell) continue;\n        total += (Number(cell.ot) || 0) + (Number(cell.work) || 0) + (Number(cell.oncall) || 0);\n      }\n    }\n  }\n  return Math.round(total * 100) / 100;\n}\n\n/**\n * อัปเดตตารางสรุป Summary_Log (ป้องกันแถวซ้ำด้วย normalizeId_)\n */\nfunction updateSummaryLog_(id, updatedAt, staffCount, payload) {\n  try {\n    var sheet = getOrCreateSummarySheet_();\n    var normId = normalizeId_(id);\n    var header = (payload \u0026\u0026 payload.header) ? payload.header : {};\n    var monthNum = Number(header.month) || 0;\n    var monthName = THAI_MONTHS_MAP[monthNum] || \u0027\u0027;\n    var yearStr = header.buddhistYear ? String(header.buddhistYear) : \u0027\u0027;\n    var monthYearLabel = (monthName \u0026\u0026 yearStr) ? (monthName + \u0027 \u0027 + yearStr) : normId;\n    var dept = header.department || header.unit || \u0027งานห้องผ่าตัด\u0027;\n    var totalBaht = computeTotalBaht_(payload);\n\n    var lastRow = sheet.getLastRow();\n    var matchingRows = [];\n    if (lastRow \u003e= 2) {\n      var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n      for (var i = 0; i \u003c ids.length; i++) {\n        if (normalizeId_(ids[i][0]) === normId) {\n          matchingRows.push(i + 2);\n        }\n      }\n    }\n\n    var targetRow = matchingRows.length \u003e 0 ? matchingRows[0] : (lastRow + 1);\n    var rowData = [toSafeCloudId_(normId), monthYearLabel, dept, Number(staffCount) || 0, totalBaht, updatedAt];\n    sheet.getRange(targetRow, 1).setNumberFormat(\u0027@\u0027);\n    sheet.getRange(targetRow, 1, 1, rowData.length).setValues([rowData]);\n    sheet.getRange(targetRow, 5).setNumberFormat(\u0027#,##0.00\u0027);\n\n    // ลบแถวซ้ำใน Summary_Log (ถ้ามี)\n    for (var dup = matchingRows.length - 1; dup \u003e= 1; dup--) {\n      sheet.deleteRow(matchingRows[dup]);\n    }\n  } catch (err) {\n    Logger.log(\u0027Summary_Log update skipped: \u0027 + err);\n  }\n}\n\n/**\n * ลบรายการออกจาก Summary_Log หากไม่มีข้อมูลเดือนนั้นเหลืออยู่ใน OR_Workload_DB แล้ว\n */\nfunction cleanupSummaryLogIfRemoved_(dbSheet, normId) {\n  try {\n    if (!normId) return;\n    var dbLastRow = dbSheet.getLastRow();\n    if (dbLastRow \u003e= 2) {\n      var dbIds = dbSheet.getRange(2, 1, dbLastRow - 1, 1).getValues();\n      for (var i = 0; i \u003c dbIds.length; i++) {\n        if (normalizeId_(dbIds[i][0]) === normId) {\n          return; // ยังมีแถวของเดือนนี้เหลืออยู่\n        }\n      }\n    }\n    var summarySheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SUMMARY_SHEET_NAME);\n    if (!summarySheet) return;\n    var sLastRow = summarySheet.getLastRow();\n    if (sLastRow \u003c 2) return;\n    var sIds = summarySheet.getRange(2, 1, sLastRow - 1, 1).getValues();\n    for (var r = sIds.length - 1; r \u003e= 0; r--) {\n      if (normalizeId_(sIds[r][0]) === normId) {\n        summarySheet.deleteRow(r + 2);\n      }\n    }\n  } catch (err) {\n    Logger.log(\u0027Summary_Log cleanup skipped: \u0027 + err);\n  }\n}\n\n/**\n * แบ่งข้อความยาวเป็นชิ้นย่อยไม่เกิน CHUNK_SIZE ตัวอักษร\n */\nfunction splitIntoChunks_(str) {\n  var chunks = [];\n  if (!str) return [\u0027\u0027];\n  for (var i = 0; i \u003c str.length; i += CHUNK_SIZE) {\n    chunks.push(str.substring(i, i + CHUNK_SIZE));\n  }\n  return chunks;\n}\n\n/**\n * รองรับคำขอ GET:\n * - ?action=ping\n * - ?action=list\n * - ?action=get\u0026id=DOC_2569_12 (หรือ 2569-12)\n */\nfunction doGet(e) {\n  try {\n    var params = (e \u0026\u0026 e.parameter) ? e.parameter : {};\n    var action = String(params.action || \u0027ping\u0027).toLowerCase();\n\n    if (action === \u0027ping\u0027) {\n      var ss = SpreadsheetApp.getActiveSpreadsheet();\n      return jsonResponse_({\n        ok: true,\n        message: \u0027เชื่อมต่อ Google Sheets สำเร็จ\u0027,\n        spreadsheetName: ss ? ss.getName() : \u0027\u0027,\n        timestamp: new Date().toISOString()\n      });\n    }\n\n    var sheet = getOrCreateDbSheet_();\n    var lastRow = sheet.getLastRow();\n\n    if (action === \u0027list\u0027) {\n      var months = [];\n      if (lastRow \u003e= 2) {\n        var metaRows = sheet.getRange(2, 1, lastRow - 1, 3).getValues();\n        for (var i = 0; i \u003c metaRows.length; i++) {\n          var rawCell = metaRows[i][0];\n          var rowId = (Object.prototype.toString.call(rawCell) === \u0027[object Date]\u0027)\n            ? String(rawCell)\n            : String(rawCell || \u0027\u0027).trim();\n          if (!rowId) continue;\n          months.push({\n            id: rowId,\n            normalizedId: normalizeId_(rawCell),\n            updatedAt: String(metaRows[i][1] || \u0027\u0027),\n            staffCount: Number(metaRows[i][2]) || 0,\n            rowIndex: i + 2\n          });\n        }\n      }\n      months.sort(function (a, b) {\n        var cmp = String(b.normalizedId || b.id).localeCompare(String(a.normalizedId || a.id));\n        if (cmp !== 0) return cmp;\n        return String(b.updatedAt || \u0027\u0027).localeCompare(String(a.updatedAt || \u0027\u0027));\n      });\n      return jsonResponse_({\n        ok: true,\n        months: months,\n        message: \u0027โหลดรายการเดือนสำเร็จ\u0027\n      });\n    }\n\n    if (action === \u0027get\u0027) {\n      var targetId = String(params.id || \u0027\u0027).trim();\n      var targetNorm = normalizeId_(targetId);\n      if (!targetId) {\n        return jsonResponse_({ ok: false, data: null, message: \u0027กรุณาระบุพารามิเตอร์ id\u0027 });\n      }\n      if (lastRow \u003c 2) {\n        return jsonResponse_({ ok: true, data: null, message: \u0027ยังไม่มีข้อมูลเดือนนี้บนคลาวด์\u0027 });\n      }\n\n      var lastCol = Math.max(sheet.getLastColumn(), 4);\n      var idCol = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n      var foundRow = -1;\n      // ค้นหาจากล่างขึ้นบน เพื่อให้ได้ข้อมูลล่าสุดหากมีแถวเก่าซ้ำอยู่\n      for (var r = idCol.length - 1; r \u003e= 0; r--) {\n        var cellVal = idCol[r][0];\n        if (String(cellVal).trim() === targetId || (targetNorm \u0026\u0026 normalizeId_(cellVal) === targetNorm)) {\n          foundRow = r + 2;\n          break;\n        }\n      }\n\n      if (foundRow === -1) {\n        return jsonResponse_({ ok: true, data: null, message: \u0027ยังไม่มีข้อมูลเดือนนี้บนคลาวด์\u0027 });\n      }\n\n      var rowVals = sheet.getRange(foundRow, 4, 1, lastCol - 3).getValues()[0];\n      var jsonStr = \u0027\u0027;\n      for (var c = 0; c \u003c rowVals.length; c++) {\n        if (rowVals[c] !== null \u0026\u0026 rowVals[c] !== undefined \u0026\u0026 rowVals[c] !== \u0027\u0027) {\n          jsonStr += String(rowVals[c]);\n        }\n      }\n\n      var parsedDoc = jsonStr ? JSON.parse(jsonStr) : null;\n      return jsonResponse_({\n        ok: true,\n        data: parsedDoc,\n        message: \u0027โหลดข้อมูลสำเร็จ\u0027\n      });\n    }\n\n    return jsonResponse_({ ok: false, message: \u0027ไม่รู้จัก action: \u0027 + action });\n  } catch (err) {\n    return jsonResponse_({\n      ok: false,\n      message: \u0027เกิดข้อผิดพลาดฝั่งเซิร์ฟเวอร์: \u0027 + (err \u0026\u0026 err.message ? err.message : String(err))\n    });\n  }\n}\n\n/**\n * รองรับคำขอ POST:\n * - { action: \u0027save\u0027, id: \u0027DOC_2569_12\u0027, payload: { ... } }\n * - { action: \u0027delete\u0027, id: \u0027...\u0027, rowIndex: 3 }\n */\nfunction doPost(e) {\n  var lock = LockService.getScriptLock();\n  var hasLock = false;\n  try {\n    hasLock = lock.tryLock(25000);\n    if (!hasLock) {\n      return jsonResponse_({\n        ok: false,\n        message: \u0027มีเครื่องอื่นกำลังบันทึกข้อมูลอยู่ กรุณาลองใหม่อีกครั้งในอีกสักครู่\u0027\n      });\n    }\n\n    var rawBody = (e \u0026\u0026 e.postData \u0026\u0026 e.postData.contents) ? e.postData.contents : \u0027\u0027;\n    if (!rawBody) {\n      return jsonResponse_({ ok: false, message: \u0027ไม่พบข้อมูลที่ส่งมาในคำขอ\u0027 });\n    }\n\n    var body = JSON.parse(rawBody);\n    var action = String(body.action || \u0027save\u0027).toLowerCase();\n    var sheet = getOrCreateDbSheet_();\n    var lastRow = sheet.getLastRow();\n\n    if (action === \u0027delete\u0027) {\n      var delId = String(body.id || \u0027\u0027).trim();\n      var delNorm = normalizeId_(delId);\n      var reqRowIndex = body.rowIndex !== null \u0026\u0026 body.rowIndex !== undefined ? Number(body.rowIndex) : -1;\n      var deletedCount = 0;\n\n      if (reqRowIndex \u003e= 2 \u0026\u0026 reqRowIndex \u003c= lastRow) {\n        var rowCellVal = sheet.getRange(reqRowIndex, 1).getValue();\n        var rowMatches = !delId || String(rowCellVal).trim() === delId || (delNorm \u0026\u0026 normalizeId_(rowCellVal) === delNorm);\n        if (rowMatches) {\n          var removedNorm = normalizeId_(rowCellVal) || delNorm;\n          sheet.deleteRow(reqRowIndex);\n          deletedCount = 1;\n          cleanupSummaryLogIfRemoved_(sheet, removedNorm);\n          return jsonResponse_({\n            ok: true,\n            deletedCount: deletedCount,\n            message: \u0027ลบรายการเรียบร้อย\u0027\n          });\n        }\n      }\n\n      if (delId \u0026\u0026 lastRow \u003e= 2) {\n        var allIds = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n        for (var dIdx = allIds.length - 1; dIdx \u003e= 0; dIdx--) {\n          var v = allIds[dIdx][0];\n          if (String(v).trim() === delId || (delNorm \u0026\u0026 normalizeId_(v) === delNorm)) {\n            sheet.deleteRow(dIdx + 2);\n            deletedCount++;\n          }\n        }\n        if (deletedCount \u003e 0) {\n          cleanupSummaryLogIfRemoved_(sheet, delNorm);\n          return jsonResponse_({\n            ok: true,\n            deletedCount: deletedCount,\n            message: \u0027ลบรายการเรียบร้อย\u0027\n          });\n        }\n      }\n\n      return jsonResponse_({\n        ok: false,\n        deletedCount: 0,\n        message: \u0027ไม่พบรายการที่ต้องการลบบน Google Sheets\u0027\n      });\n    }\n\n    if (action !== \u0027save\u0027) {\n      return jsonResponse_({ ok: false, message: \u0027ไม่รองรับ POST action: \u0027 + action });\n    }\n\n    var rawId = String(body.id || (body.payload \u0026\u0026 body.payload.id) || \u0027\u0027).trim();\n    var payload = body.payload;\n    if (!rawId || !payload || typeof payload !== \u0027object\u0027) {\n      return jsonResponse_({ ok: false, message: \u0027ข้อมูลเอกสาร (id หรือ payload) ไม่ครบถ้วน\u0027 });\n    }\n\n    var normId = normalizeId_(rawId);\n    var safeId = toSafeCloudId_(normId);\n    var updatedAt = payload.updatedAt || new Date().toISOString();\n    payload.id = normId;\n    payload.updatedAt = updatedAt;\n    var staffCount = Array.isArray(payload.staff) ? payload.staff.length : 0;\n\n    var jsonStr = JSON.stringify(payload);\n    var chunks = splitIntoChunks_(jsonStr);\n\n    var matchingRows = [];\n    if (lastRow \u003e= 2) {\n      var idValues = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n      for (var i = 0; i \u003c idValues.length; i++) {\n        var existingVal = idValues[i][0];\n        if (String(existingVal).trim() === safeId || String(existingVal).trim() === rawId || (normId \u0026\u0026 normalizeId_(existingVal) === normId)) {\n          matchingRows.push(i + 2);\n        }\n      }\n    }\n\n    var targetRow = matchingRows.length \u003e 0 ? matchingRows[0] : (lastRow + 1);\n\n    // ตรวจสอบจำนวนคอลัมน์เดิม เพื่อเคลียร์คอลัมน์ chunk ส่วนเกินหากข้อมูลใหม่สั้นลง\n    var existingCols = Math.max(sheet.getLastColumn(), 4);\n    var neededCols = 3 + chunks.length;\n    var totalWriteCols = Math.max(existingCols, neededCols);\n\n    // เพิ่มหัวคอลัมน์ chunk ใหม่หากจำเป็น\n    if (neededCols \u003e existingCols) {\n      var extraHeaders = [];\n      for (var col = existingCols + 1; col \u003c= neededCols; col++) {\n        extraHeaders.push(\u0027jsonPayload_part\u0027 + (col - 3));\n      }\n      sheet.getRange(1, existingCols + 1, 1, extraHeaders.length)\n        .setValues([extraHeaders])\n        .setFontWeight(\u0027bold\u0027)\n        .setBackground(\u0027#e2e8f0\u0027);\n    }\n\n    var rowValues = [safeId, updatedAt, staffCount];\n    for (var k = 0; k \u003c chunks.length; k++) {\n      rowValues.push(chunks[k]);\n    }\n    while (rowValues.length \u003c totalWriteCols) {\n      rowValues.push(\u0027\u0027);\n    }\n\n    // บังคับเซลล์คอลัมน์ A เป็นข้อความล้วนก่อนเขียนค่า\n    sheet.getRange(targetRow, 1).setNumberFormat(\u0027@\u0027);\n    sheet.getRange(targetRow, 1, 1, rowValues.length).setValues([rowValues]);\n\n    // ลบแถวซ้ำเดิมของเดือนเดียวกัน (ถ้ามีจากเวอร์ชันก่อน)\n    for (var dupIdx = matchingRows.length - 1; dupIdx \u003e= 1; dupIdx--) {\n      sheet.deleteRow(matchingRows[dupIdx]);\n    }\n\n    // อัปเดตชีตสรุป Summary_Log\n    updateSummaryLog_(normId, updatedAt, staffCount, payload);\n\n    return jsonResponse_({\n      ok: true,\n      id: safeId,\n      normalizedId: normId,\n      updatedAt: updatedAt,\n      staffCount: staffCount,\n      chunks: chunks.length,\n      message: \u0027บันทึกข้อมูลขึ้น Google Sheets สำเร็จ\u0027\n    });\n  } catch (err) {\n    return jsonResponse_({\n      ok: false,\n      message: \u0027บันทึกข้อมูลไม่สำเร็จ: \u0027 + (err \u0026\u0026 err.message ? err.message : String(err))\n    });\n  } finally {\n    if (hasLock) {\n      lock.releaseLock();\n    }\n  }\n}\n";
+      var APPS_SCRIPT_CODE = "/**\n * ============================================================================\n * OR Workload Compensation Claim - Zero-Cost Google Sheets Cloud Backend (v3)\n * ============================================================================\n * วิธีติดตั้ง / อัปเดต (ใช้เวลา 3 นาที ฟรี 100%):\n * 1. สร้าง Google Sheet ใหม่ที่ https://sheets.new (หรือเปิดไฟล์เดิม)\n * 2. ไปที่เมนู ส่วนขยาย (Extensions) -\u003e Apps Script\n * 3. ลบโค้ดเดิมทั้งหมด แล้ววางโค้ดนี้ลงไป กดบันทึก (Ctrl+S)\n * 4. กดปุ่ม \"ทำให้ใช้งานได้\" (Deploy) -\u003e \"การทำให้ใช้งานได้รายการใหม่\" (New deployment)\n *    (หรือ Manage deployments -\u003e แก้ไข -\u003e เวอร์ชันใหม่ เพื่อคง URL เดิมไว้!)\n * 5. เลือกประเภทเป็น \"เว็บแอป\" (Web app)\n *    - ดำเนินการในฐานะ (Execute as): ฉัน (Me)\n *    - ผู้มีสิทธิ์เข้าถึง (Who has access): ทุกคน (Anyone)\n * 6. กด \"ทำให้ใช้งานได้\" (Deploy) และอนุญาตสิทธิ์ แล้วคัดลอก Web App URL ไปวางในแอป\n * ============================================================================\n */\n\nvar DB_SHEET_NAME = \u0027OR_Workload_DB\u0027;\nvar SUMMARY_SHEET_NAME = \u0027Summary_Log\u0027;\nvar CHUNK_SIZE = 45000; // แบ่งคอลัมน์อัตโนมัติเมื่อข้อมูลเกิน 45,000 ตัวอักษร (ขีดจำกัดเซลล์ Google Sheets คือ 50,000)\n\nvar THAI_MONTHS_MAP = [\n  \u0027\u0027,\n  \u0027มกราคม\u0027,\n  \u0027กุมภาพันธ์\u0027,\n  \u0027มีนาคม\u0027,\n  \u0027เมษายน\u0027,\n  \u0027พฤษภาคม\u0027,\n  \u0027มิถุนายน\u0027,\n  \u0027กรกฎาคม\u0027,\n  \u0027สิงหาคม\u0027,\n  \u0027กันยายน\u0027,\n  \u0027ตุลาคม\u0027,\n  \u0027พฤศจิกายน\u0027,\n  \u0027ธันวาคม\u0027\n];\n\nvar ENG_MONTHS_MAP = {\n  jan: \u002701\u0027,\n  feb: \u002702\u0027,\n  mar: \u002703\u0027,\n  apr: \u002704\u0027,\n  may: \u002705\u0027,\n  jun: \u002706\u0027,\n  jul: \u002707\u0027,\n  aug: \u002708\u0027,\n  sep: \u002709\u0027,\n  oct: \u002710\u0027,\n  nov: \u002711\u0027,\n  dec: \u002712\u0027\n};\n\nfunction pad2_(n) {\n  var num = Number(n);\n  return num \u003c 10 ? (\u00270\u0027 + num) : String(num);\n}\n\n/**\n * แปลงค่า id ทุกรูปแบบ (Date object, \"DOC_2569_12\", \"DOC2_2569_12\", \"2569-12\", \"2569-12-no-oncall\", \"Fri Dec 01 2569...\")\n * ให้เป็นรูปแบบมาตรฐาน \"2569-12\" หรือ \"2569-12-no-oncall\" เพื่อใช้เปรียบเทียบและป้องกันแถวซ้ำ\n */\nfunction normalizeId_(val) {\n  if (val === null || val === undefined) return \u0027\u0027;\n  if (Object.prototype.toString.call(val) === \u0027[object Date]\u0027 \u0026\u0026 !isNaN(val.getTime())) {\n    var tz = Session.getScriptTimeZone() || \u0027Asia/Bangkok\u0027;\n    return Utilities.formatDate(val, tz, \u0027yyyy-MM\u0027);\n  }\n  var s = String(val).trim();\n  if (!s) return \u0027\u0027;\n\n  var doc2Match = s.match(/^DOC2_(\\d{4})_(\\d{1,2})$/i);\n  if (doc2Match) {\n    return doc2Match[1] + \u0027-\u0027 + pad2_(doc2Match[2]) + \u0027-no-oncall\u0027;\n  }\n  var ym2Match = s.match(/^(\\d{4})-(\\d{1,2})-no-oncall$/i);\n  if (ym2Match) {\n    return ym2Match[1] + \u0027-\u0027 + pad2_(ym2Match[2]) + \u0027-no-oncall\u0027;\n  }\n  var docMatch = s.match(/^DOC_(\\d{4})_(\\d{1,2})$/i);\n  if (docMatch) {\n    return docMatch[1] + \u0027-\u0027 + pad2_(docMatch[2]);\n  }\n  var ymMatch = s.match(/^(\\d{4})-(\\d{1,2})$/);\n  if (ymMatch) {\n    return ymMatch[1] + \u0027-\u0027 + pad2_(ymMatch[2]);\n  }\n  var isoMatch = s.match(/^(\\d{4})-(\\d{2})-\\d{2}/);\n  if (isoMatch) {\n    return isoMatch[1] + \u0027-\u0027 + isoMatch[2];\n  }\n  var engMatch = s.match(/\\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\s+\\d{1,2}\\s+(\\d{4})\\b/i);\n  if (engMatch) {\n    var mm = ENG_MONTHS_MAP[engMatch[1].toLowerCase()];\n    if (mm) return engMatch[2] + \u0027-\u0027 + mm;\n  }\n  return s;\n}\n\n/**\n * แปลง id เป็นคีย์ข้อความปลอดภัยสำหรับ Google Sheets (\"DOC_2569_12\" หรือ \"DOC2_2569_12\")\n */\nfunction toSafeCloudId_(val) {\n  var s = String(val || \u0027\u0027).trim();\n  if (!s) return \u0027\u0027;\n  if (/^DOC2?_/i.test(s)) return s;\n  var norm = normalizeId_(s);\n  var ym2Match = norm.match(/^(\\d{4})-(\\d{1,2})-no-oncall$/i);\n  if (ym2Match) {\n    return \u0027DOC2_\u0027 + ym2Match[1] + \u0027_\u0027 + pad2_(ym2Match[2]);\n  }\n  var ymMatch = norm.match(/^(\\d{4})-(\\d{1,2})$/);\n  if (ymMatch) {\n    return \u0027DOC_\u0027 + ymMatch[1] + \u0027_\u0027 + pad2_(ymMatch[2]);\n  }\n  return s;\n}\n\n/**\n * สร้างหรือดึงชีตฐานข้อมูลหลัก (OR_Workload_DB)\n */\nfunction getOrCreateDbSheet_() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sheet = ss.getSheetByName(DB_SHEET_NAME);\n  if (!sheet) {\n    sheet = ss.insertSheet(DB_SHEET_NAME);\n    sheet.getRange(1, 1, 1, 4).setValues([[\u0027id\u0027, \u0027updatedAt\u0027, \u0027staffCount\u0027, \u0027jsonPayload\u0027]]);\n    sheet.getRange(1, 1, 1, 4).setFontWeight(\u0027bold\u0027).setBackground(\u0027#e2e8f0\u0027);\n    sheet.setFrozenRows(1);\n  }\n  // บังคับคอลัมน์ A เป็นข้อความล้วนเสมอ ป้องกัน Google Sheets แปลงเป็นวันที่\n  sheet.getRange(\u0027A:A\u0027).setNumberFormat(\u0027@\u0027);\n  return sheet;\n}\n\n/**\n * สร้างหรือดึงชีตสรุปรายการสำหรับอ่านง่าย (Summary_Log)\n */\nfunction getOrCreateSummarySheet_() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sheet = ss.getSheetByName(SUMMARY_SHEET_NAME);\n  if (!sheet) {\n    sheet = ss.insertSheet(SUMMARY_SHEET_NAME);\n    var headers = [\n      \u0027รหัสเดือน (ID)\u0027,\n      \u0027เดือน / ปี (พ.ศ.)\u0027,\n      \u0027หน่วยงาน\u0027,\n      \u0027จำนวนเจ้าหน้าที่ (คน)\u0027,\n      \u0027ยอดเบิกรวมทั้งสิ้น (บาท)\u0027,\n      \u0027อัปเดตล่าสุด\u0027\n    ];\n    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);\n    sheet.getRange(1, 1, 1, headers.length).setFontWeight(\u0027bold\u0027).setBackground(\u0027#dbeafe\u0027);\n    sheet.setFrozenRows(1);\n    sheet.setColumnWidth(1, 130);\n    sheet.setColumnWidth(2, 160);\n    sheet.setColumnWidth(3, 280);\n    sheet.setColumnWidth(4, 150);\n    sheet.setColumnWidth(5, 180);\n    sheet.setColumnWidth(6, 200);\n  }\n  sheet.getRange(\u0027A:A\u0027).setNumberFormat(\u0027@\u0027);\n  return sheet;\n}\n\n/**\n * ส่งผลลัพธ์กลับเป็น JSON\n */\nfunction jsonResponse_(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\n/**\n * คำนวณยอดเงินรวมทั้งสิ้น (บาท) จากข้อมูล doc\n */\nfunction computeTotalBaht_(doc) {\n  var total = 0;\n  if (!doc || !Array.isArray(doc.staff)) return 0;\n  var includeOnCall = doc.formVariant !== \u0027no-oncall\u0027;\n  var shifts = [\u0027morning\u0027, \u0027afternoon\u0027, \u0027night\u0027];\n  for (var i = 0; i \u003c doc.staff.length; i++) {\n    var person = doc.staff[i];\n    if (!person || !person.entries) continue;\n    for (var s = 0; s \u003c shifts.length; s++) {\n      var shiftEntries = person.entries[shifts[s]];\n      if (!shiftEntries) continue;\n      var days = Object.keys(shiftEntries);\n      for (var d = 0; d \u003c days.length; d++) {\n        var cell = shiftEntries[days[d]];\n        if (!cell) continue;\n        total += (Number(cell.ot) || 0) + (Number(cell.work) || 0) + (includeOnCall ? (Number(cell.oncall) || 0) : 0);\n      }\n    }\n  }\n  return Math.round(total * 100) / 100;\n}\n\n/**\n * อัปเดตตารางสรุป Summary_Log (ป้องกันแถวซ้ำด้วย normalizeId_)\n */\nfunction updateSummaryLog_(id, updatedAt, staffCount, payload) {\n  try {\n    var sheet = getOrCreateSummarySheet_();\n    var normId = normalizeId_(id);\n    var header = (payload \u0026\u0026 payload.header) ? payload.header : {};\n    var monthNum = Number(header.month) || 0;\n    var monthName = THAI_MONTHS_MAP[monthNum] || \u0027\u0027;\n    var yearStr = header.buddhistYear ? String(header.buddhistYear) : \u0027\u0027;\n    var isNoOnCall = (payload \u0026\u0026 payload.formVariant === \u0027no-oncall\u0027) || /-no-oncall$/i.test(normId);\n    var monthYearLabel = (monthName \u0026\u0026 yearStr) ? (monthName + \u0027 \u0027 + yearStr + (isNoOnCall ? \u0027 (2 ช่อง: ไม่มี on call)\u0027 : \u0027\u0027)) : normId;\n    var dept = header.department || header.unit || \u0027งานห้องผ่าตัด\u0027;\n    var totalBaht = computeTotalBaht_(payload);\n\n    var lastRow = sheet.getLastRow();\n    var matchingRows = [];\n    if (lastRow \u003e= 2) {\n      var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n      for (var i = 0; i \u003c ids.length; i++) {\n        if (normalizeId_(ids[i][0]) === normId) {\n          matchingRows.push(i + 2);\n        }\n      }\n    }\n\n    var targetRow = matchingRows.length \u003e 0 ? matchingRows[0] : (lastRow + 1);\n    var rowData = [toSafeCloudId_(normId), monthYearLabel, dept, Number(staffCount) || 0, totalBaht, updatedAt];\n    sheet.getRange(targetRow, 1).setNumberFormat(\u0027@\u0027);\n    sheet.getRange(targetRow, 1, 1, rowData.length).setValues([rowData]);\n    sheet.getRange(targetRow, 5).setNumberFormat(\u0027#,##0.00\u0027);\n\n    // ลบแถวซ้ำใน Summary_Log (ถ้ามี)\n    for (var dup = matchingRows.length - 1; dup \u003e= 1; dup--) {\n      sheet.deleteRow(matchingRows[dup]);\n    }\n  } catch (err) {\n    Logger.log(\u0027Summary_Log update skipped: \u0027 + err);\n  }\n}\n\n/**\n * ลบรายการออกจาก Summary_Log หากไม่มีข้อมูลเดือนนั้นเหลืออยู่ใน OR_Workload_DB แล้ว\n */\nfunction cleanupSummaryLogIfRemoved_(dbSheet, normId) {\n  try {\n    if (!normId) return;\n    var dbLastRow = dbSheet.getLastRow();\n    if (dbLastRow \u003e= 2) {\n      var dbIds = dbSheet.getRange(2, 1, dbLastRow - 1, 1).getValues();\n      for (var i = 0; i \u003c dbIds.length; i++) {\n        if (normalizeId_(dbIds[i][0]) === normId) {\n          return; // ยังมีแถวของเดือนนี้เหลืออยู่\n        }\n      }\n    }\n    var summarySheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SUMMARY_SHEET_NAME);\n    if (!summarySheet) return;\n    var sLastRow = summarySheet.getLastRow();\n    if (sLastRow \u003c 2) return;\n    var sIds = summarySheet.getRange(2, 1, sLastRow - 1, 1).getValues();\n    for (var r = sIds.length - 1; r \u003e= 0; r--) {\n      if (normalizeId_(sIds[r][0]) === normId) {\n        summarySheet.deleteRow(r + 2);\n      }\n    }\n  } catch (err) {\n    Logger.log(\u0027Summary_Log cleanup skipped: \u0027 + err);\n  }\n}\n\n/**\n * แบ่งข้อความยาวเป็นชิ้นย่อยไม่เกิน CHUNK_SIZE ตัวอักษร\n */\nfunction splitIntoChunks_(str) {\n  var chunks = [];\n  if (!str) return [\u0027\u0027];\n  for (var i = 0; i \u003c str.length; i += CHUNK_SIZE) {\n    chunks.push(str.substring(i, i + CHUNK_SIZE));\n  }\n  return chunks;\n}\n\n/**\n * รองรับคำขอ GET:\n * - ?action=ping\n * - ?action=list\n * - ?action=get\u0026id=DOC_2569_12 (หรือ 2569-12)\n */\nfunction doGet(e) {\n  try {\n    var params = (e \u0026\u0026 e.parameter) ? e.parameter : {};\n    var action = String(params.action || \u0027ping\u0027).toLowerCase();\n\n    if (action === \u0027ping\u0027) {\n      var ss = SpreadsheetApp.getActiveSpreadsheet();\n      return jsonResponse_({\n        ok: true,\n        message: \u0027เชื่อมต่อ Google Sheets สำเร็จ\u0027,\n        spreadsheetName: ss ? ss.getName() : \u0027\u0027,\n        timestamp: new Date().toISOString()\n      });\n    }\n\n    var sheet = getOrCreateDbSheet_();\n    var lastRow = sheet.getLastRow();\n\n    if (action === \u0027list\u0027) {\n      var months = [];\n      if (lastRow \u003e= 2) {\n        var metaRows = sheet.getRange(2, 1, lastRow - 1, 3).getValues();\n        for (var i = 0; i \u003c metaRows.length; i++) {\n          var rawCell = metaRows[i][0];\n          var rowId = (Object.prototype.toString.call(rawCell) === \u0027[object Date]\u0027)\n            ? String(rawCell)\n            : String(rawCell || \u0027\u0027).trim();\n          if (!rowId) continue;\n          months.push({\n            id: rowId,\n            normalizedId: normalizeId_(rawCell),\n            updatedAt: String(metaRows[i][1] || \u0027\u0027),\n            staffCount: Number(metaRows[i][2]) || 0,\n            rowIndex: i + 2\n          });\n        }\n      }\n      months.sort(function (a, b) {\n        var cmp = String(b.normalizedId || b.id).localeCompare(String(a.normalizedId || a.id));\n        if (cmp !== 0) return cmp;\n        return String(b.updatedAt || \u0027\u0027).localeCompare(String(a.updatedAt || \u0027\u0027));\n      });\n      return jsonResponse_({\n        ok: true,\n        months: months,\n        message: \u0027โหลดรายการเดือนสำเร็จ\u0027\n      });\n    }\n\n    if (action === \u0027get\u0027) {\n      var targetId = String(params.id || \u0027\u0027).trim();\n      var targetNorm = normalizeId_(targetId);\n      if (!targetId) {\n        return jsonResponse_({ ok: false, data: null, message: \u0027กรุณาระบุพารามิเตอร์ id\u0027 });\n      }\n      if (lastRow \u003c 2) {\n        return jsonResponse_({ ok: true, data: null, message: \u0027ยังไม่มีข้อมูลเดือนนี้บนคลาวด์\u0027 });\n      }\n\n      var lastCol = Math.max(sheet.getLastColumn(), 4);\n      var idCol = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n      var foundRow = -1;\n      // ค้นหาจากล่างขึ้นบน เพื่อให้ได้ข้อมูลล่าสุดหากมีแถวเก่าซ้ำอยู่\n      for (var r = idCol.length - 1; r \u003e= 0; r--) {\n        var cellVal = idCol[r][0];\n        if (String(cellVal).trim() === targetId || (targetNorm \u0026\u0026 normalizeId_(cellVal) === targetNorm)) {\n          foundRow = r + 2;\n          break;\n        }\n      }\n\n      if (foundRow === -1) {\n        return jsonResponse_({ ok: true, data: null, message: \u0027ยังไม่มีข้อมูลเดือนนี้บนคลาวด์\u0027 });\n      }\n\n      var rowVals = sheet.getRange(foundRow, 4, 1, lastCol - 3).getValues()[0];\n      var jsonStr = \u0027\u0027;\n      for (var c = 0; c \u003c rowVals.length; c++) {\n        if (rowVals[c] !== null \u0026\u0026 rowVals[c] !== undefined \u0026\u0026 rowVals[c] !== \u0027\u0027) {\n          jsonStr += String(rowVals[c]);\n        }\n      }\n\n      var parsedDoc = jsonStr ? JSON.parse(jsonStr) : null;\n      return jsonResponse_({\n        ok: true,\n        data: parsedDoc,\n        message: \u0027โหลดข้อมูลสำเร็จ\u0027\n      });\n    }\n\n    return jsonResponse_({ ok: false, message: \u0027ไม่รู้จัก action: \u0027 + action });\n  } catch (err) {\n    return jsonResponse_({\n      ok: false,\n      message: \u0027เกิดข้อผิดพลาดฝั่งเซิร์ฟเวอร์: \u0027 + (err \u0026\u0026 err.message ? err.message : String(err))\n    });\n  }\n}\n\n/**\n * รองรับคำขอ POST:\n * - { action: \u0027save\u0027, id: \u0027DOC_2569_12\u0027, payload: { ... } }\n * - { action: \u0027delete\u0027, id: \u0027...\u0027, rowIndex: 3 }\n * - { action: \u0027delete_many\u0027, items: [{ id: \u0027...\u0027, rowIndex: 3 }, ...] }\n */\nfunction doPost(e) {\n  var lock = LockService.getScriptLock();\n  var hasLock = false;\n  try {\n    hasLock = lock.tryLock(25000);\n    if (!hasLock) {\n      return jsonResponse_({\n        ok: false,\n        message: \u0027มีเครื่องอื่นกำลังบันทึกข้อมูลอยู่ กรุณาลองใหม่อีกครั้งในอีกสักครู่\u0027\n      });\n    }\n\n    var rawBody = (e \u0026\u0026 e.postData \u0026\u0026 e.postData.contents) ? e.postData.contents : \u0027\u0027;\n    if (!rawBody) {\n      return jsonResponse_({ ok: false, message: \u0027ไม่พบข้อมูลที่ส่งมาในคำขอ\u0027 });\n    }\n\n    var body = JSON.parse(rawBody);\n    var action = String(body.action || \u0027save\u0027).toLowerCase();\n    var sheet = getOrCreateDbSheet_();\n    var lastRow = sheet.getLastRow();\n\n    if (action === \u0027delete_many\u0027) {\n      var items = Array.isArray(body.items) ? body.items : [];\n      if (items.length === 0) {\n        return jsonResponse_({ ok: false, deletedCount: 0, message: \u0027ไม่ได้เลือกรายการที่ต้องการลบ\u0027 });\n      }\n\n      var rowSet = {};\n      var rowIndices = [];\n      var fallbackIds = [];\n      var affectedNorms = {};\n\n      for (var m = 0; m \u003c items.length; m++) {\n        var it = items[m] || {};\n        var rIdx = (it.rowIndex !== null \u0026\u0026 it.rowIndex !== undefined) ? Number(it.rowIndex) : -1;\n        var itId = String(it.id || \u0027\u0027).trim();\n        if (rIdx \u003e= 2 \u0026\u0026 rIdx \u003c= lastRow) {\n          if (!rowSet[rIdx]) {\n            rowSet[rIdx] = itId;\n            rowIndices.push(rIdx);\n          }\n        } else if (itId) {\n          fallbackIds.push(itId);\n        }\n      }\n\n      // เรียง rowIndex จากมากไปน้อย เพื่อลบจากล่างขึ้นบนโดยลำดับแถวไม่เลื่อน\n      rowIndices.sort(function (a, b) { return b - a; });\n      var bulkDeleted = 0;\n\n      for (var ri = 0; ri \u003c rowIndices.length; ri++) {\n        var rowNum = rowIndices[ri];\n        if (rowNum \u003c 2 || rowNum \u003e sheet.getLastRow()) continue;\n        var expectedId = rowSet[rowNum];\n        var expectedNorm = normalizeId_(expectedId);\n        var actualVal = sheet.getRange(rowNum, 1).getValue();\n        var actualNorm = normalizeId_(actualVal);\n        if (!expectedId || String(actualVal).trim() === expectedId || (expectedNorm \u0026\u0026 actualNorm === expectedNorm)) {\n          sheet.deleteRow(rowNum);\n          bulkDeleted++;\n          if (actualNorm) affectedNorms[actualNorm] = true;\n          else if (expectedNorm) affectedNorms[expectedNorm] = true;\n        } else if (expectedId) {\n          fallbackIds.push(expectedId);\n        }\n      }\n\n      // สำหรับรายการที่ไม่มี rowIndex หรือตำแหน่งเลื่อน ให้ค้นหาและลบตาม id จากล่างขึ้นบน\n      if (fallbackIds.length \u003e 0 \u0026\u0026 sheet.getLastRow() \u003e= 2) {\n        var remainLast = sheet.getLastRow();\n        var remainIds = sheet.getRange(2, 1, remainLast - 1, 1).getValues();\n        for (var rr = remainIds.length - 1; rr \u003e= 0; rr--) {\n          var rv = remainIds[rr][0];\n          var rvStr = String(rv).trim();\n          var rvNorm = normalizeId_(rv);\n          var matched = false;\n          for (var f = 0; f \u003c fallbackIds.length; f++) {\n            var fid = fallbackIds[f];\n            var fNorm = normalizeId_(fid);\n            if (rvStr === fid || (fNorm \u0026\u0026 rvNorm === fNorm)) {\n              matched = true;\n              break;\n            }\n          }\n          if (matched) {\n            sheet.deleteRow(rr + 2);\n            bulkDeleted++;\n            if (rvNorm) affectedNorms[rvNorm] = true;\n          }\n        }\n      }\n\n      var normKeys = Object.keys(affectedNorms);\n      for (var nk = 0; nk \u003c normKeys.length; nk++) {\n        cleanupSummaryLogIfRemoved_(sheet, normKeys[nk]);\n      }\n\n      if (bulkDeleted \u003e 0) {\n        return jsonResponse_({\n          ok: true,\n          deletedCount: bulkDeleted,\n          message: \u0027ลบรายการที่เลือกเรียบร้อย (\u0027 + bulkDeleted + \u0027 รายการ)\u0027\n        });\n      }\n      return jsonResponse_({\n        ok: false,\n        deletedCount: 0,\n        message: \u0027ไม่พบรายการที่ต้องการลบบน Google Sheets\u0027\n      });\n    }\n\n    if (action === \u0027delete\u0027) {\n      var delId = String(body.id || \u0027\u0027).trim();\n      var delNorm = normalizeId_(delId);\n      var reqRowIndex = body.rowIndex !== null \u0026\u0026 body.rowIndex !== undefined ? Number(body.rowIndex) : -1;\n      var deletedCount = 0;\n\n      if (reqRowIndex \u003e= 2 \u0026\u0026 reqRowIndex \u003c= lastRow) {\n        var rowCellVal = sheet.getRange(reqRowIndex, 1).getValue();\n        var rowMatches = !delId || String(rowCellVal).trim() === delId || (delNorm \u0026\u0026 normalizeId_(rowCellVal) === delNorm);\n        if (rowMatches) {\n          var removedNorm = normalizeId_(rowCellVal) || delNorm;\n          sheet.deleteRow(reqRowIndex);\n          deletedCount = 1;\n          cleanupSummaryLogIfRemoved_(sheet, removedNorm);\n          return jsonResponse_({\n            ok: true,\n            deletedCount: deletedCount,\n            message: \u0027ลบรายการเรียบร้อย\u0027\n          });\n        }\n      }\n\n      if (delId \u0026\u0026 lastRow \u003e= 2) {\n        var allIds = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n        for (var dIdx = allIds.length - 1; dIdx \u003e= 0; dIdx--) {\n          var v = allIds[dIdx][0];\n          if (String(v).trim() === delId || (delNorm \u0026\u0026 normalizeId_(v) === delNorm)) {\n            sheet.deleteRow(dIdx + 2);\n            deletedCount++;\n          }\n        }\n        if (deletedCount \u003e 0) {\n          cleanupSummaryLogIfRemoved_(sheet, delNorm);\n          return jsonResponse_({\n            ok: true,\n            deletedCount: deletedCount,\n            message: \u0027ลบรายการเรียบร้อย\u0027\n          });\n        }\n      }\n\n      return jsonResponse_({\n        ok: false,\n        deletedCount: 0,\n        message: \u0027ไม่พบรายการที่ต้องการลบบน Google Sheets\u0027\n      });\n    }\n\n    if (action !== \u0027save\u0027) {\n      return jsonResponse_({ ok: false, message: \u0027ไม่รองรับ POST action: \u0027 + action });\n    }\n\n    var rawId = String(body.id || (body.payload \u0026\u0026 body.payload.id) || \u0027\u0027).trim();\n    var payload = body.payload;\n    if (!rawId || !payload || typeof payload !== \u0027object\u0027) {\n      return jsonResponse_({ ok: false, message: \u0027ข้อมูลเอกสาร (id หรือ payload) ไม่ครบถ้วน\u0027 });\n    }\n\n    var normId = normalizeId_(rawId);\n    var safeId = toSafeCloudId_(normId);\n    var updatedAt = payload.updatedAt || new Date().toISOString();\n    payload.id = normId;\n    payload.updatedAt = updatedAt;\n    var staffCount = Array.isArray(payload.staff) ? payload.staff.length : 0;\n\n    var jsonStr = JSON.stringify(payload);\n    var chunks = splitIntoChunks_(jsonStr);\n\n    var matchingRows = [];\n    if (lastRow \u003e= 2) {\n      var idValues = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n      for (var i = 0; i \u003c idValues.length; i++) {\n        var existingVal = idValues[i][0];\n        if (String(existingVal).trim() === safeId || String(existingVal).trim() === rawId || (normId \u0026\u0026 normalizeId_(existingVal) === normId)) {\n          matchingRows.push(i + 2);\n        }\n      }\n    }\n\n    var targetRow = matchingRows.length \u003e 0 ? matchingRows[0] : (lastRow + 1);\n\n    // ตรวจสอบจำนวนคอลัมน์เดิม เพื่อเคลียร์คอลัมน์ chunk ส่วนเกินหากข้อมูลใหม่สั้นลง\n    var existingCols = Math.max(sheet.getLastColumn(), 4);\n    var neededCols = 3 + chunks.length;\n    var totalWriteCols = Math.max(existingCols, neededCols);\n\n    // เพิ่มหัวคอลัมน์ chunk ใหม่หากจำเป็น\n    if (neededCols \u003e existingCols) {\n      var extraHeaders = [];\n      for (var col = existingCols + 1; col \u003c= neededCols; col++) {\n        extraHeaders.push(\u0027jsonPayload_part\u0027 + (col - 3));\n      }\n      sheet.getRange(1, existingCols + 1, 1, extraHeaders.length)\n        .setValues([extraHeaders])\n        .setFontWeight(\u0027bold\u0027)\n        .setBackground(\u0027#e2e8f0\u0027);\n    }\n\n    var rowValues = [safeId, updatedAt, staffCount];\n    for (var k = 0; k \u003c chunks.length; k++) {\n      rowValues.push(chunks[k]);\n    }\n    while (rowValues.length \u003c totalWriteCols) {\n      rowValues.push(\u0027\u0027);\n    }\n\n    // บังคับเซลล์คอลัมน์ A เป็นข้อความล้วนก่อนเขียนค่า\n    sheet.getRange(targetRow, 1).setNumberFormat(\u0027@\u0027);\n    sheet.getRange(targetRow, 1, 1, rowValues.length).setValues([rowValues]);\n\n    // ลบแถวซ้ำเดิมของเดือนเดียวกัน (ถ้ามีจากเวอร์ชันก่อน)\n    for (var dupIdx = matchingRows.length - 1; dupIdx \u003e= 1; dupIdx--) {\n      sheet.deleteRow(matchingRows[dupIdx]);\n    }\n\n    // อัปเดตชีตสรุป Summary_Log\n    updateSummaryLog_(normId, updatedAt, staffCount, payload);\n\n    return jsonResponse_({\n      ok: true,\n      id: safeId,\n      normalizedId: normId,\n      updatedAt: updatedAt,\n      staffCount: staffCount,\n      chunks: chunks.length,\n      message: \u0027บันทึกข้อมูลขึ้น Google Sheets สำเร็จ\u0027\n    });\n  } catch (err) {\n    return jsonResponse_({\n      ok: false,\n      message: \u0027บันทึกข้อมูลไม่สำเร็จ: \u0027 + (err \u0026\u0026 err.message ? err.message : String(err))\n    });\n  } finally {\n    if (hasLock) {\n      lock.releaseLock();\n    }\n  }\n}\n";
 
       function escHtml(str) {
         return String(str == null ? '' : str)
@@ -1436,8 +1508,16 @@
         return THAI_MONTHS[(Number(m) || 1) - 1] || THAI_MONTHS[0];
       }
 
-      function getMonthKey(m, y) {
-        return y + '-' + String(m).padStart(2, '0');
+      function getMonthKey(m, y, formVariant) {
+        var base = y + '-' + String(m).padStart(2, '0');
+        return formVariant === 'no-oncall' ? (base + '-no-oncall') : base;
+      }
+
+      function getActiveFormVariant(docObj) {
+        if (!docObj) return 'with-oncall';
+        return (docObj.formVariant === 'no-oncall' || String(docObj.id || '').indexOf('-no-oncall') >= 0)
+          ? 'no-oncall'
+          : 'with-oncall';
       }
 
       function toThaiDigits(val) {
@@ -1460,36 +1540,41 @@
         return Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       }
 
-      function calcShiftTotal(member, shiftKey) {
+      function calcShiftTotal(member, shiftKey, includeOnCall) {
+        var incOnCall = includeOnCall !== false;
         var shiftObj = (member.entries && member.entries[shiftKey]) || {};
         var sum = 0;
         var keys = Object.keys(shiftObj);
         for (var i = 0; i < keys.length; i++) {
           var cell = shiftObj[keys[i]];
           if (!cell) continue;
-          sum += (Number(cell.ot) || 0) + (Number(cell.work) || 0) + (Number(cell.oncall) || 0);
+          sum += (Number(cell.ot) || 0) + (Number(cell.work) || 0) + (incOnCall ? (Number(cell.oncall) || 0) : 0);
         }
         return sum;
       }
 
-      function calcStaffTotal(member) {
-        return calcShiftTotal(member, 'morning') + calcShiftTotal(member, 'afternoon') + calcShiftTotal(member, 'night');
+      function calcStaffTotal(member, includeOnCall) {
+        return calcShiftTotal(member, 'morning', includeOnCall) +
+          calcShiftTotal(member, 'afternoon', includeOnCall) +
+          calcShiftTotal(member, 'night', includeOnCall);
       }
 
-      function calcGrandTotal(staffList) {
+      function calcGrandTotal(staffList, includeOnCall) {
         var sum = 0;
-        for (var i = 0; i < staffList.length; i++) sum += calcStaffTotal(staffList[i]);
+        for (var i = 0; i < staffList.length; i++) sum += calcStaffTotal(staffList[i], includeOnCall);
         return sum;
       }
 
-      function createDefaultDocument(month, buddhistYear, existingStaff) {
+      function createDefaultDocument(month, buddhistYear, existingStaff, formVariant) {
         var m = Number(month) || 6;
         var y = Number(buddhistYear) || 2569;
+        var variant = formVariant === 'no-oncall' ? 'no-oncall' : 'with-oncall';
         var nextM = m === 12 ? 1 : m + 1;
         var nextY = m === 12 ? y + 1 : y;
         var src = (Array.isArray(existingStaff) && existingStaff.length > 0) ? existingStaff : DEFAULT_STAFF_LIST;
         return {
-          id: getMonthKey(m, y),
+          id: getMonthKey(m, y, variant),
+          formVariant: variant,
           updatedAt: new Date().toISOString(),
           header: {
             department: 'โรงพยาบาลอำนาจเจริญ  กลุ่มงานการพยาบาลผู้ป่วยห้องผ่าตัด',
@@ -1583,6 +1668,10 @@
       function fromCloudId(rawId) {
         var s = String(rawId || '').trim();
         if (!s) return '';
+        var doc2Match = s.match(/^DOC2_(\d{4})_(\d{1,2})$/i);
+        if (doc2Match) return doc2Match[1] + '-' + String(Number(doc2Match[2])).padStart(2, '0') + '-no-oncall';
+        var ym2Match = s.match(/^(\d{4})-(\d{1,2})-no-oncall$/i);
+        if (ym2Match) return ym2Match[1] + '-' + String(Number(ym2Match[2])).padStart(2, '0') + '-no-oncall';
         var docMatch = s.match(/^DOC_(\d{4})_(\d{1,2})$/i);
         if (docMatch) return docMatch[1] + '-' + String(Number(docMatch[2])).padStart(2, '0');
         var ymMatch = s.match(/^(\d{4})-(\d{1,2})$/);
@@ -1600,8 +1689,10 @@
       function toCloudId(monthId) {
         var s = String(monthId || '').trim();
         if (!s) return '';
-        if (/^DOC_/i.test(s)) return s;
+        if (/^DOC2?_/i.test(s)) return s;
         var norm = fromCloudId(s);
+        var ym2Match = norm.match(/^(\d{4})-(\d{1,2})-no-oncall$/i);
+        if (ym2Match) return 'DOC2_' + ym2Match[1] + '_' + String(Number(ym2Match[2])).padStart(2, '0');
         var ymMatch = norm.match(/^(\d{4})-(\d{1,2})$/);
         if (ymMatch) return 'DOC_' + ymMatch[1] + '_' + String(Number(ymMatch[2])).padStart(2, '0');
         return 'DOC_' + s.replace(/[^a-zA-Z0-9]+/g, '_');
@@ -1609,10 +1700,15 @@
 
       function formatCloudMonthLabel(rawId) {
         var norm = fromCloudId(rawId);
+        var ym2Match = norm.match(/^(\d{4})-(\d{1,2})-no-oncall$/i);
+        if (ym2Match) {
+          var mNum2 = parseInt(ym2Match[2], 10);
+          if (THAI_MONTHS[mNum2 - 1]) return THAI_MONTHS[mNum2 - 1] + ' ' + ym2Match[1] + ' (2 ช่อง: ไม่มี on call)';
+        }
         var ymMatch = norm.match(/^(\d{4})-(\d{1,2})$/);
         if (ymMatch) {
           var mNum = parseInt(ymMatch[2], 10);
-          if (THAI_MONTHS[mNum - 1]) return THAI_MONTHS[mNum - 1] + ' ' + ymMatch[1];
+          if (THAI_MONTHS[mNum - 1]) return THAI_MONTHS[mNum - 1] + ' ' + ymMatch[1] + ' (3 ช่อง)';
         }
         return norm || '-';
       }
@@ -1716,6 +1812,40 @@
         });
       }
 
+      function apiDeleteMultipleRemote(scriptUrl, items) {
+        return fetch(scriptUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'delete_many', items: items })
+        }).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        }).then(function (res) {
+          var msg = String((res && res.message) || '');
+          if (res && !res.ok && msg.indexOf('delete_many') >= 0) {
+            // Fallback to sequential descending-rowIndex delete on v2 Apps Script
+            var sorted = items.slice().sort(function (a, b) { return (Number(b.rowIndex) || 0) - (Number(a.rowIndex) || 0); });
+            var deleted = 0;
+            var chain = Promise.resolve();
+            sorted.forEach(function (it) {
+              chain = chain.then(function () {
+                return apiDeleteRemote(scriptUrl, it.id, it.rowIndex).then(function (r2) {
+                  if (r2 && r2.ok) deleted++;
+                  else if (String((r2 && r2.message) || '').indexOf('ไม่รองรับ POST action') >= 0) {
+                    throw new Error('UNSUPPORTED_DELETE');
+                  }
+                });
+              });
+            });
+            return chain.then(function () {
+              return { ok: deleted > 0, deletedCount: deleted, message: 'ลบรายการที่เลือกแล้ว ' + deleted + ' รายการ' };
+            });
+          }
+          return res;
+        });
+      }
+
       function exportDocJson(d) {
         var blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json;charset=utf-8' });
         var url = URL.createObjectURL(blob);
@@ -1777,15 +1907,15 @@
 
       var DEFAULT_FONT_SIZE_MAP = {
         'part:money-all': 10,
-        'part:memo-title': 20,
-        'part:memo-body': 14,
+        'part:memo-title': 24,
+        'part:memo-body': 16,
         'part:staff-name': 11,
         'part:staff-pos': 10.5,
         'part:shift-label': 10,
         'part:shift-total': 10.5,
         'part:money-total': 11,
         'part:table-header': 10,
-        'part:signature': 12
+        'part:signature': 15
       };
 
       function getBaseFontSize(key) {
@@ -1976,8 +2106,8 @@
             (parsedDate.year ? '&nbsp;&nbsp;&nbsp;' + escHtml(parsedDate.year) : ''));
         var bodyFs = customFontSizes['part:memo-body'];
         var titleFs = customFontSizes['part:memo-title'];
-        var bodyStyle = bodyFs ? ' style="font-size:' + bodyFs + 'px"' : '';
-        var titleStyle = titleFs ? ' style="font-size:' + titleFs + 'px"' : '';
+        var bodyStyle = bodyFs ? ' style="--part-memo-body-fs:' + bodyFs + 'px"' : '';
+        var titleStyle = titleFs ? ' style="--part-memo-title-fs:' + titleFs + 'px"' : '';
         var bodySelCls = (!readOnly && state.selectedFontKeys.indexOf('part:memo-body') >= 0) ? ' font-part-selected' : '';
         var titleSelCls = (!readOnly && state.selectedFontKeys.indexOf('part:memo-title') >= 0) ? ' font-part-selected' : '';
 
@@ -2049,7 +2179,7 @@
       function buildSignatureFooterHtml(signatures, readOnly, customFontSizes) {
         customFontSizes = customFontSizes || {};
         var sigFs = customFontSizes['part:signature'];
-        var sigStyle = sigFs ? ' style="font-size:' + sigFs + 'px"' : '';
+        var sigStyle = sigFs ? ' style="--part-signature-fs:' + sigFs + 'px"' : '';
         var sigSelCls = (!readOnly && state.selectedFontKeys.indexOf('part:signature') >= 0) ? ' font-part-selected' : '';
         var html = '<footer class="signature-footer ' + (readOnly ? 'signature-footer-readonly' : '') + sigSelCls + '"' + sigStyle + ' data-select-part="part:signature" data-select-label="ผู้เซ็นรับรองท้ายตาราง"><div class="signature-grid">';
         for (var i = 0; i < signatures.length; i++) {
@@ -2093,6 +2223,10 @@
 
         var isHol = function (d) { return d.isWeekend || Boolean(holidaySet[d.day]); };
 
+        var isNoOnCall = getActiveFormVariant(docObj) === 'no-oncall';
+        var includeOnCall = !isNoOnCall;
+        var activeFields = isNoOnCall ? FIELDS.filter(function (f) { return f.key !== 'oncall'; }) : FIELDS;
+        var fCount = activeFields.length;
         var isScrollable = !readOnly && !compact && visibleDays.length > 16;
         var tableClass = 'wt-table ' + (compact ? 'wt-table--compact wt-table--fit' : (isScrollable ? 'wt-table--editable wt-table--scrollable' : 'wt-table--editable wt-table--fit'));
         var wrapClass = 'wt-scroll-wrapper ' + (readOnly ? 'wt-scroll-wrapper--readonly' : (isScrollable ? '' : 'wt-scroll-wrapper--fit'));
@@ -2104,7 +2238,7 @@
         if (customFs['part:shift-label']) partVars.push('--part-shift-label-fs:' + customFs['part:shift-label'] + 'px');
         if (customFs['part:shift-total']) partVars.push('--part-shift-total-fs:' + customFs['part:shift-total'] + 'px');
         if (customFs['part:money-total']) partVars.push('--part-money-total-fs:' + customFs['part:money-total'] + 'px');
-        if (isScrollable) partVars.push('width:' + (481 + visibleDays.length * 55) + 'px');
+        if (isScrollable) partVars.push('width:' + (481 + visibleDays.length * (fCount * 20)) + 'px');
         var tableStyle = partVars.length > 0 ? ' style="' + partVars.join(';') + '"' : '';
 
         var selSet = {};
@@ -2116,17 +2250,17 @@
         if (isScrollable) {
           html += '<colgroup><col style="width:29px"><col style="width:150px"><col style="width:74px"><col style="width:60px">';
           for (var cgS = 0; cgS < visibleDays.length; cgS++) {
-            html += '<col style="width:17px"><col style="width:19px"><col style="width:19px">';
+            for (var cfS = 0; cfS < fCount; cfS++) html += '<col style="width:20px">';
           }
           html += '<col style="width:58px"><col style="width:62px"><col style="width:48px"></colgroup><thead' + hdrSelCls + ' data-select-part="part:table-header" data-select-label="หัวตาราง">';
         } else {
           var nDays = Math.max(1, visibleDays.length);
-          var subPct = (65.8 / (nDays * 3)).toFixed(4) + '%';
+          var subPct = (66.0 / (nDays * fCount)).toFixed(4) + '%';
           html += '<colgroup><col style="width:2.3%"><col style="width:10.6%"><col style="width:5.1%"><col style="width:5.0%">';
           for (var cg = 0; cg < visibleDays.length; cg++) {
-            html += '<col style="width:' + subPct + '"><col style="width:' + subPct + '"><col style="width:' + subPct + '">';
+            for (var cf = 0; cf < fCount; cf++) html += '<col style="width:' + subPct + '">';
           }
-          html += '<col style="width:4.0%"><col style="width:4.3%"><col style="width:2.9%"></colgroup><thead' + hdrSelCls + ' data-select-part="part:table-header" data-select-label="หัวตาราง">';
+          html += '<col style="width:4.3%"><col style="width:3.8%"><col style="width:2.9%"></colgroup><thead' + hdrSelCls + ' data-select-part="part:table-header" data-select-label="หัวตาราง">';
         }
 
         // Header Row 1
@@ -2140,7 +2274,7 @@
           var hCls = isHol(d) ? 'wt-holiday-cell' : '';
           var clickCls = readOnly ? '' : 'wt-day-clickable';
           var clickAttr = readOnly ? '' : ' data-toggle-holiday="' + d.day + '" title="คลิกเพื่อกำหนด/ยกเลิกวันหยุดนักขัตฤกษ์"';
-          html += '<th colspan="3" class="wt-day-first wt-day-last ' + hCls + ' ' + clickCls + '"' + clickAttr + '>' + d.day + '</th>';
+          html += '<th colspan="' + fCount + '" class="wt-day-first wt-day-last ' + hCls + ' ' + clickCls + '"' + clickAttr + '>' + d.day + '</th>';
         }
         html += '<th rowspan="3" class="wt-col-shift-total wt-sticky-shift-total">รวมรายเวร</th>';
         html += '<th rowspan="3" class="wt-col-money-total wt-sticky-money-total">รวมเงิน</th>';
@@ -2152,28 +2286,30 @@
         for (var j = 0; j < visibleDays.length; j++) {
           var d2 = visibleDays[j];
           var hCls2 = isHol(d2) ? 'wt-holiday-cell' : '';
-          html += '<th colspan="3" class="wt-day-first wt-day-last ' + hCls2 + '">' + d2.weekday + '</th>';
+          html += '<th colspan="' + fCount + '" class="wt-day-first wt-day-last ' + hCls2 + '">' + d2.weekday + '</th>';
         }
         html += '</tr>';
 
-        // Header Row 3 (OT | work | on call)
+        // Header Row 3 (OT | work [| on call])
         html += '<tr class="wt-hdr-row-3">';
         for (var k = 0; k < visibleDays.length; k++) {
           var d3 = visibleDays[k];
           var hCls3 = isHol(d3) ? 'wt-holiday-cell' : '';
-          html += '<th class="wt-col-ot wt-day-first ' + hCls3 + '">OT</th>';
-          html += '<th class="wt-col-work ' + hCls3 + '">work</th>';
-          html += '<th class="wt-col-oncall wt-day-last ' + hCls3 + '">on call</th>';
+          for (var fh = 0; fh < fCount; fh++) {
+            var hf = activeFields[fh];
+            var hfEdge = (fh === 0 ? 'wt-day-first ' : '') + (fh === fCount - 1 ? 'wt-day-last ' : '');
+            html += '<th class="wt-col-' + hf.key + ' ' + hfEdge + hCls3 + '">' + hf.label + '</th>';
+          }
         }
         html += '</tr></thead><tbody>';
 
         // Body Rows (3 shift rows per staff)
         for (var sIdx = 0; sIdx < staffSlice.length; sIdx++) {
           var member = staffSlice[sIdx];
-          var staffTotal = calcStaffTotal(member);
+          var staffTotal = calcStaffTotal(member, includeOnCall);
           for (var shIdx = 0; shIdx < SHIFTS.length; shIdx++) {
             var shift = SHIFTS[shIdx];
-            var shiftTotal = calcShiftTotal(member, shift.key);
+            var shiftTotal = calcShiftTotal(member, shift.key, includeOnCall);
             var isLastShift = shIdx === SHIFTS.length - 1;
             var shiftBgClass = 'wt-shift-' + shift.key;
             html += '<tr class="' + (isLastShift ? 'wt-staff-last' : '') + '">';
@@ -2199,9 +2335,9 @@
               var holCls = isHol(dayObj) ? 'wt-holiday-cell' : '';
               var dayEntries = (member.entries && member.entries[shift.key] && member.entries[shift.key][String(dayObj.day)]) || {};
 
-              for (var fIdx = 0; fIdx < FIELDS.length; fIdx++) {
-                var field = FIELDS[fIdx];
-                var edgeCls = fIdx === 0 ? 'wt-day-first' : (fIdx === 2 ? 'wt-day-last' : '');
+              for (var fIdx = 0; fIdx < fCount; fIdx++) {
+                var field = activeFields[fIdx];
+                var edgeCls = (fIdx === 0 ? 'wt-day-first ' : '') + (fIdx === fCount - 1 ? 'wt-day-last' : '');
                 var hKey = shift.key + '-' + dayObj.day + '-' + field.key;
                 var isHl = Boolean(member.highlights && member.highlights[hKey]);
                 var hlCls = isHl ? 'wt-highlighted' : '';
@@ -2219,7 +2355,7 @@
                   html += '<td class="' + fieldColCls + digitCls + ' ' + shiftBgClass + ' ' + edgeCls + ' ' + holCls + ' ' + hlCls + '"><span class="wt-cell-value' + digitCls + '"' + cellFsStyle + '>' + escHtml(displayVal) + '</span></td>';
                 } else {
                   var rowGrid = sIdx * 3 + shIdx;
-                  var colGrid = dIdx * 3 + fIdx;
+                  var colGrid = dIdx * fCount + fIdx;
                   html += '<td class="' + fieldColCls + digitCls + cellSelCls + ' wt-data-cell ' + shiftBgClass + ' ' + edgeCls + ' ' + holCls + ' ' + hlCls + ' ' + hlModeCls + '" ' +
                     'data-cell-key="' + escHtml(cellFontKey) + '" data-cell-r="' + rowGrid + '" data-cell-c="' + colGrid + '" ' +
                     'data-cell-staff="' + escHtml(member.id) + '" data-cell-shift="' + shift.key + '" data-cell-day="' + dayObj.day + '" data-cell-field="' + field.key + '">' +
@@ -2244,8 +2380,8 @@
         }
 
         // Grand total footer row
-        var colSpanLabel = 4 + visibleDays.length * 3 + 1;
-        var grandTotal = calcGrandTotal(opts.showSliceTotal ? staffSlice : docObj.staff);
+        var colSpanLabel = 4 + visibleDays.length * fCount + 1;
+        var grandTotal = calcGrandTotal(opts.showSliceTotal ? staffSlice : docObj.staff, includeOnCall);
         html += '</tbody><tfoot><tr class="wt-grand-total-row">';
         html += '<td colspan="' + colSpanLabel + '" class="wt-grand-total-label">รวมทั้งสิ้น (' + (opts.showSliceTotal ? staffSlice.length : docObj.staff.length) + ' คน)</td>';
         html += '<td class="wt-grand-total-amount wt-sticky-money-total" data-grand-total="true">' + formatMoney(grandTotal) + '</td>';
@@ -2273,6 +2409,10 @@
 
       function renderToolbarState() {
         var total = getDaysInMonth(state.doc.header.month, state.doc.header.buddhistYear).length;
+        var curVariant = getActiveFormVariant(state.doc);
+        document.querySelectorAll('[data-form-variant]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-form-variant') === curVariant);
+        });
         document.getElementById('sel-month').value = String(state.doc.header.month);
         document.getElementById('sel-year').value = String(state.doc.header.buddhistYear);
         document.getElementById('sel-paper').value = state.paperSize;
@@ -2300,9 +2440,13 @@
         var lbl = document.getElementById('font-target-label');
         var rd = document.getElementById('font-size-readout');
         var allBtn = document.getElementById('btn-font-money-all');
+        var memoBtn = document.getElementById('btn-font-memo-body');
+        var sigBtn = document.getElementById('btn-font-signature');
         if (lbl) lbl.textContent = state.selectedFontLabel;
         if (rd) rd.textContent = getCurrentSelectedFontSize() + 'px';
         if (allBtn) allBtn.classList.toggle('btn-font-all-active', state.selectedFontKeys.indexOf('part:money-all') >= 0);
+        if (memoBtn) memoBtn.classList.toggle('btn-font-all-active', state.selectedFontKeys.indexOf('part:memo-body') >= 0);
+        if (sigBtn) sigBtn.classList.toggle('btn-font-all-active', state.selectedFontKeys.indexOf('part:signature') >= 0);
       }
 
       function updateSelectionHighlightsInDom() {
@@ -2370,6 +2514,8 @@
       document.getElementById('btn-font-dec').addEventListener('click', function () { adjustSelectedFontSize(-0.5); });
       document.getElementById('btn-font-inc').addEventListener('click', function () { adjustSelectedFontSize(0.5); });
       document.getElementById('btn-font-money-all').addEventListener('click', function () { selectFontKeys(['part:money-all'], 'ช่องเงินทั้งหมด'); });
+      document.getElementById('btn-font-memo-body').addEventListener('click', function () { selectFontKeys(['part:memo-body'], 'ข้อความหัวกระดาษ'); });
+      document.getElementById('btn-font-signature').addEventListener('click', function () { selectFontKeys(['part:signature'], 'ผู้เซ็นรับรองท้ายตาราง'); });
       document.getElementById('btn-font-reset').addEventListener('click', function (e) { resetSelectedFontSize(e.shiftKey); });
 
       // Clickable MemoHeader & SignatureFooter font-part selection + clear date button
@@ -2419,25 +2565,40 @@
         });
       })();
 
-      // Month / Year switch
-      function handleMonthYearSwitch() {
-        var m = Number(document.getElementById('sel-month').value);
-        var y = Number(document.getElementById('sel-year').value);
-        var key = getMonthKey(m, y);
+      // Month / Year / Form Variant switch
+      function switchDocument(m, y, variant) {
+        var v = variant === 'no-oncall' ? 'no-oncall' : 'with-oncall';
+        var key = getMonthKey(m, y, v);
         var allLocal = loadLocalDocs();
         var hasLocal = Boolean(allLocal[key]);
+        var vLabel = v === 'no-oncall' ? ' (แบบ 2: ไม่มี on call)' : ' (แบบ 1: 3 ช่อง)';
         if (hasLocal) {
           state.doc = migrateDocumentPositions(allLocal[key]);
-          showToast('โหลดข้อมูลเดือน ' + getThaiMonthName(m) + ' พ.ศ. ' + y + ' แล้ว', 'info');
+          state.doc.formVariant = v;
+          showToast('โหลดข้อมูลเดือน ' + getThaiMonthName(m) + ' พ.ศ. ' + y + vLabel + ' แล้ว', 'info');
         } else {
-          state.doc = createDefaultDocument(m, y, state.doc.staff);
+          state.doc = createDefaultDocument(m, y, state.doc.staff, v);
           saveLocalDoc(state.doc);
-          showToast('สร้างเอกสารใหม่สำหรับเดือน ' + getThaiMonthName(m) + ' พ.ศ. ' + y, 'info');
+          showToast('สร้างเอกสารใหม่สำหรับเดือน ' + getThaiMonthName(m) + ' พ.ศ. ' + y + vLabel, 'info');
         }
         updateDynamicPageCss();
         renderAll();
         autoPullIfNewer(key, hasLocal);
       }
+
+      function handleMonthYearSwitch() {
+        var m = Number(document.getElementById('sel-month').value);
+        var y = Number(document.getElementById('sel-year').value);
+        switchDocument(m, y, getActiveFormVariant(state.doc));
+      }
+
+      document.querySelectorAll('[data-form-variant]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var nextV = btn.getAttribute('data-form-variant');
+          if (nextV === getActiveFormVariant(state.doc)) return;
+          switchDocument(state.doc.header.month, state.doc.header.buddhistYear, nextV);
+        });
+      });
       document.getElementById('sel-month').addEventListener('change', handleMonthYearSwitch);
       document.getElementById('sel-year').addEventListener('change', handleMonthYearSwitch);
       document.getElementById('sel-paper').addEventListener('change', function (e) {
@@ -2570,9 +2731,10 @@
         member.entries[shiftKey][dayKey][fieldKey] = parsed;
 
         // Update shift total, staff total, and grand total in place
-        var shTotal = calcShiftTotal(member, shiftKey);
-        var stTotal = calcStaffTotal(member);
-        var grTotal = calcGrandTotal(state.doc.staff);
+        var incOnCall = getActiveFormVariant(state.doc) !== 'no-oncall';
+        var shTotal = calcShiftTotal(member, shiftKey, incOnCall);
+        var stTotal = calcStaffTotal(member, incOnCall);
+        var grTotal = calcGrandTotal(state.doc.staff, incOnCall);
 
         var shEl = tableRoot.querySelector('[data-shift-total="' + staffId + '-' + shiftKey + '"]');
         if (shEl) {
@@ -2915,7 +3077,7 @@
         var paper = document.getElementById('pp-paper').value;
         var splitMode = document.getElementById('pp-split').value;
         var staffPerPageRaw = document.getElementById('pp-staff-per-page').value;
-        var staffPerPage = staffPerPageRaw === 'all' ? Math.max(1, state.doc.staff.length) : (Number(staffPerPageRaw) || 15);
+        var staffPerPage = staffPerPageRaw === 'all' ? Math.max(1, state.doc.staff.length) : (Number(staffPerPageRaw) || 11);
         var scalePct = Number(document.getElementById('pp-scale').value) || 100;
         var sigAll = document.getElementById('pp-sig-all').checked;
 
@@ -3137,41 +3299,126 @@
         pullMonthById(state.doc.id);
       });
 
+      var remoteMonthsCache = [];
+
+      function setSyncListFeedback(msg, isOk) {
+        var el = document.getElementById('sync-list-feedback');
+        if (!el) return;
+        if (!msg) { el.className = 'sync-msg'; el.textContent = ''; return; }
+        el.textContent = msg;
+        el.className = 'sync-msg show ' + (isOk ? 'ok' : 'err');
+      }
+
+      function updateBulkDeleteBar() {
+        var cbs = document.querySelectorAll('#sync-remote-months-list [data-sel-cloud-idx]');
+        var checkedCount = 0;
+        cbs.forEach(function (cb) { if (cb.checked) checkedCount++; });
+        var allCb = document.getElementById('sync-select-all-cb');
+        var allLbl = document.getElementById('sync-select-all-label');
+        var delBtn = document.getElementById('sync-bulk-delete-btn');
+        if (allCb) {
+          allCb.checked = cbs.length > 0 && checkedCount === cbs.length;
+          allCb.indeterminate = checkedCount > 0 && checkedCount < cbs.length;
+        }
+        if (allLbl) allLbl.textContent = 'เลือกทั้งหมด (' + cbs.length + ' รายการ)';
+        if (delBtn) {
+          delBtn.disabled = checkedCount === 0;
+          delBtn.textContent = '🗑️ ลบที่เลือก (' + checkedCount + ')';
+        }
+      }
+
       function refreshRemoteMonthsList() {
         saveSyncInputs();
         var url = state.syncConfig.scriptUrl;
         var listEl = document.getElementById('sync-remote-months-list');
-        if (!url) { setSyncFeedback('กรุณากรอก Web App URL ก่อน', false); return; }
+        var bulkBar = document.getElementById('sync-bulk-bar');
+        if (!url) { setSyncListFeedback('กรุณากรอก Web App URL ก่อน', false); return; }
         listEl.textContent = 'กำลังโหลดรายการ...';
+        if (bulkBar) bulkBar.style.display = 'none';
         apiGet(url, 'action=list').then(function (res) {
           if (!res || !res.ok) {
             listEl.textContent = (res && res.message) || 'โหลดรายการไม่สำเร็จ';
             return;
           }
-          var months = res.months || [];
-          if (months.length === 0) {
+          remoteMonthsCache = res.months || [];
+          if (remoteMonthsCache.length === 0) {
             listEl.textContent = 'ยังไม่มีเดือนที่บันทึกไว้บนคลาวด์';
             return;
           }
+          if (bulkBar) bulkBar.style.display = 'flex';
           var html = '';
-          months.forEach(function (m) {
+          remoteMonthsCache.forEach(function (m, idx) {
             var label = formatCloudMonthLabel(m.id);
             var normId = fromCloudId(m.id);
             var rowAttr = m.rowIndex != null ? ' data-del-row="' + escHtml(m.rowIndex) + '"' : '';
             html += '<div class="sync-month-item">' +
-              '<div><strong>' + escHtml(label) + '</strong> <span style="color:#64748b;font-size:12px;">(' + escHtml(normId) + ')</span> — ' + escHtml(m.staffCount) + ' คน • อัปเดต: ' + escHtml(m.updatedAt ? new Date(m.updatedAt).toLocaleString('th-TH') : '-') + '</div>' +
-              '<div style="display:flex;gap:6px;flex-shrink:0;">' +
+              '<label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;flex:1 1 auto;min-width:0;">' +
+                '<input type="checkbox" data-sel-cloud-idx="' + idx + '" />' +
+                '<span><strong>' + escHtml(label) + '</strong> <span style="color:#64748b;font-size:12px;">(' + escHtml(normId) + ')</span> — ' + escHtml(m.staffCount) + ' คน • อัปเดต: ' + escHtml(m.updatedAt ? new Date(m.updatedAt).toLocaleString('th-TH') : '-') + '</span>' +
+              '</label>' +
+              '<div style="display:flex;gap:6px;flex-shrink:0;margin-left:8px;">' +
                 '<button type="button" class="btn btn-secondary" data-pull-month="' + escHtml(m.id) + '" style="padding:3px 10px;font-size:12.5px;">เปิดเดือนนี้</button>' +
                 '<button type="button" class="btn btn-danger-outline" data-del-month="' + escHtml(m.id) + '" data-del-label="' + escHtml(label) + '"' + rowAttr + '>ลบ</button>' +
               '</div></div>';
           });
           listEl.innerHTML = html;
+          updateBulkDeleteBar();
         }).catch(function (err) {
           listEl.textContent = 'เกิดข้อผิดพลาด: ' + err.message;
         });
       }
 
-      document.getElementById('sync-list-btn').addEventListener('click', refreshRemoteMonthsList);
+      document.getElementById('sync-list-btn').addEventListener('click', function () {
+        setSyncListFeedback('', true);
+        refreshRemoteMonthsList();
+      });
+
+      document.getElementById('sync-select-all-cb').addEventListener('change', function (e) {
+        var checked = e.target.checked;
+        document.querySelectorAll('#sync-remote-months-list [data-sel-cloud-idx]').forEach(function (cb) {
+          cb.checked = checked;
+        });
+        updateBulkDeleteBar();
+      });
+
+      document.getElementById('sync-bulk-delete-btn').addEventListener('click', function () {
+        var selectedItems = [];
+        document.querySelectorAll('#sync-remote-months-list [data-sel-cloud-idx]').forEach(function (cb) {
+          if (cb.checked) {
+            var m = remoteMonthsCache[Number(cb.getAttribute('data-sel-cloud-idx'))];
+            if (m) selectedItems.push({ id: m.id, rowIndex: m.rowIndex != null ? Number(m.rowIndex) : null });
+          }
+        });
+        if (selectedItems.length === 0) return;
+        if (!confirm('ต้องการลบข้อมูลที่เลือกทั้งหมด ' + selectedItems.length + ' รายการ ออกจาก Google Sheets หรือไม่?')) return;
+        var url = state.syncConfig.scriptUrl;
+        setSyncListFeedback('กำลังลบ ' + selectedItems.length + ' รายการ...', true);
+        apiDeleteMultipleRemote(url, selectedItems).then(function (res) {
+          if (res && res.ok) {
+            var cnt = res.deletedCount != null ? res.deletedCount : selectedItems.length;
+            setSyncListFeedback('✓ ลบข้อมูลที่เลือกเรียบร้อยแล้ว (' + cnt + ' รายการ)', true);
+            showToast('ลบข้อมูลจากคลาวด์แล้ว ' + cnt + ' รายการ', 'success');
+            refreshRemoteMonthsList();
+          } else {
+            var msg = (res && res.message) || 'ลบไม่สำเร็จ';
+            if (msg.indexOf('ไม่รองรับ POST action') >= 0) {
+              msg = 'Apps Script เวอร์ชันที่ Deploy ไว้ยังไม่รองรับการลบ กรุณาคัดลอกโค้ด Apps Script ล่าสุด (v3) จากแท็บ "วิธีตั้งค่าฟรี" ไปวางทับใน Google Sheets แล้วกด Deploy ใหม่ 1 ครั้ง';
+            }
+            setSyncListFeedback('✗ ' + msg, false);
+          }
+        }).catch(function (err) {
+          var em = err && err.message === 'UNSUPPORTED_DELETE'
+            ? 'Apps Script เวอร์ชันที่ Deploy ไว้ยังไม่รองรับการลบ กรุณาคัดลอกโค้ด Apps Script ล่าสุด (v3) จากแท็บ "วิธีตั้งค่าฟรี" ไปวางทับใน Google Sheets แล้วกด Deploy ใหม่ 1 ครั้ง'
+            : ('ลบไม่สำเร็จ: ' + (err && err.message ? err.message : String(err)));
+          setSyncListFeedback('✗ ' + em, false);
+        });
+      });
+
+      document.getElementById('sync-remote-months-list').addEventListener('change', function (e) {
+        if (e.target && e.target.hasAttribute('data-sel-cloud-idx')) {
+          updateBulkDeleteBar();
+        }
+      });
 
       document.getElementById('sync-remote-months-list').addEventListener('click', function (e) {
         var delBtn = e.target.closest('[data-del-month]');
@@ -3182,20 +3429,21 @@
           var rowIndex = rowIdxAttr != null ? Number(rowIdxAttr) : null;
           if (!confirm('ต้องการลบข้อมูลเดือน "' + label + '" ออกจาก Google Sheets หรือไม่?')) return;
           var url = state.syncConfig.scriptUrl;
+          setSyncListFeedback('กำลังลบรายการเดือน ' + label + '...', true);
           apiDeleteRemote(url, rawId, rowIndex).then(function (res) {
             if (res && res.ok) {
-              setSyncFeedback('✓ ลบรายการเดือน ' + label + ' เรียบร้อยแล้ว', true);
+              setSyncListFeedback('✓ ลบรายการเดือน ' + label + ' เรียบร้อยแล้ว', true);
               showToast('ลบรายการเดือน ' + label + ' ออกจากคลาวด์แล้ว', 'success');
               refreshRemoteMonthsList();
             } else {
               var msg = (res && res.message) || 'ลบไม่สำเร็จ';
               if (msg.indexOf('ไม่รองรับ POST action') >= 0 || msg.toLowerCase().indexOf('delete') >= 0) {
-                msg = 'Apps Script เวอร์ชันที่ Deploy ไว้ยังไม่รองรับการลบ กรุณาคัดลอกโค้ด Apps Script ล่าสุดจากแท็บ "วิธีตั้งค่าฟรี" ไปวางทับใน Google Sheets แล้วกด Deploy ใหม่ 1 ครั้ง';
+                msg = 'Apps Script เวอร์ชันที่ Deploy ไว้ยังไม่รองรับการลบ กรุณาคัดลอกโค้ด Apps Script ล่าสุด (v3) จากแท็บ "วิธีตั้งค่าฟรี" ไปวางทับใน Google Sheets แล้วกด Deploy ใหม่ 1 ครั้ง';
               }
-              setSyncFeedback('✗ ' + msg, false);
+              setSyncListFeedback('✗ ' + msg, false);
             }
           }).catch(function (err) {
-            setSyncFeedback('✗ ลบไม่สำเร็จ: ' + err.message, false);
+            setSyncListFeedback('✗ ลบไม่สำเร็จ: ' + err.message, false);
           });
           return;
         }
