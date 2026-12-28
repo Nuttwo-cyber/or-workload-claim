@@ -355,10 +355,11 @@
     .memo-intro-text { flex: 1 1 auto; white-space: nowrap; }
     .memo-intro-tail { margin-left: auto; white-space: nowrap; }
 
-    /* Print memo header proportions (17pt title / 12.5pt body — A-/A+ resizable) */
-    .memo-header-readonly { font-size: var(--part-memo-body-fs, calc(12.5pt * var(--print-scale, 1))); line-height: 1.16; }
+    /* Print memo header proportions (17pt title / 12.5pt body — A-/A+ & scale resizable) */
+    .memo-header-readonly { font-size: calc(var(--part-memo-body-fs, 12.5pt) * var(--print-scale, 1)) !important; line-height: 1.16; }
     .memo-header-readonly .memo-garuda-img, .memo-header-readonly .memo-garuda-svg { height: calc(34px * var(--print-scale, 1)); width: auto; }
-    .memo-header-readonly .memo-title { font-size: var(--part-memo-title-fs, calc(17pt * var(--print-scale, 1))); line-height: 1.08; }
+    .memo-header-readonly .memo-title { font-size: calc(var(--part-memo-title-fs, 17pt) * var(--print-scale, 1)) !important; line-height: 1.08; }
+    .memo-header-readonly .memo-row { font-size: calc(var(--part-memo-body-fs, 12.5pt) * var(--print-scale, 1)) !important; }
     .memo-header-readonly .memo-checkbox-item { font-size: inherit; }
     .memo-header-readonly .memo-checkbox-box { width: 12px; height: 12px; font-size: 10px; }
     .memo-header-readonly .memo-page-label { font-size: calc(10.5pt * var(--print-scale, 1)); }
@@ -401,7 +402,7 @@
     }
 
     .wt-table th, .wt-table td {
-      border: 1px solid #475569;
+      border: 1px solid #000000;
       padding: 0 1px;
       text-align: center;
       vertical-align: middle;
@@ -410,12 +411,12 @@
     }
     .wt-table--scrollable th, .wt-table--scrollable td {
       border: none;
-      border-right: 1px solid #475569;
-      border-bottom: 1px solid #475569;
+      border-right: 1px solid #000000;
+      border-bottom: 1px solid #000000;
     }
-    .wt-table--scrollable thead tr:first-child th { border-top: 1.5px solid #1e293b; }
-    .wt-table--scrollable th:first-child, .wt-table--scrollable td:first-child { border-left: 1.5px solid #1e293b; }
-    .wt-table--compact th, .wt-table--compact td { border: 0.75px solid #222222; padding: 0 1px; }
+    .wt-table--scrollable thead tr:first-child th { border-top: 1px solid #000000; }
+    .wt-table--scrollable th:first-child, .wt-table--scrollable td:first-child { border-left: 1px solid #000000; }
+    .wt-table--compact th, .wt-table--compact td { border: 1px solid #000000; padding: 0 1px; }
 
     .wt-table thead th,
     .wt-table thead th.wt-col-idx,
@@ -446,18 +447,35 @@
       word-spacing: 100vw;
       line-height: 0.88;
     }
-    .wt-table--compact thead tr.wt-hdr-row-1 th { font-size: calc(9.5pt * var(--print-scale, 1)); }
-    .wt-table--compact thead tr.wt-hdr-row-2 th { font-size: calc(8.5pt * var(--print-scale, 1)); }
-    .wt-table--compact thead tr.wt-hdr-row-3 th { font-size: calc(7pt * var(--print-scale, 1)); padding: 0; }
-    .wt-table--compact thead tr.wt-hdr-row-3 th.wt-col-oncall { font-size: calc(6.5pt * var(--print-scale, 1)); }
+    .wt-table--compact thead tr.wt-hdr-row-1 th { font-size: calc(var(--part-table-header-fs, 9pt) * var(--print-scale, 1)) !important; }
+    .wt-table--compact thead tr.wt-hdr-row-2 th { font-size: calc(var(--part-table-header-fs, 8.5pt) * var(--print-scale, 1)) !important; }
+    .wt-table--compact thead tr.wt-hdr-row-3 th { font-size: calc(var(--part-table-header-fs, 7pt) * var(--print-scale, 1)) !important; padding: 0; }
+    .wt-table--compact thead tr.wt-hdr-row-3 th.wt-col-oncall { font-size: calc(var(--part-table-header-fs, 6.2pt) * var(--print-scale, 1)) !important; }
 
     .wt-day-clickable { cursor: pointer; transition: background-color 0.12s ease; }
-    .wt-day-clickable:hover { background-color: #fee2e2 !important; }
-    .wt-day-first { border-left: 1.25px solid #1e293b !important; }
-    .wt-day-last { border-right: 1.25px solid #1e293b !important; }
+    .wt-day-clickable:hover { background-color: #f1f5f9 !important; }
 
-    .wt-staff-last td { border-bottom: 1.5px solid #0f172a !important; }
-    .wt-staff-span-cell { background-color: #ffffff; border-bottom: 1.5px solid #0f172a !important; }
+    /* Outer Day & Staff Borders = Crisp Black; Inner Shift & Within-Day Sub-Column Gridlines = Light Subtle Grey */
+    .wt-day-first, .wt-day-start { border-left: 1px solid #000000 !important; }
+    .wt-day-last, .wt-day-end { border-right: 1px solid #000000 !important; }
+    .wt-table thead tr.wt-hdr-row-3 th.wt-col-sub:not(.wt-day-start),
+    .wt-table tbody td.wt-data-cell:not(.wt-day-start) { border-left: 0.6px solid #cbd5e1 !important; }
+    .wt-table thead tr.wt-hdr-row-3 th.wt-col-sub:not(.wt-day-end),
+    .wt-table tbody td.wt-data-cell:not(.wt-day-end) { border-right: 0.6px solid #cbd5e1 !important; }
+
+    .wt-table tbody tr.wt-shift-first td { border-top: 1px solid #000000 !important; }
+    .wt-table tbody tr.wt-shift-first td.wt-data-cell,
+    .wt-table tbody tr.wt-shift-first td.wt-col-shift,
+    .wt-table tbody tr.wt-shift-first td.wt-col-shift-total { border-bottom: 0.6px solid #cbd5e1 !important; }
+    .wt-table tbody tr.wt-shift-mid td.wt-data-cell,
+    .wt-table tbody tr.wt-shift-mid td.wt-col-shift,
+    .wt-table tbody tr.wt-shift-mid td.wt-col-shift-total { border-top: 0.6px solid #cbd5e1 !important; border-bottom: 0.6px solid #cbd5e1 !important; }
+    .wt-table tbody tr.wt-shift-last td.wt-data-cell,
+    .wt-table tbody tr.wt-shift-last td.wt-col-shift,
+    .wt-table tbody tr.wt-shift-last td.wt-col-shift-total { border-top: 0.6px solid #cbd5e1 !important; }
+
+    .wt-staff-last td { border-bottom: 1px solid #000000 !important; }
+    .wt-staff-span-cell { background-color: #ffffff; border-top: 1px solid #000000 !important; border-bottom: 1px solid #000000 !important; }
 
     /* Pure White Table Rows (Zero Grey Shading on B&W Print) */
     .wt-table tbody td,
@@ -465,16 +483,12 @@
     .wt-shift-afternoon,
     .wt-shift-night { background: #ffffff !important; background-color: #ffffff !important; }
 
-    .wt-shift-label { white-space: nowrap; font-size: 10px !important; letter-spacing: -0.2px; font-weight: 500; color: #0f172a; text-align: center; padding: 0 1px !important; }
-    .wt-table--compact .wt-shift-label { font-size: calc(7.8pt * var(--print-scale, 1)) !important; padding: 0 1px !important; }
+    .wt-shift-label { white-space: nowrap; font-size: var(--part-shift-label-fs, 10px) !important; letter-spacing: -0.2px; font-weight: 500; color: #000000; text-align: center; padding: 0 1px !important; }
+    .wt-table--compact .wt-shift-label { font-size: calc(var(--part-shift-label-fs, 8.5pt) * var(--print-scale, 1)) !important; padding: 0 1px !important; }
 
-    /* Weekend & Holiday Red Styling (Pure White Background) */
-    .wt-holiday-cell { background: #ffffff !important; background-color: #ffffff !important; color: #dc2626 !important; border-color: #dc2626 !important; }
-    .wt-holiday-cell.wt-day-first { border-left: 1.5px solid #dc2626 !important; }
-    .wt-holiday-cell.wt-day-last { border-right: 1.5px solid #dc2626 !important; }
-    .wt-table thead tr:first-child th.wt-holiday-cell { border-top: 1.5px solid #dc2626 !important; }
-    .wt-staff-last td.wt-holiday-cell { border-bottom: 1.5px solid #dc2626 !important; }
-    .wt-holiday-cell input { color: #dc2626 !important; }
+    /* 100% Pure Black & White Including Weekends & Holidays */
+    .wt-holiday-cell { background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
+    .wt-holiday-cell input { color: #000000 !important; }
 
     /* Yellow Cell Highlight (Only when explicitly highlighted by user) */
     .wt-highlighted, .wt-table tbody td.wt-highlighted { background: #ffff00 !important; background-color: #ffff00 !important; }
@@ -532,7 +546,7 @@
       padding: 0 !important;
       margin: 0 !important;
       font-family: var(--font-thai) !important;
-      font-size: var(--cell-fs, calc(7.5pt * var(--print-scale, 1))) !important;
+      font-size: calc(var(--cell-fs, 8.2pt) * var(--print-scale, 1)) !important;
       letter-spacing: -0.2px;
       line-height: 14px;
       height: 14px;
@@ -542,7 +556,7 @@
     .wt-table .wt-cell-value.wt-cell--4plus {
       width: 136% !important;
       margin-left: -18% !important;
-      font-size: var(--cell-fs, calc(6.8pt * var(--print-scale, 1))) !important;
+      font-size: calc(var(--cell-fs, 7.2pt) * var(--print-scale, 1)) !important;
       letter-spacing: -0.35px !important;
       transform: scaleX(0.72) !important;
       transform-origin: center !important;
@@ -550,7 +564,7 @@
     .wt-table .wt-cell-value.wt-cell--5plus {
       width: 170% !important;
       margin-left: -35% !important;
-      font-size: var(--cell-fs, calc(6.2pt * var(--print-scale, 1))) !important;
+      font-size: calc(var(--cell-fs, 6.5pt) * var(--print-scale, 1)) !important;
       letter-spacing: -0.45px !important;
       transform: scaleX(0.58) !important;
       transform-origin: center !important;
@@ -585,18 +599,18 @@
     .pp-sheet--dense .wt-cell-value { height: 11px; line-height: 11px; font-size: calc(7.5pt * var(--print-scale, 1)); }
     .pp-sheet--dense .wt-table--compact { font-size: calc(8.2pt * var(--print-scale, 1)); }
 
-    /* Column Typography & Alignment (Zero Clipping) */
+    /* Column Typography & Alignment (Zero Clipping — PrintPreview respects A-/A+ CSS vars) */
     .wt-col-idx { font-size: 10.5px; text-align: center; padding: 1px !important; white-space: nowrap; }
     .wt-table--compact .wt-col-idx { font-size: calc(9pt * var(--print-scale, 1)); }
-    .wt-col-name { font-size: 11px; text-align: left !important; padding: 0 3px !important; white-space: nowrap; overflow: hidden; text-overflow: clip; }
-    .wt-table--compact .wt-col-name { font-size: calc(9.5pt * var(--print-scale, 1)); padding: 0 2px !important; }
-    .wt-col-pos { font-size: 10.5px; text-align: left !important; padding: 0 2px !important; white-space: nowrap; overflow: hidden; text-overflow: clip; }
-    .wt-table--compact .wt-col-pos { font-size: calc(9pt * var(--print-scale, 1)); padding: 0 2px !important; }
-    .wt-col-shift { font-size: 10px; white-space: nowrap; }
-    .wt-table--compact .wt-col-shift { font-size: calc(8.5pt * var(--print-scale, 1)); }
+    .wt-col-name { font-size: var(--part-staff-name-fs, 11px); text-align: left !important; padding: 0 3px !important; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+    .wt-table--compact td.wt-col-name { font-size: calc(var(--part-staff-name-fs, 10pt) * var(--print-scale, 1)) !important; padding: 0 2px !important; }
+    .wt-col-pos { font-size: var(--part-staff-pos-fs, 10.5px); text-align: left !important; padding: 0 2px !important; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+    .wt-table--compact td.wt-col-pos { font-size: calc(var(--part-staff-pos-fs, 9.5pt) * var(--print-scale, 1)) !important; padding: 0 2px !important; }
+    .wt-col-shift { font-size: var(--part-shift-label-fs, 10px); white-space: nowrap; }
+    .wt-table--compact td.wt-col-shift { font-size: calc(var(--part-shift-label-fs, 8.5pt) * var(--print-scale, 1)) !important; }
 
     .wt-col-shift-total {
-      font-size: 10.5px;
+      font-size: var(--part-shift-total-fs, 10.5px);
       background: #ffffff !important;
       background-color: #ffffff !important;
       text-align: right !important;
@@ -604,25 +618,25 @@
       font-variant-numeric: tabular-nums;
       font-weight: 500;
       white-space: nowrap;
-      border-left: 1.5px solid #0f172a !important;
+      border-left: 1px solid #000000 !important;
     }
     thead .wt-col-shift-total { font-size: 10px; text-align: center !important; }
-    .wt-table--compact .wt-col-shift-total { font-size: calc(9pt * var(--print-scale, 1)); }
+    .wt-table--compact td.wt-col-shift-total { font-size: calc(var(--part-shift-total-fs, 9pt) * var(--print-scale, 1)) !important; }
 
     .wt-col-money-total {
-      font-size: 11px;
+      font-size: var(--part-money-total-fs, 11px);
       background: #ffffff !important;
       background-color: #ffffff !important;
-      color: #111827 !important;
+      color: #000000 !important;
       font-weight: 700;
       text-align: right !important;
       padding: 0 2px !important;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
-      border-bottom: 1.5px solid #0f172a !important;
+      border-bottom: 1px solid #000000 !important;
     }
     thead .wt-col-money-total { font-size: 10.5px; text-align: center !important; }
-    .wt-table--compact .wt-col-money-total { font-size: calc(9.5pt * var(--print-scale, 1)); }
+    .wt-table--compact td.wt-col-money-total { font-size: calc(var(--part-money-total-fs, 9.5pt) * var(--print-scale, 1)) !important; }
 
     .wt-col-signature {
       font-size: 10px;
@@ -674,7 +688,7 @@
     .wt-grand-total-amount {
       background: #ffffff !important;
       background-color: #ffffff !important;
-      color: #111827 !important;
+      color: #000000 !important;
       text-align: right !important;
       font-variant-numeric: tabular-nums;
       font-size: 11.5px;
@@ -683,7 +697,7 @@
 
     /* ================= Signature Footer (Dead-Center Under Dotted Line) ================= */
     .signature-footer { margin-top: 12px; padding: 4px 10px 0; width: 100%; box-sizing: border-box; color: #111111; font-family: var(--font-thai); font-size: var(--part-signature-fs, 15px); }
-    .signature-footer-readonly { margin-top: 8px; padding: 2px 6px 0; font-size: var(--part-signature-fs, calc(11.5pt * var(--print-scale, 1))); line-height: 1.2; }
+    .signature-footer-readonly { margin-top: 8px; padding: 2px 6px 0; font-size: calc(var(--part-signature-fs, 11.5pt) * var(--print-scale, 1)) !important; line-height: 1.2; }
     .signature-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; width: 100%; box-sizing: border-box; align-items: start; }
     .signature-block {
       display: grid;
@@ -1043,53 +1057,68 @@
       }
       .pp-sheet:last-child { break-after: auto; page-break-after: auto; }
 
-      /* Larger Balanced MemoHeader in Print (11-Staff Layout, A-/A+ Resizable) */
-      .memo-header { font-size: var(--part-memo-body-fs, 12.5pt) !important; line-height: 1.16 !important; margin: 0 0 3px 0 !important; padding: 0 !important; background: #ffffff !important; }
+      /* Larger Balanced MemoHeader in Print (11-Staff Layout, A-/A+ & Scale Resizable) */
+      .memo-header { font-size: calc(var(--part-memo-body-fs, 12.5pt) * var(--print-scale, 1)) !important; line-height: 1.16 !important; margin: 0 0 3px 0 !important; padding: 0 !important; background: #ffffff !important; color: #000000 !important; }
       .memo-top-row { margin-bottom: 0 !important; min-height: 34px !important; }
       .memo-garuda-img, .memo-garuda-svg { height: 34px !important; width: auto !important; }
-      .memo-title { font-size: var(--part-memo-title-fs, 17pt) !important; line-height: 1.08 !important; margin: 0 !important; }
-      .memo-row { margin: 0 !important; font-size: var(--part-memo-body-fs, 12.5pt) !important; line-height: 1.16 !important; }
-      .memo-header input, .memo-header select { font-size: var(--part-memo-body-fs, 12.5pt) !important; line-height: 1.16 !important; color: #000000 !important; }
+      .memo-title { font-size: calc(var(--part-memo-title-fs, 17pt) * var(--print-scale, 1)) !important; line-height: 1.08 !important; margin: 0 !important; color: #000000 !important; }
+      .memo-row { margin: 0 !important; font-size: calc(var(--part-memo-body-fs, 12.5pt) * var(--print-scale, 1)) !important; line-height: 1.16 !important; }
+      .memo-header input, .memo-header select { font-size: calc(var(--part-memo-body-fs, 12.5pt) * var(--print-scale, 1)) !important; line-height: 1.16 !important; color: #000000 !important; }
       .memo-checkbox-item { font-size: inherit !important; }
       .memo-checkbox-box { width: 11.5px !important; height: 11.5px !important; font-size: 10px !important; }
       .memo-page-label { font-size: 10pt !important; }
       .canvas-table-section { margin: 2px 0 3px !important; }
 
-      /* Pure White Crisp B&W WorkloadTable in Print (11 staff = 33 rows) */
+      /* 100% Pure B&W WorkloadTable in Print — Light Inner Gridlines, Crisp Black Outer Borders */
       .wt-scroll-wrapper { overflow: visible !important; border: none !important; background: #ffffff !important; }
       .wt-table { border-collapse: collapse !important; width: 99.6% !important; margin: 0 auto !important; background: #ffffff !important; }
-      .wt-table th, .wt-table td { position: static !important; box-shadow: none !important; padding: 0 1px !important; border: 0.75px solid #000000 !important; background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
+      .wt-table th, .wt-table td { position: static !important; box-shadow: none !important; padding: 0 1px !important; border: 1px solid #000000 !important; background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
+      .wt-table thead tr.wt-hdr-row-3 th.wt-col-sub:not(.wt-day-start),
+      .wt-table tbody td.wt-data-cell:not(.wt-day-start) { border-left: 0.5px solid #bfbfbf !important; }
+      .wt-table thead tr.wt-hdr-row-3 th.wt-col-sub:not(.wt-day-end),
+      .wt-table tbody td.wt-data-cell:not(.wt-day-end) { border-right: 0.5px solid #bfbfbf !important; }
+      .wt-table tbody tr.wt-shift-first td.wt-data-cell,
+      .wt-table tbody tr.wt-shift-first td.wt-col-shift,
+      .wt-table tbody tr.wt-shift-first td.wt-col-shift-total { border-bottom: 0.5px solid #bfbfbf !important; }
+      .wt-table tbody tr.wt-shift-mid td.wt-data-cell,
+      .wt-table tbody tr.wt-shift-mid td.wt-col-shift,
+      .wt-table tbody tr.wt-shift-mid td.wt-col-shift-total { border-top: 0.5px solid #bfbfbf !important; border-bottom: 0.5px solid #bfbfbf !important; }
+      .wt-table tbody tr.wt-shift-last td.wt-data-cell,
+      .wt-table tbody tr.wt-shift-last td.wt-col-shift,
+      .wt-table tbody tr.wt-shift-last td.wt-col-shift-total { border-top: 0.5px solid #bfbfbf !important; }
+      .wt-table .wt-day-first, .wt-table .wt-day-start { border-left: 1px solid #000000 !important; }
+      .wt-table .wt-day-last, .wt-table .wt-day-end { border-right: 1px solid #000000 !important; }
+      .wt-table tbody tr.wt-shift-first td, .wt-table .wt-staff-span-cell { border-top: 1px solid #000000 !important; }
+      .wt-table .wt-staff-last td, .wt-table .wt-staff-span-cell { border-bottom: 1px solid #000000 !important; }
       .wt-table td.wt-highlighted, .wt-table td.wt-cell-highlighted { background: #ffff00 !important; background-color: #ffff00 !important; }
-      .wt-table thead th.wt-col-idx { font-size: 8.5pt !important; padding: 0 !important; }
-      .wt-table thead tr.wt-hdr-row-1 th { height: 13px !important; font-size: 9pt !important; line-height: 1 !important; padding: 0 !important; }
-      .wt-table thead tr.wt-hdr-row-2 th { height: 12px !important; font-size: 8.5pt !important; line-height: 1 !important; padding: 0 !important; }
-      .wt-table thead tr.wt-hdr-row-3 th { height: 13px !important; font-size: 7pt !important; line-height: 0.9 !important; padding: 0 !important; }
-      .wt-table thead tr.wt-hdr-row-3 th.wt-col-oncall { font-size: 6.2pt !important; line-height: 0.84 !important; }
+      .wt-table thead th.wt-col-idx { font-size: calc(var(--part-table-header-fs, 8.5pt) * var(--print-scale, 1)) !important; padding: 0 !important; }
+      .wt-table thead tr.wt-hdr-row-1 th { height: 13px !important; font-size: calc(var(--part-table-header-fs, 9pt) * var(--print-scale, 1)) !important; line-height: 1 !important; padding: 0 !important; }
+      .wt-table thead tr.wt-hdr-row-2 th { height: 12px !important; font-size: calc(var(--part-table-header-fs, 8.5pt) * var(--print-scale, 1)) !important; line-height: 1 !important; padding: 0 !important; }
+      .wt-table thead tr.wt-hdr-row-3 th { height: 13px !important; font-size: calc(var(--part-table-header-fs, 7pt) * var(--print-scale, 1)) !important; line-height: 0.9 !important; padding: 0 !important; }
+      .wt-table thead tr.wt-hdr-row-3 th.wt-col-oncall { font-size: calc(var(--part-table-header-fs, 6.2pt) * var(--print-scale, 1)) !important; line-height: 0.84 !important; }
       .wt-table tbody tr { height: 12.5px !important; line-height: 12px !important; }
       .pp-sheet--dense .wt-table tbody tr { height: 9px !important; line-height: 9px !important; }
       .wt-table tbody td { padding: 0 1px !important; line-height: 12px !important; }
-      .wt-table input.wt-cell-input, .wt-table .wt-cell-value { height: 12px !important; font-size: var(--cell-fs, 8.2pt) !important; line-height: 12px !important; padding: 0 !important; display: inline-block !important; color: #000000 !important; }
-      .wt-table .wt-holiday-cell input.wt-cell-input, .wt-table .wt-holiday-cell .wt-cell-value { color: #dc2626 !important; }
-      .wt-table input.wt-cell-input.wt-cell--4plus, .wt-table .wt-cell-value.wt-cell--4plus { width: 136% !important; margin-left: -18% !important; font-size: var(--cell-fs, 7.2pt) !important; letter-spacing: -0.35px !important; transform: scaleX(0.72) !important; transform-origin: center !important; }
-      .wt-table input.wt-cell-input.wt-cell--5plus, .wt-table .wt-cell-value.wt-cell--5plus { width: 170% !important; margin-left: -35% !important; font-size: var(--cell-fs, 6.5pt) !important; letter-spacing: -0.45px !important; transform: scaleX(0.58) !important; transform-origin: center !important; }
-      .wt-staff-name-input, .wt-staff-pos-input { border: none !important; background: transparent !important; font-size: var(--part-staff-name-fs, 8.8pt) !important; padding: 0 1px !important; color: #000000 !important; }
-      .wt-staff-pos-input { font-size: var(--part-staff-pos-fs, 8.5pt) !important; }
+      .wt-table input.wt-cell-input, .wt-table .wt-cell-value { height: 12px !important; font-size: calc(var(--cell-fs, 8.2pt) * var(--print-scale, 1)) !important; line-height: 12px !important; padding: 0 !important; display: inline-block !important; color: #000000 !important; }
+      .wt-table input.wt-cell-input.wt-cell--4plus, .wt-table .wt-cell-value.wt-cell--4plus { width: 136% !important; margin-left: -18% !important; font-size: calc(var(--cell-fs, 7.2pt) * var(--print-scale, 1)) !important; letter-spacing: -0.35px !important; transform: scaleX(0.72) !important; transform-origin: center !important; }
+      .wt-table input.wt-cell-input.wt-cell--5plus, .wt-table .wt-cell-value.wt-cell--5plus { width: 170% !important; margin-left: -35% !important; font-size: calc(var(--cell-fs, 6.5pt) * var(--print-scale, 1)) !important; letter-spacing: -0.45px !important; transform: scaleX(0.58) !important; transform-origin: center !important; }
+      .wt-staff-name-input, .wt-staff-pos-input { border: none !important; background: transparent !important; padding: 0 1px !important; color: #000000 !important; }
+      .wt-staff-name-input { font-size: calc(var(--part-staff-name-fs, 10pt) * var(--print-scale, 1)) !important; }
+      .wt-staff-pos-input { font-size: calc(var(--part-staff-pos-fs, 9.5pt) * var(--print-scale, 1)) !important; }
       .wt-staff-name-input::-webkit-calendar-picker-indicator, .wt-staff-pos-input::-webkit-calendar-picker-indicator { display: none !important; }
-      .wt-shift-label { font-size: var(--part-shift-label-fs, 7.8pt) !important; line-height: 12px !important; color: #000000 !important; }
-      .wt-col-idx { font-size: 8.5pt !important; line-height: 1 !important; }
-      .wt-col-name { font-size: var(--part-staff-name-fs, 8.8pt) !important; line-height: 1 !important; }
-      .wt-col-pos { font-size: var(--part-staff-pos-fs, 8.5pt) !important; line-height: 1 !important; }
-      .wt-col-shift-total { font-size: var(--part-shift-total-fs, 8.5pt) !important; line-height: 1 !important; color: #000000 !important; }
-      .wt-col-money-total { font-size: var(--part-money-total-fs, 8.8pt) !important; line-height: 1 !important; color: #000000 !important; }
-      .wt-col-signature { font-size: 8.5pt !important; line-height: 1 !important; }
-      .wt-grand-total-row td { height: 14px !important; font-size: 8.8pt !important; line-height: 13px !important; padding: 0 3px !important; background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
-      .wt-grand-total-amount { font-size: 8.8pt !important; background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
-      .wt-table .wt-holiday-cell { background: #ffffff !important; background-color: #ffffff !important; color: #dc2626 !important; border-color: #dc2626 !important; }
-      .wt-table .wt-holiday-cell.wt-day-first { border-left: 1.25px solid #dc2626 !important; }
-      .wt-table .wt-holiday-cell.wt-day-last { border-right: 1.25px solid #dc2626 !important; }
+      .wt-shift-label, td.wt-col-shift { font-size: calc(var(--part-shift-label-fs, 8.5pt) * var(--print-scale, 1)) !important; line-height: 12px !important; color: #000000 !important; }
+      td.wt-col-idx { font-size: 8.5pt !important; line-height: 1 !important; }
+      td.wt-col-name { font-size: calc(var(--part-staff-name-fs, 10pt) * var(--print-scale, 1)) !important; line-height: 1 !important; }
+      td.wt-col-pos { font-size: calc(var(--part-staff-pos-fs, 9.5pt) * var(--print-scale, 1)) !important; line-height: 1 !important; }
+      td.wt-col-shift-total { font-size: calc(var(--part-shift-total-fs, 9pt) * var(--print-scale, 1)) !important; line-height: 1 !important; color: #000000 !important; }
+      td.wt-col-money-total { font-size: calc(var(--part-money-total-fs, 9.5pt) * var(--print-scale, 1)) !important; line-height: 1 !important; color: #000000 !important; }
+      td.wt-col-signature { font-size: 8.5pt !important; line-height: 1 !important; }
+      .wt-grand-total-row td { height: 14px !important; font-size: 9pt !important; line-height: 13px !important; padding: 0 3px !important; background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
+      .wt-grand-total-amount { font-size: 9pt !important; background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
+      .wt-table .wt-holiday-cell { background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
 
-      /* Larger Balanced 5-Column SignatureFooter in Print (A-/A+ Resizable) */
-      .signature-footer, .pp-sheet-footer { margin-top: 8px !important; padding: 2px 6px 0 !important; width: 100% !important; font-size: var(--part-signature-fs, 11.5pt) !important; line-height: 1.2 !important; color: #000000 !important; }
+      /* Larger Balanced 5-Column SignatureFooter in Print (A-/A+ & Scale Resizable) */
+      .signature-footer, .pp-sheet-footer { margin-top: 8px !important; padding: 2px 6px 0 !important; width: 100% !important; font-size: calc(var(--part-signature-fs, 11.5pt) * var(--print-scale, 1)) !important; line-height: 1.2 !important; color: #000000 !important; }
       .signature-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 12px !important; width: 100% !important; }
       .signature-block { display: grid !important; grid-template-columns: auto minmax(44px, 1fr) auto !important; row-gap: 1px !important; font-size: inherit !important; line-height: 1.2 !important; }
       .signature-footer input, .sig-input, .sig-name, .sig-role, .sig-prefix, .sig-title, .sig-input-title { font-size: inherit !important; line-height: 1.2 !important; color: #000000 !important; }
@@ -1165,9 +1194,7 @@
       </div>
 
       <div class="toolbar-hint-bar">
-        <span><strong>อัตราอ้างอิงที่พบบ่อย:</strong> OT = 680 | work = 250, 750, 1125, 1250, 1500, 1750 | on call = 136</span>
-        <span class="hint-sep">•</span>
-        <span>คลิกเลขวันที่บนหัวตารางเพื่อกำหนดวันหยุดนักขัตฤกษ์ (สีแดง)</span>
+        <span><strong>อัตราค่าตอบแทนมาตรฐาน:</strong> OT พยาบาล = 770 | Work load เคสใหญ่ = 240 | เคสเล็ก = 120</span>
         <span class="hint-sep">•</span>
         <span>คลิกขวาที่ช่องตัวเลขเพื่อแต้มไฮไลต์สีเหลือง</span>
       </div>
@@ -1607,45 +1634,48 @@
         };
       }
 
+      var STANDARD_RATES = { otNurse: 770, workloadMajor: 240, workloadMinor: 120 };
+      var QUICK_RATES = { ot: [770], work: [120, 240, 480, 720, 960, 1200, 1440, 1920], oncall: [136] };
+
       function applySampleData(docObj) {
         var patterns = [
           {
             entries: {
-              morning: { '5': { work: 250 }, '12': { work: 250 }, '19': { work: 636 } },
-              afternoon: { '1': { work: 1125 }, '3': { oncall: 136 }, '5': { ot: 680 }, '8': { ot: 680 }, '14': { work: 1500 }, '18': { work: 1125 }, '22': { ot: 680 }, '26': { work: 1989 } },
-              night: { '1': { oncall: 136 }, '5': { oncall: 136 }, '8': { oncall: 136 }, '15': { oncall: 136 }, '21': { ot: 680 }, '27': { oncall: 272 } }
+              morning: { '5': { work: 240 }, '12': { work: 480 }, '19': { work: 720 } },
+              afternoon: { '1': { work: 960 }, '3': { oncall: 136 }, '5': { ot: 770 }, '8': { ot: 770 }, '14': { work: 1440 }, '18': { work: 1200 }, '22': { ot: 770 }, '26': { work: 1920 } },
+              night: { '1': { oncall: 136 }, '5': { oncall: 136 }, '8': { oncall: 136 }, '15': { oncall: 136 }, '21': { ot: 770 }, '27': { work: 480 } }
             },
             highlights: { 'afternoon-3-oncall': true }
           },
           {
             entries: {
-              morning: { '6': { oncall: 136 } },
-              afternoon: { '2': { work: 1750 }, '6': { work: 750 }, '11': { work: 1750 }, '16': { work: 1750 }, '23': { work: 2441 } },
-              night: { '2': { oncall: 136 }, '11': { oncall: 136 }, '19': { oncall: 136 }, '25': { oncall: 136 } }
+              morning: { '6': { work: 120 } },
+              afternoon: { '2': { work: 1440 }, '6': { work: 720 }, '11': { work: 1200 }, '16': { work: 1920 }, '23': { work: 1440 } },
+              night: { '2': { ot: 770 }, '11': { oncall: 136 }, '19': { oncall: 136 }, '25': { ot: 770 } }
             },
-            highlights: { 'morning-6-oncall': true, 'afternoon-6-work': true }
+            highlights: { 'afternoon-6-work': true }
           },
           {
             entries: {
-              morning: { '5': { work: 250 }, '13': { work: 750 }, '20': { work: 1452 } },
-              afternoon: { '3': { ot: 680 }, '5': { oncall: 136 }, '7': { ot: 680 }, '9': { ot: 680 }, '11': { oncall: 136 }, '17': { work: 1500 }, '24': { work: 1750 } },
-              night: { '3': { oncall: 136 }, '7': { oncall: 136 }, '15': { ot: 680 } }
+              morning: { '5': { work: 240 }, '13': { work: 720 }, '20': { work: 960 } },
+              afternoon: { '3': { ot: 770 }, '5': { work: 240 }, '7': { ot: 770 }, '9': { ot: 770 }, '11': { oncall: 136 }, '17': { work: 1440 }, '24': { work: 1920 } },
+              night: { '3': { oncall: 136 }, '7': { oncall: 136 }, '15': { ot: 770 } }
             },
-            highlights: { 'morning-5-work': true, 'afternoon-5-oncall': true, 'afternoon-9-ot': true, 'afternoon-11-oncall': true }
+            highlights: { 'morning-5-work': true, 'afternoon-9-ot': true }
           },
           {
             entries: {
-              morning: { '12': { oncall: 136 }, '19': { oncall: 136 } },
-              afternoon: { '4': { work: 1500 }, '7': { oncall: 136 }, '9': { work: 1250 }, '16': { work: 1500 }, '22': { work: 1500 } },
-              night: { '4': { oncall: 136 }, '9': { oncall: 136 }, '18': { oncall: 136 }, '24': { oncall: 136 } }
+              morning: { '12': { work: 240 }, '19': { work: 360 } },
+              afternoon: { '4': { work: 1200 }, '7': { oncall: 136 }, '9': { work: 960 }, '16': { work: 1440 }, '22': { work: 1440 } },
+              night: { '4': { oncall: 136 }, '9': { oncall: 136 }, '18': { ot: 770 }, '24': { oncall: 136 } }
             },
             highlights: { 'afternoon-7-oncall': true }
           },
           {
             entries: {
-              morning: { '6': { work: 750 }, '14': { work: 750 }, '21': { oncall: 202 } },
-              afternoon: { '3': { ot: 680 }, '6': { work: 1500 }, '8': { ot: 680 }, '10': { oncall: 136 }, '18': { work: 1500 } },
-              night: { '3': { oncall: 136 }, '6': { ot: 680 }, '8': { oncall: 136 }, '20': { ot: 680 } }
+              morning: { '6': { work: 720 }, '14': { work: 480 }, '21': { work: 240 } },
+              afternoon: { '3': { ot: 770 }, '6': { work: 1440 }, '8': { ot: 770 }, '10': { oncall: 136 }, '18': { work: 1200 } },
+              night: { '3': { oncall: 136 }, '6': { ot: 770 }, '8': { oncall: 136 }, '20': { ot: 770 } }
             },
             highlights: { 'afternoon-10-oncall': true }
           }
@@ -2255,8 +2285,8 @@
           html += '<col style="width:58px"><col style="width:62px"><col style="width:48px"></colgroup><thead' + hdrSelCls + ' data-select-part="part:table-header" data-select-label="หัวตาราง">';
         } else {
           var nDays = Math.max(1, visibleDays.length);
-          var subPct = (66.0 / (nDays * fCount)).toFixed(4) + '%';
-          html += '<colgroup><col style="width:2.3%"><col style="width:10.6%"><col style="width:5.1%"><col style="width:5.0%">';
+          var subPct = (65.6 / (nDays * fCount)).toFixed(4) + '%';
+          html += '<colgroup><col style="width:2.3%"><col style="width:10.6%"><col style="width:5.5%"><col style="width:5.0%">';
           for (var cg = 0; cg < visibleDays.length; cg++) {
             for (var cf = 0; cf < fCount; cf++) html += '<col style="width:' + subPct + '">';
           }
@@ -2297,8 +2327,8 @@
           var hCls3 = isHol(d3) ? 'wt-holiday-cell' : '';
           for (var fh = 0; fh < fCount; fh++) {
             var hf = activeFields[fh];
-            var hfEdge = (fh === 0 ? 'wt-day-first ' : '') + (fh === fCount - 1 ? 'wt-day-last ' : '');
-            html += '<th class="wt-col-' + hf.key + ' ' + hfEdge + hCls3 + '">' + hf.label + '</th>';
+            var hfEdge = (fh === 0 ? 'wt-day-first wt-day-start ' : '') + (fh === fCount - 1 ? 'wt-day-last wt-day-end ' : '');
+            html += '<th class="wt-col-sub wt-col-' + hf.key + ' ' + hfEdge + hCls3 + '">' + hf.label + '</th>';
           }
         }
         html += '</tr></thead><tbody>';
@@ -2312,7 +2342,8 @@
             var shiftTotal = calcShiftTotal(member, shift.key, includeOnCall);
             var isLastShift = shIdx === SHIFTS.length - 1;
             var shiftBgClass = 'wt-shift-' + shift.key;
-            html += '<tr class="' + (isLastShift ? 'wt-staff-last' : '') + '">';
+            var shiftRowCls = shIdx === 0 ? 'wt-shift-first' : (isLastShift ? 'wt-shift-last wt-staff-last' : 'wt-shift-mid');
+            html += '<tr class="' + shiftRowCls + '">';
 
             if (shIdx === 0) {
               html += '<td rowspan="3" class="wt-col-idx wt-staff-span-cell wt-sticky-idx">' + (startIndex + sIdx + 1) + '</td>';
@@ -2337,7 +2368,7 @@
 
               for (var fIdx = 0; fIdx < fCount; fIdx++) {
                 var field = activeFields[fIdx];
-                var edgeCls = (fIdx === 0 ? 'wt-day-first ' : '') + (fIdx === fCount - 1 ? 'wt-day-last' : '');
+                var edgeCls = (fIdx === 0 ? 'wt-day-first wt-day-start ' : '') + (fIdx === fCount - 1 ? 'wt-day-last wt-day-end' : '');
                 var hKey = shift.key + '-' + dayObj.day + '-' + field.key;
                 var isHl = Boolean(member.highlights && member.highlights[hKey]);
                 var hlCls = isHl ? 'wt-highlighted' : '';
@@ -2349,10 +2380,10 @@
                 var digitCls = displayVal.length >= 5 ? ' wt-cell--5plus' : (displayVal.length === 4 ? ' wt-cell--4plus' : '');
                 var cellFontKey = 'cell:' + member.id + ':' + shift.key + ':' + dayObj.day + ':' + field.key;
                 var cellFsVal = customFs[cellFontKey] !== undefined ? customFs[cellFontKey] : customFs['part:money-all'];
-                var cellFsStyle = cellFsVal !== undefined ? ' style="--cell-fs:' + cellFsVal + 'px;font-size:' + cellFsVal + 'px;"' : '';
+                var cellFsStyle = cellFsVal !== undefined ? ' style="--cell-fs:' + cellFsVal + 'px;"' : '';
                 var cellSelCls = (!readOnly && (selSet[cellFontKey] || selSet['part:money-all'])) ? ' wt-cell-selected' : '';
                 if (readOnly) {
-                  html += '<td class="' + fieldColCls + digitCls + ' ' + shiftBgClass + ' ' + edgeCls + ' ' + holCls + ' ' + hlCls + '"><span class="wt-cell-value' + digitCls + '"' + cellFsStyle + '>' + escHtml(displayVal) + '</span></td>';
+                  html += '<td class="' + fieldColCls + digitCls + ' wt-data-cell ' + shiftBgClass + ' ' + edgeCls + ' ' + holCls + ' ' + hlCls + '"><span class="wt-cell-value' + digitCls + '"' + cellFsStyle + '>' + escHtml(displayVal) + '</span></td>';
                 } else {
                   var rowGrid = sIdx * 3 + shIdx;
                   var colGrid = dIdx * fCount + fIdx;
