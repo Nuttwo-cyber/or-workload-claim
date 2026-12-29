@@ -1176,7 +1176,40 @@
       transition: all 0.15s ease;
     }
     .login-dept-btn:hover { border-color: #94a3b8; background: #f1f5f9; }
-    .login-dept-btn.active-scrub { border-color: #0f766e; background: #f0fdfa; color: #0f766e; box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.16); }
+    .login-dept-btn.active-scrub { border-color: #10b981; background: linear-gradient(135deg, #f0fdf9 0%, #ecfdf5 50%, #f0fdfa 100%); color: #065f46; }
+    .login-dept-btn--scrub {
+      position: relative;
+      overflow: hidden;
+      border-color: #10b981;
+      background: linear-gradient(135deg, #f0fdf9 0%, #ecfdf5 50%, #f0fdfa 100%);
+      color: #065f46;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.32), 0 0 22px rgba(5, 150, 105, 0.22), inset 0 0 10px rgba(16, 185, 129, 0.08);
+      animation: scrubAuraPulse 3s ease-in-out infinite;
+    }
+    .login-dept-btn--scrub:hover { border-color: #059669; background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 55%, #f0fdfa 100%); transform: translateY(-1px); }
+    .login-dept-btn--scrub::after {
+      content: '';
+      position: absolute;
+      top: -40%;
+      left: -75%;
+      width: 55%;
+      height: 180%;
+      background: linear-gradient(115deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%);
+      transform: skewX(-20deg);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .login-dept-btn--scrub.active-scrub::after,
+    .login-dept-btn--scrub:hover::after { opacity: 1; animation: scrubSheen 3.6s ease-in-out infinite; }
+    @keyframes scrubAuraPulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(16, 185, 129, 0.32), 0 0 22px rgba(5, 150, 105, 0.22), inset 0 0 10px rgba(16, 185, 129, 0.08); }
+      50% { box-shadow: 0 0 14px rgba(16, 185, 129, 0.5), 0 0 30px rgba(16, 185, 129, 0.28), inset 0 0 12px rgba(16, 185, 129, 0.14); }
+    }
+    @keyframes scrubSheen {
+      0% { left: -75%; }
+      45%, 100% { left: 135%; }
+    }
+    .scrub-svg-icon { flex-shrink: 0; display: inline-block; vertical-align: middle; }
     .login-dept-btn.active-anesthesia { border-color: #7c3aed; background: #f5f3ff; color: #6d28d9; box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.16); }
     .login-dept-name { font-size: 15.5px; font-weight: 700; line-height: 1.2; }
     .login-dept-sub { font-size: 12.5px; opacity: 0.85; }
@@ -1205,8 +1238,12 @@
         <p class="login-gate-subtitle">โรงพยาบาลอำนาจเจริญ — กรุณาเลือกแผนกและกรอกรหัสผ่าน</p>
       </div>
       <div class="login-dept-grid" role="tablist" aria-label="เลือกแผนก">
-        <button type="button" id="login-dept-scrub" role="tab" aria-selected="true" class="login-dept-btn active-scrub">
-          <span style="font-size:20px;">🩺</span>
+        <button type="button" id="login-dept-scrub" role="tab" aria-selected="true" class="login-dept-btn login-dept-btn--scrub active-scrub">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="scrub-svg-icon" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="6" fill="#059669" fill-opacity="0.14" stroke="#059669" stroke-width="1.6"></rect>
+            <path d="M12 6.5V14.5M8 10.5H16" stroke="#047857" stroke-width="2.1" stroke-linecap="round"></path>
+            <path d="M6.5 17.2H9.3L10.6 15.2L12.4 18.6L13.8 16.4L14.7 17.2H17.5" stroke="#10b981" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
           <div>
             <div class="login-dept-name">Scrub Nurse</div>
             <div class="login-dept-sub">งานห้องผ่าตัด</div>
@@ -1256,7 +1293,7 @@
         </div>
 
         <div class="toolbar-controls">
-          <span id="active-dept-pill" class="dept-pill dept-pill-scrub">🩺 Scrub Nurse</span>
+          <span id="active-dept-pill" class="dept-pill dept-pill-scrub"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="scrub-svg-icon" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="#059669" fill-opacity="0.14" stroke="#059669" stroke-width="1.6"></rect><path d="M12 6.5V14.5M8 10.5H16" stroke="#047857" stroke-width="2.1" stroke-linecap="round"></path><path d="M6.5 17.2H9.3L10.6 15.2L12.4 18.6L13.8 16.4L14.7 17.2H17.5" stroke="#10b981" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"></path></svg> Scrub Nurse</span>
           <button type="button" id="btn-lock-dept" class="btn btn-lock-dept" title="ล็อกหน้าจอหรือสลับแผนก (ต้องกรอกรหัสผ่านใหม่)">🔒 ล็อก / สลับแผนก</button>
 
           <div class="control-group">
@@ -2838,7 +2875,9 @@
         var pill = document.getElementById('active-dept-pill');
         if (pill) {
           pill.className = 'dept-pill ' + (isAnes ? 'dept-pill-anesthesia' : 'dept-pill-scrub');
-          pill.textContent = isAnes ? '💉 สำหรับดมยา' : '🩺 Scrub Nurse';
+          pill.innerHTML = isAnes
+            ? '💉 สำหรับดมยา'
+            : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="scrub-svg-icon" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="#059669" fill-opacity="0.14" stroke="#059669" stroke-width="1.6"></rect><path d="M12 6.5V14.5M8 10.5H16" stroke="#047857" stroke-width="2.1" stroke-linecap="round"></path><path d="M6.5 17.2H9.3L10.6 15.2L12.4 18.6L13.8 16.4L14.7 17.2H17.5" stroke="#10b981" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"></path></svg> Scrub Nurse';
         }
         document.getElementById('sel-month').value = String(state.doc.header.month);
         document.getElementById('sel-year').value = String(state.doc.header.buddhistYear);
@@ -4103,7 +4142,7 @@
 
       function setLoginDeptTab(dept) {
         state.loginSelectedDept = dept === 'anesthesia' ? 'anesthesia' : 'scrub';
-        loginScrubBtn.className = 'login-dept-btn' + (state.loginSelectedDept === 'scrub' ? ' active-scrub' : '');
+        loginScrubBtn.className = 'login-dept-btn login-dept-btn--scrub' + (state.loginSelectedDept === 'scrub' ? ' active-scrub' : '');
         loginScrubBtn.setAttribute('aria-selected', state.loginSelectedDept === 'scrub' ? 'true' : 'false');
         loginAnesBtn.className = 'login-dept-btn' + (state.loginSelectedDept === 'anesthesia' ? ' active-anesthesia' : '');
         loginAnesBtn.setAttribute('aria-selected', state.loginSelectedDept === 'anesthesia' ? 'true' : 'false');
