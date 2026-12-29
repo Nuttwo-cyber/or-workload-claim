@@ -1701,12 +1701,17 @@
       }
 
       var ANESTHESIA_DEFAULT_SIGNATURES = [
-        { roleLabel: 'ผู้ขอเบิก', name: '', title: '' },
-        { roleLabel: 'ผู้ตรวจสอบ', name: '', title: '' },
+        { roleLabel: 'ผู้ขอเบิก', name: '(นางจิริณี วงศ์ละคร)', title: 'หัวหน้างานวิสัญญี' },
+        { roleLabel: 'ผู้ตรวจสอบ', name: '(นางสาวเกษแก้ว กาญจนีย์)', title: 'หัวหน้ากลุ่มงานการพยาบาลวิสัญญี' },
         { roleLabel: 'ผู้ตรวจสอบ', name: '', title: '' },
         { roleLabel: 'ผู้เห็นชอบ', name: '', title: '' },
         { roleLabel: 'ผู้ขออนุมัติจ่าย', name: '', title: '' }
       ];
+      var ANESTHESIA_DEFAULT_HEADER = {
+        department: 'โรงพยาบาลอำนาจเจริญ  กลุ่มงานการพยาบาลวิสัญญี',
+        unit: 'งานวิสัญญี (ดมยา)',
+        roleGroup: 'พยาบาลวิสัญญี'
+      };
 
       function getMonthKey(m, y, dept) {
         var mm = String(m).padStart(2, '0');
@@ -1780,7 +1785,7 @@
           updatedAt: new Date().toISOString(),
           header: {
             department: isAnes
-              ? 'โรงพยาบาลอำนาจเจริญ  กลุ่มงานวิสัญญีวิทยา'
+              ? ANESTHESIA_DEFAULT_HEADER.department
               : 'โรงพยาบาลอำนาจเจริญ  กลุ่มงานการพยาบาลผู้ป่วยห้องผ่าตัด',
             docDate: '3 ' + getThaiMonthName(nextM) + ' ' + nextY,
             docNumber: '',
@@ -2159,32 +2164,48 @@
 
       function migrateDocumentPositions(d) {
         if (!d || !Array.isArray(d.staff)) return d;
+        var isAnes = d.dept === 'anesthesia' || d.department === 'anesthesia' || String(d.id || '').indexOf('ANES_') === 0;
         var changed = false;
-        d.staff.forEach(function (member) {
-          var pos = (member.position || '').trim();
-          if (pos === 'พว.ชำนาญการ' || pos === 'พยาบาลวิชาชีพ') {
-            var name = (member.name || '').trim();
-            member.position = RN_PRACTITIONER_NAMES.indexOf(name) >= 0 ? 'RNปฏิบัติการ' : 'RNชำนาญการ';
-            changed = true;
-          }
-        });
-        if (Array.isArray(d.signatures)) {
-          if (d.signatures[0]) {
-            var n0 = (d.signatures[0].name || '').trim();
-            if (n0 === 'นางประไพ ใจเติบ' || n0 === 'ประไพ ใจเติบ') {
-              d.signatures[0].name = '(นางประไพ ใจเติบ)';
+        if (!isAnes) {
+          d.staff.forEach(function (member) {
+            var pos = (member.position || '').trim();
+            if (pos === 'พว.ชำนาญการ' || pos === 'พยาบาลวิชาชีพ') {
+              var name = (member.name || '').trim();
+              member.position = RN_PRACTITIONER_NAMES.indexOf(name) >= 0 ? 'RNปฏิบัติการ' : 'RNชำนาญการ';
               changed = true;
             }
-          }
-          if (d.signatures[1]) {
-            var n1 = (d.signatures[1].name || '').trim();
-            if (n1 === 'นางสาลินี พุทธขิน' || n1 === 'นางสาลินี พุทธชิน' || n1 === 'สาลินี พุทธขิน') {
-              d.signatures[1].name = '(นางสาลินี พุทธขิน)';
+          });
+        }
+        if (Array.isArray(d.signatures)) {
+          if (isAnes) {
+            if (d.signatures[0] && !(d.signatures[0].name || '').trim() && !(d.signatures[0].title || '').trim()) {
+              d.signatures[0].name = '(นางจิริณี วงศ์ละคร)';
+              d.signatures[0].title = 'หัวหน้างานวิสัญญี';
               changed = true;
+            }
+            if (d.signatures[1] && !(d.signatures[1].name || '').trim() && !(d.signatures[1].title || '').trim()) {
+              d.signatures[1].name = '(นางสาวเกษแก้ว กาญจนีย์)';
+              d.signatures[1].title = 'หัวหน้ากลุ่มงานการพยาบาลวิสัญญี';
+              changed = true;
+            }
+          } else {
+            if (d.signatures[0]) {
+              var n0 = (d.signatures[0].name || '').trim();
+              if (n0 === 'นางประไพ ใจเติบ' || n0 === 'ประไพ ใจเติบ') {
+                d.signatures[0].name = '(นางประไพ ใจเติบ)';
+                changed = true;
+              }
+            }
+            if (d.signatures[1]) {
+              var n1 = (d.signatures[1].name || '').trim();
+              if (n1 === 'นางสาลินี พุทธขิน' || n1 === 'นางสาลินี พุทธชิน' || n1 === 'สาลินี พุทธขิน') {
+                d.signatures[1].name = '(นางสาลินี พุทธขิน)';
+                changed = true;
+              }
             }
           }
         }
-        if (changed) saveLocalDoc(d);
+        if (changed) saveLocalDoc(d, isAnes ? 'anesthesia' : 'scrub');
         return d;
       }
 
@@ -2259,12 +2280,12 @@
         var hasLocal = false;
         var loaded = null;
         if (saved[defKey]) {
-          loaded = isAnes ? saved[defKey] : migrateDocumentPositions(saved[defKey]);
+          loaded = migrateDocumentPositions(saved[defKey]);
           hasLocal = true;
         } else {
           var keys = Object.keys(saved).sort().reverse();
           if (keys.length > 0) {
-            loaded = isAnes ? saved[keys[0]] : migrateDocumentPositions(saved[keys[0]]);
+            loaded = migrateDocumentPositions(saved[keys[0]]);
             hasLocal = true;
           } else {
             loaded = createDefaultDocument(6, 2569, dept, isAnes ? state.anesStaffDirectory : null);
@@ -2342,7 +2363,7 @@
             var remoteTime = Date.parse(res.data.updatedAt || '') || 0;
             var localTime = Date.parse((state.doc && state.doc.updatedAt) || '') || 0;
             if (state.doc && fromCloudId(state.doc.id) === fromCloudId(monthId) && (!hasLocal || remoteTime > localTime)) {
-              state.doc = isAnes ? res.data : migrateDocumentPositions(res.data);
+              state.doc = migrateDocumentPositions(res.data);
               saveLocalDoc(state.doc, dept);
               state.syncStatus = { state: 'synced', message: '✓ ซิงก์ข้อมูลล่าสุดจากคลาวด์แล้ว (' + formatTimeHHMMSS(state.doc.updatedAt) + ')' };
               renderAll();
@@ -2361,7 +2382,7 @@
               if (!latestId || fromCloudId(latestId) === fromCloudId(monthId)) return;
               return apiFetchRemote(state.syncConfig.scriptUrl, latestId, dept).then(function (latestRes) {
                 if (state.unlockedDept !== dept || !latestRes || !latestRes.ok || !latestRes.data) return;
-                state.doc = isAnes ? latestRes.data : migrateDocumentPositions(latestRes.data);
+                state.doc = migrateDocumentPositions(latestRes.data);
                 saveLocalDoc(state.doc, dept);
                 state.syncStatus = { state: 'synced', message: '✓ ซิงก์ข้อมูลล่าสุดจากคลาวด์แล้ว (' + formatTimeHHMMSS(state.doc.updatedAt) + ')' };
                 renderAll();
@@ -2989,7 +3010,7 @@
         var hasLocal = Boolean(allLocal[key]);
         var dLabel = isAnes ? ' (ดมยา)' : '';
         if (hasLocal) {
-          state.doc = isAnes ? allLocal[key] : migrateDocumentPositions(allLocal[key]);
+          state.doc = migrateDocumentPositions(allLocal[key]);
           showToast('โหลดข้อมูลเดือน ' + getThaiMonthName(m) + ' พ.ศ. ' + y + dLabel + ' แล้ว', 'info');
         } else {
           var seedStaff = isAnes ? (state.anesStaffDirectory.length > 0 ? state.anesStaffDirectory : state.doc.staff) : state.doc.staff;
@@ -3317,7 +3338,7 @@
             if (!parsed || !parsed.id || !parsed.header || !Array.isArray(parsed.staff)) {
               throw new Error('โครงสร้างไฟล์ JSON ไม่ถูกต้อง');
             }
-            state.doc = state.unlockedDept === 'anesthesia' ? parsed : migrateDocumentPositions(parsed);
+            state.doc = migrateDocumentPositions(parsed);
             saveLocalDoc(state.doc, state.unlockedDept);
             updateDynamicPageCss();
       renderAll();
@@ -3718,7 +3739,7 @@
         var isAnes = dept === 'anesthesia';
         apiFetchRemote(url, monthId, dept).then(function (res) {
           if (res && res.ok && res.data) {
-            state.doc = isAnes ? res.data : migrateDocumentPositions(res.data);
+            state.doc = migrateDocumentPositions(res.data);
             saveLocalDoc(state.doc, dept);
             updateDynamicPageCss();
             renderAll();
