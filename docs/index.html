@@ -1397,7 +1397,10 @@
       </div>
       <div class="modal-footer">
         <button type="button" id="staff-reset-btn" class="btn btn-ghost">↺ คืนค่ารายชื่อทั้งหมด (48 คน)</button>
-        <button type="button" id="staff-save-anes-cloud-btn" class="btn btn-cloud-push" style="display:none;" title="บันทึกชุดรายชื่อเจ้าหน้าที่ดมยาขึ้น Google Sheets เพื่อให้ทุกเครื่องดึงไปใช้ได้ทันที">☁️ บันทึกชุดรายชื่อดมยาขึ้นคลาวด์</button>
+        <div id="staff-anes-footer-actions" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="staff-reset-anes-btn" class="btn btn-ghost">↺ คืนค่ารายชื่อดมยาเริ่มต้น (17 คน)</button>
+          <button type="button" id="staff-save-anes-cloud-btn" class="btn btn-cloud-push" title="บันทึกชุดรายชื่อเจ้าหน้าที่ดมยาขึ้น Google Sheets เพื่อให้ทุกเครื่องดึงไปใช้ได้ทันที">☁️ บันทึกชุดรายชื่อดมยาขึ้นคลาวด์</button>
+        </div>
         <div class="modal-footer-right">
           <button type="button" id="staff-cancel-btn" class="btn btn-secondary">ยกเลิก</button>
           <button type="button" id="staff-save-btn" class="btn btn-primary">บันทึกรายชื่อ</button>
@@ -1518,6 +1521,7 @@
   <!-- Shared Datalists for Inline 48-Staff Directory & Position Picker -->
   <datalist id="or-staff-directory-datalist"></datalist>
   <datalist id="or-position-datalist">
+    <option value="RNชำนาญการพิเศษ"></option>
     <option value="RNชำนาญการ"></option>
     <option value="RNปฏิบัติการ"></option>
     <option value="ผู้ช่วยพยาบาล"></option>
@@ -1700,6 +1704,26 @@
         return THAI_MONTHS[(Number(m) || 1) - 1] || THAI_MONTHS[0];
       }
 
+      var ANESTHESIA_DEFAULT_STAFF_LIST = [
+        { id: 'anes-1', name: 'นางสาวเกษแก้ว กาญจนีย์', position: 'RNชำนาญการพิเศษ' },
+        { id: 'anes-2', name: 'นางจิริณี วงศ์ละคร', position: 'RNชำนาญการพิเศษ' },
+        { id: 'anes-3', name: 'นางสาววนิชา โรจนวิศวกรรม', position: 'RNชำนาญการพิเศษ' },
+        { id: 'anes-4', name: 'นางกนกอร บุตตะ', position: 'RNชำนาญการ' },
+        { id: 'anes-5', name: 'นางเสาวานีย์ ขีระมาตย์', position: 'RNชำนาญการ' },
+        { id: 'anes-6', name: 'นางอุมาวดี เจนวณิชชานนท์', position: 'RNชำนาญการ' },
+        { id: 'anes-7', name: 'นางจิราภรณ์ แสงพันธุ์', position: 'RNชำนาญการ' },
+        { id: 'anes-8', name: 'นางวิสุดา โพธิ์พระทอง', position: 'RNชำนาญการ' },
+        { id: 'anes-9', name: 'นางสาวสุพรรณิการ์ หาญมนตรี', position: 'RNชำนาญการ' },
+        { id: 'anes-10', name: 'นางสาวภาชินี พูนกระโทก', position: 'RNชำนาญการ' },
+        { id: 'anes-11', name: 'นางสาวธิดา ปิ่นอำพล', position: 'RNชำนาญการ' },
+        { id: 'anes-12', name: 'นางสาวกานต์ทิมา แขนอก', position: 'RNชำนาญการ' },
+        { id: 'anes-13', name: 'นายกฤษฎา จุฑาภัทรกุล', position: 'RNชำนาญการ' },
+        { id: 'anes-14', name: 'นางสาวภัทรวรินทร์ เศรษฐสิงห์', position: 'RNปฏิบัติการ' },
+        { id: 'anes-15', name: 'นายอดิศร หิรัญสิงห์', position: 'RNปฏิบัติการ' },
+        { id: 'anes-16', name: 'นางสาวพิมลรัตน์ สีใส', position: 'RNปฏิบัติการ' },
+        { id: 'anes-17', name: 'นางสาวรัฏฐาธิปัตย์ วงศ์พิจิตร', position: 'RNปฏิบัติการ' }
+      ];
+
       var ANESTHESIA_DEFAULT_SIGNATURES = [
         { roleLabel: 'ผู้ขอเบิก', name: '(นางจิริณี วงศ์ละคร)', title: 'หัวหน้างานวิสัญญี' },
         { roleLabel: 'ผู้ตรวจสอบ', name: '(นางสาวเกษแก้ว กาญจนีย์)', title: 'หัวหน้ากลุ่มงานการพยาบาลวิสัญญี' },
@@ -1773,7 +1797,7 @@
         if (Array.isArray(customStaffList) && customStaffList.length > 0) {
           src = customStaffList;
         } else if (isAnes) {
-          src = [{ id: 'anes-staff-1', name: '', position: 'พยาบาลวิสัญญี' }];
+          src = ANESTHESIA_DEFAULT_STAFF_LIST;
         } else {
           src = DEFAULT_STAFF_LIST;
         }
@@ -2162,16 +2186,49 @@
         'น.ส.สิริยากร มีทองแสน'
       ];
 
+      function hasAnyNumericEntry(member) {
+        if (!member || !member.entries) return false;
+        var shifts = ['morning', 'afternoon', 'night'];
+        for (var i = 0; i < shifts.length; i++) {
+          var shObj = member.entries[shifts[i]];
+          if (!shObj) continue;
+          var keys = Object.keys(shObj);
+          for (var j = 0; j < keys.length; j++) {
+            var c = shObj[keys[j]];
+            if (!c) continue;
+            if (c.ot !== '' && c.ot !== undefined && c.ot !== null) return true;
+            if (c.work !== '' && c.work !== undefined && c.work !== null) return true;
+          }
+        }
+        return false;
+      }
+
+      function normalizePositionLabel(pos, memberName) {
+        var p = (pos || '').trim();
+        if (p === 'พยาบาลวิชาชีพชำนาญการพิเศษ') return 'RNชำนาญการพิเศษ';
+        if (p === 'พยาบาลวิชาชีพชำนาญการ') return 'RNชำนาญการ';
+        if (p === 'พยาบาลวิชาชีพปฏิบัติการ') return 'RNปฏิบัติการ';
+        if (p === 'พว.ชำนาญการ' || p === 'พยาบาลวิชาชีพ') {
+          return RN_PRACTITIONER_NAMES.indexOf((memberName || '').trim()) >= 0 ? 'RNปฏิบัติการ' : 'RNชำนาญการ';
+        }
+        return p;
+      }
+
       function migrateDocumentPositions(d) {
         if (!d || !Array.isArray(d.staff)) return d;
         var isAnes = d.dept === 'anesthesia' || d.department === 'anesthesia' || String(d.id || '').indexOf('ANES_') === 0;
         var changed = false;
-        if (!isAnes) {
+        if (isAnes && (d.staff.length === 0 || (d.staff.length === 1 && !(d.staff[0] && d.staff[0].name || '').trim() && !hasAnyNumericEntry(d.staff[0])))) {
+          d.staff = ANESTHESIA_DEFAULT_STAFF_LIST.map(function (s) {
+            return { id: s.id, name: s.name, position: s.position, entries: { morning: {}, afternoon: {}, night: {} }, highlights: {} };
+          });
+          changed = true;
+        } else {
           d.staff.forEach(function (member) {
-            var pos = (member.position || '').trim();
-            if (pos === 'พว.ชำนาญการ' || pos === 'พยาบาลวิชาชีพ') {
-              var name = (member.name || '').trim();
-              member.position = RN_PRACTITIONER_NAMES.indexOf(name) >= 0 ? 'RNปฏิบัติการ' : 'RNชำนาญการ';
+            var orig = (member.position || '').trim();
+            var normPos = normalizePositionLabel(orig, member.name);
+            if (normPos !== orig) {
+              member.position = normPos;
               changed = true;
             }
           });
@@ -2265,7 +2322,9 @@
       function populateStaffDatalist() {
         var dl = document.getElementById('or-staff-directory-datalist');
         if (!dl) return;
-        var list = state.unlockedDept === 'anesthesia' ? state.anesStaffDirectory : DEFAULT_STAFF_LIST;
+        var list = state.unlockedDept === 'anesthesia'
+          ? (state.anesStaffDirectory && state.anesStaffDirectory.length > 0 ? state.anesStaffDirectory : ANESTHESIA_DEFAULT_STAFF_LIST)
+          : DEFAULT_STAFF_LIST;
         var opts = '';
         (list || []).forEach(function (s) {
           opts += '<option value="' + escHtml(s.name) + '">' + escHtml(s.position || '') + '</option>';
@@ -3383,8 +3442,8 @@
         state.staffDraft = state.doc.staff.map(function (s) { return Object.assign({}, s); });
         document.getElementById('staff-preset-bar').style.display = isAnes ? 'none' : '';
         document.getElementById('staff-reset-btn').style.display = isAnes ? 'none' : '';
-        document.getElementById('staff-save-anes-cloud-btn').style.display = isAnes ? '' : 'none';
-        document.getElementById('staff-new-pos').value = isAnes ? 'พยาบาลวิสัญญี' : 'RNชำนาญการ';
+        document.getElementById('staff-anes-footer-actions').style.display = isAnes ? 'flex' : 'none';
+        document.getElementById('staff-new-pos').value = isAnes ? 'RNชำนาญการ' : 'RNชำนาญการ';
         document.getElementById('staff-new-name').placeholder = isAnes ? 'ชื่อ - สกุล เจ้าหน้าที่ดมยา...' : 'ชื่อ - สกุล เจ้าหน้าที่ใหม่...';
         document.getElementById('staff-add-btn').textContent = isAnes ? '+ เพิ่มรายชื่อเจ้าหน้าที่ดมยา' : '+ เพิ่มรายชื่อ';
         renderStaffDraftList();
@@ -3472,6 +3531,18 @@
 
       document.getElementById('staff-reset-btn').addEventListener('click', function () {
         applyStaffPreset(STAFF_ROLE_PRESETS[0]);
+      });
+
+      document.getElementById('staff-reset-anes-btn').addEventListener('click', function () {
+        if (!confirm('ต้องการคืนค่ารายชื่อเจ้าหน้าที่ดมยาเริ่มต้น (17 คน) หรือไม่? (ข้อมูลตัวเลขของคนที่ชื่อตรงกันจะยังคงอยู่)')) return;
+        var byName = {};
+        state.staffDraft.forEach(function (s) { byName[(s.name || '').trim()] = s; });
+        state.staffDraft = ANESTHESIA_DEFAULT_STAFF_LIST.map(function (def) {
+          var found = byName[def.name.trim()];
+          if (found) return Object.assign({}, found, { position: found.position || def.position });
+          return { id: def.id, name: def.name, position: def.position, entries: { morning: {}, afternoon: {}, night: {} }, highlights: {} };
+        });
+        renderStaffDraftList();
       });
 
       document.getElementById('staff-save-anes-cloud-btn').addEventListener('click', function () {
