@@ -145,6 +145,8 @@
       padding: 2px 6px;
     }
     .font-size-target { font-size: 12px; color: #334155; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .font-part-select { border: 1px solid #cbd5e1; border-radius: 4px; background: #f8fafc; color: #0f172a; font-family: var(--font-thai); font-size: 12.5px; font-weight: 600; padding: 2px 6px; max-width: 195px; cursor: pointer; outline: none; }
+    .font-part-select:focus { border-color: var(--color-primary); background: #ffffff; }
     .btn-font-step { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; color: #0f172a; font-weight: 700; font-size: 12.5px; padding: 2px 7px; cursor: pointer; }
     .btn-font-step:hover { background: #e2e8f0; border-color: #94a3b8; }
     .font-size-readout { font-size: 12px; font-weight: 700; color: #0f766e; min-width: 38px; text-align: center; }
@@ -588,9 +590,14 @@
     .wt-table .wt-col-name { font-size: var(--part-staff-name-fs, 11px); }
     .wt-table .wt-col-pos { font-size: var(--part-staff-pos-fs, 10.5px); }
     .wt-table .wt-shift-label { font-size: var(--part-shift-label-fs, 12.5px) !important; }
-    .wt-table tbody .wt-col-shift-total { font-size: var(--part-shift-total-fs, 10.5px); }
-    .wt-table tbody .wt-col-money-total { font-size: var(--part-money-total-fs, 11px); }
+    .wt-table tbody .wt-col-shift-total { font-size: var(--part-shift-total-fs, 11px); }
+    .wt-table tbody .wt-col-money-total { font-size: var(--part-money-total-fs, 12.5px); }
     .wt-table thead th { font-size: var(--part-table-header-fs, inherit); }
+    .wt-table--editable td.wt-col-idx,
+    .wt-table--editable td.wt-col-shift,
+    .wt-table--editable td.wt-col-shift-total,
+    .wt-table--editable td.wt-col-money-total,
+    .wt-table--editable .wt-grand-total-row td { cursor: pointer; }
     .wt-staff-name-input:hover,
     .wt-staff-pos-input:hover { background: #f8fafc; }
     .wt-staff-name-input:focus,
@@ -599,8 +606,8 @@
     .pp-sheet--dense .wt-table--compact { font-size: calc(8.2pt * var(--print-scale, 1)); }
 
     /* Column Typography & Alignment (Zero Clipping — PrintPreview respects A-/A+ CSS vars) */
-    .wt-col-idx { font-size: 10.5px; text-align: center; padding: 1px !important; white-space: nowrap; }
-    .wt-table--compact .wt-col-idx { font-size: calc(9pt * var(--print-scale, 1)); }
+    .wt-col-idx { font-size: var(--part-idx-fs, 11px); text-align: center; padding: 1px !important; white-space: nowrap; }
+    .wt-table--compact td.wt-col-idx { font-size: calc(var(--part-idx-fs, 9pt) * var(--print-scale, 1)) !important; }
     .wt-col-name { font-size: var(--part-staff-name-fs, 11px); text-align: left !important; padding: 0 3px !important; white-space: nowrap; overflow: hidden; text-overflow: clip; }
     .wt-table--compact td.wt-col-name { font-size: calc(var(--part-staff-name-fs, 10pt) * var(--print-scale, 1)) !important; padding: 0 2px !important; }
     .wt-col-pos { font-size: var(--part-staff-pos-fs, 10.5px); text-align: left !important; padding: 0 2px !important; white-space: nowrap; overflow: hidden; text-overflow: clip; }
@@ -609,7 +616,7 @@
     .wt-table--compact td.wt-col-shift { font-size: calc(var(--part-shift-label-fs, 10pt) * var(--print-scale, 1)) !important; }
 
     .wt-col-shift-total {
-      font-size: var(--part-shift-total-fs, 10.5px);
+      font-size: var(--part-shift-total-fs, 11px);
       background: #ffffff !important;
       background-color: #ffffff !important;
       text-align: right !important;
@@ -623,7 +630,7 @@
     .wt-table--compact td.wt-col-shift-total { font-size: calc(var(--part-shift-total-fs, 9pt) * var(--print-scale, 1)) !important; }
 
     .wt-col-money-total {
-      font-size: var(--part-money-total-fs, 11px);
+      font-size: var(--part-money-total-fs, 12.5px);
       background: #ffffff !important;
       background-color: #ffffff !important;
       color: #000000 !important;
@@ -635,7 +642,10 @@
       border-bottom: 1px solid #000000 !important;
     }
     thead .wt-col-money-total { font-size: 10.5px; text-align: center !important; }
-    .wt-table--compact td.wt-col-money-total { font-size: calc(var(--part-money-total-fs, 9.5pt) * var(--print-scale, 1)) !important; }
+    .wt-table--compact td.wt-col-money-total { font-size: calc(var(--part-money-total-fs, 10.5pt) * var(--print-scale, 1)) !important; color: #000000 !important; }
+    .pp-sheet--a4 .wt-table--compact td.wt-col-idx { font-size: calc(var(--part-idx-fs, 8.2pt) * var(--print-scale, 1)) !important; }
+    .pp-sheet--a4 .wt-table--compact td.wt-col-shift-total { font-size: calc(var(--part-shift-total-fs, 8.2pt) * var(--print-scale, 1)) !important; }
+    .pp-sheet--a4 .wt-table--compact td.wt-col-money-total { font-size: calc(var(--part-money-total-fs, 9.5pt) * var(--print-scale, 1)) !important; }
 
     .wt-col-signature {
       font-size: 10px;
@@ -680,9 +690,9 @@
       border-top: 1.5px solid #0f172a;
       border-bottom: 1.5px solid #0f172a;
       padding: 3px 4px;
-      font-size: 11px;
+      font-size: var(--part-grand-total-fs, 11.5px);
     }
-    .wt-table--compact .wt-grand-total-row td { padding: 1px 3px; font-size: calc(9.5pt * var(--print-scale, 1)); }
+    .wt-table--compact .wt-grand-total-row td { padding: 1px 3px; font-size: calc(var(--part-grand-total-fs, 9.5pt) * var(--print-scale, 1)) !important; }
     .wt-grand-total-label { text-align: right !important; color: #111827; }
     .wt-grand-total-amount {
       background: #ffffff !important;
@@ -690,9 +700,9 @@
       color: #000000 !important;
       text-align: right !important;
       font-variant-numeric: tabular-nums;
-      font-size: 11.5px;
+      font-size: var(--part-grand-total-fs, 11.5px);
     }
-    .wt-table--compact .wt-grand-total-amount { font-size: calc(9.5pt * var(--print-scale, 1)); }
+    .wt-table--compact .wt-grand-total-amount { font-size: calc(var(--part-grand-total-fs, 9.5pt) * var(--print-scale, 1)) !important; }
 
     /* ================= Signature Footer (Dead-Center Under Dotted Line) ================= */
     .signature-footer { margin-top: 12px; padding: 4px 10px 0; width: 100%; box-sizing: border-box; color: #111111; font-family: var(--font-thai); font-size: var(--part-signature-fs, 15px); }
@@ -1109,14 +1119,14 @@
       .wt-staff-pos-input { font-size: calc(var(--part-staff-pos-fs, 9.5pt) * var(--print-scale, 1)) !important; }
       .wt-staff-name-input::-webkit-calendar-picker-indicator, .wt-staff-pos-input::-webkit-calendar-picker-indicator { display: none !important; }
       .wt-shift-label, td.wt-col-shift { font-size: calc(var(--part-shift-label-fs, 10pt) * var(--print-scale, 1)) !important; font-weight: 500 !important; padding: 0 2px !important; line-height: 11.5px !important; color: #000000 !important; }
-      td.wt-col-idx { font-size: 8.5pt !important; line-height: 1 !important; }
+      td.wt-col-idx { font-size: calc(var(--part-idx-fs, 9pt) * var(--print-scale, 1)) !important; line-height: 1 !important; }
       td.wt-col-name { font-size: calc(var(--part-staff-name-fs, 10pt) * var(--print-scale, 1)) !important; line-height: 1 !important; }
       td.wt-col-pos { font-size: calc(var(--part-staff-pos-fs, 9.5pt) * var(--print-scale, 1)) !important; line-height: 1 !important; }
       td.wt-col-shift-total { font-size: calc(var(--part-shift-total-fs, 9pt) * var(--print-scale, 1)) !important; line-height: 1 !important; color: #000000 !important; }
-      td.wt-col-money-total { font-size: calc(var(--part-money-total-fs, 9.5pt) * var(--print-scale, 1)) !important; line-height: 1 !important; color: #000000 !important; }
+      td.wt-col-money-total { font-size: calc(var(--part-money-total-fs, 10.5pt) * var(--print-scale, 1)) !important; line-height: 1 !important; color: #000000 !important; }
       td.wt-col-signature { font-size: 8.5pt !important; line-height: 1 !important; }
-      .wt-grand-total-row td { height: 14px !important; font-size: 9pt !important; line-height: 13px !important; padding: 0 3px !important; background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
-      .wt-grand-total-amount { font-size: 9pt !important; background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
+      .wt-grand-total-row td { height: 14px !important; font-size: calc(var(--part-grand-total-fs, 9.5pt) * var(--print-scale, 1)) !important; line-height: 13px !important; padding: 0 3px !important; background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
+      .wt-grand-total-amount { font-size: calc(var(--part-grand-total-fs, 9.5pt) * var(--print-scale, 1)) !important; background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
       .wt-table .wt-holiday-cell { background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
 
       /* Larger Balanced 5-Column SignatureFooter in Print (A-/A+ & Scale Resizable) */
@@ -1276,14 +1286,25 @@
         </div>
 
         <div class="toolbar-utility-group">
-          <div class="font-size-bar" title="ลากครอบช่องเงิน หรือคลิกส่วนใดของฟอร์ม แล้วกด A- / A+ เพื่อปรับขนาดตัวอักษร">
-            <span class="font-size-target">เลือก: <strong id="font-target-label">ช่องเงินทั้งหมด</strong></span>
+          <div class="font-size-bar" title="เลือกส่วนที่ต้องการปรับขนาด หรือคลิก/ลากครอบในตาราง แล้วกด A- / A+">
+            <select id="font-part-select" class="font-part-select" aria-label="เลือกส่วนที่จะปรับขนาดตัวอักษร">
+              <option value="part:money-all">ช่องเงินทั้งหมด (OT / WL)</option>
+              <option value="part:money-total">รวมเงิน (ก่อนลายมือชื่อ)</option>
+              <option value="part:shift-total">รวมรายเวร</option>
+              <option value="part:grand-total">รวมทั้งสิ้น (ท้ายตาราง)</option>
+              <option value="part:staff-name">ชื่อ - สกุล</option>
+              <option value="part:staff-pos">ตำแหน่ง</option>
+              <option value="part:shift-label">เวลาเวร (8.00-16.00น.)</option>
+              <option value="part:idx">ลำดับ (1, 2, 3...)</option>
+              <option value="part:table-header">หัวตาราง (วันที่ / OT / WL)</option>
+              <option value="part:memo-title">หัวข้อบันทึกข้อความ</option>
+              <option value="part:memo-body">ข้อความหัวกระดาษ</option>
+              <option value="part:signature">ผู้เซ็นรับรองท้ายตาราง</option>
+              <option value="part:all-form">ทุกส่วนทั้งฟอร์มพร้อมกัน</option>
+            </select>
             <button type="button" id="btn-font-dec" class="btn-font-step" title="ลดขนาดตัวอักษร (-0.5px)">A-</button>
             <span id="font-size-readout" class="font-size-readout">10px</span>
             <button type="button" id="btn-font-inc" class="btn-font-step" title="เพิ่มขนาดตัวอักษร (+0.5px)">A+</button>
-            <button type="button" id="btn-font-money-all" class="btn btn-ghost-sm btn-font-all-active" title="เลือกช่องกรอกเงินทั้งหมดในตาราง">เลือกช่องเงินทั้งหมด</button>
-            <button type="button" id="btn-font-memo-body" class="btn btn-ghost-sm" title="เลือกข้อความหัวกระดาษเพื่อปรับขนาดตัวอักษร">หัวกระดาษ</button>
-            <button type="button" id="btn-font-signature" class="btn btn-ghost-sm" title="เลือกส่วนผู้เซ็นรับรองท้ายตารางเพื่อปรับขนาดตัวอักษร">ผู้เซ็นรับรอง</button>
             <button type="button" id="btn-font-reset" class="btn btn-ghost-sm" title="รีเซ็ตขนาดส่วนที่เลือก (กด Shift+คลิก เพื่อรีเซ็ตทั้งหมด)">รีเซ็ตขนาด</button>
           </div>
           <span class="toolbar-divider"></span>
@@ -2280,14 +2301,23 @@
         'part:staff-name': 11,
         'part:staff-pos': 10.5,
         'part:shift-label': 12.5,
-        'part:shift-total': 10.5,
-        'part:money-total': 11,
+        'part:shift-total': 11,
+        'part:money-total': 12.5,
+        'part:idx': 11,
+        'part:grand-total': 11.5,
         'part:table-header': 10,
         'part:signature': 15
       };
 
+      var ALL_FORM_PART_KEYS = [
+        'part:money-all', 'part:money-total', 'part:shift-total', 'part:grand-total',
+        'part:staff-name', 'part:staff-pos', 'part:shift-label', 'part:idx',
+        'part:table-header', 'part:memo-title', 'part:memo-body', 'part:signature'
+      ];
+
       function getBaseFontSize(key) {
         if (!key) return 10;
+        if (key === 'part:all-form') return DEFAULT_FONT_SIZE_MAP['part:money-all'];
         if (key.indexOf('cell:') === 0) return 10;
         return DEFAULT_FONT_SIZE_MAP[key] || 11;
       }
@@ -2630,6 +2660,8 @@
         if (customFs['part:shift-label']) partVars.push('--part-shift-label-fs:' + customFs['part:shift-label'] + 'px');
         if (customFs['part:shift-total']) partVars.push('--part-shift-total-fs:' + customFs['part:shift-total'] + 'px');
         if (customFs['part:money-total']) partVars.push('--part-money-total-fs:' + customFs['part:money-total'] + 'px');
+        if (customFs['part:idx']) partVars.push('--part-idx-fs:' + customFs['part:idx'] + 'px');
+        if (customFs['part:grand-total']) partVars.push('--part-grand-total-fs:' + customFs['part:grand-total'] + 'px');
         if (isScrollable) partVars.push('width:' + (481 + visibleDays.length * (fCount * 20)) + 'px');
         var tableStyle = partVars.length > 0 ? ' style="' + partVars.join(';') + '"' : '';
 
@@ -2699,7 +2731,8 @@
             html += '<tr class="' + shiftRowCls + '">';
 
             if (shIdx === 0) {
-              html += '<td rowspan="3" class="wt-col-idx wt-staff-span-cell wt-sticky-idx">' + (startIndex + sIdx + 1) + '</td>';
+              var idxSel = (!readOnly && selSet['part:idx']) ? ' wt-part-selected' : '';
+              html += '<td rowspan="3" class="wt-col-idx wt-staff-span-cell wt-sticky-idx' + idxSel + '"' + (readOnly ? '' : ' data-select-part="part:idx" data-select-label="ลำดับ (1, 2, 3...)"') + '>' + (startIndex + sIdx + 1) + '</td>';
               var nameSel = (!readOnly && selSet['part:staff-name']) ? ' wt-part-selected' : '';
               var posSel = (!readOnly && selSet['part:staff-pos']) ? ' wt-part-selected' : '';
               if (readOnly) {
@@ -2771,7 +2804,8 @@
           var gtOverride = opts.grandTotalOverride || null;
           var grandTotalCount = gtOverride && gtOverride.staffCount != null ? gtOverride.staffCount : docObj.staff.length;
           var grandTotalAmount = gtOverride && gtOverride.totalAmount != null ? gtOverride.totalAmount : calcGrandTotal(docObj.staff);
-          html += '<tfoot><tr class="wt-grand-total-row">';
+          var gtSel = (!readOnly && selSet['part:grand-total']) ? ' wt-part-selected' : '';
+          html += '<tfoot><tr class="wt-grand-total-row' + gtSel + '"' + (readOnly ? '' : ' data-select-part="part:grand-total" data-select-label="รวมทั้งสิ้น (ท้ายตาราง)"') + '>';
           html += '<td colspan="' + colSpanLabel + '" class="wt-grand-total-label">รวมทั้งสิ้น (' + grandTotalCount + ' คน)</td>';
           html += '<td class="wt-grand-total-amount wt-sticky-money-total" data-grand-total="true">' + formatMoney(grandTotalAmount) + '</td>';
           html += '<td class="wt-sticky-sig"></td>';
@@ -2824,22 +2858,36 @@
       function getCurrentSelectedFontSize() {
         var custom = (state.doc && state.doc.customFontSizes) || {};
         var firstKey = state.selectedFontKeys[0] || 'part:money-all';
+        if (firstKey === 'part:all-form') {
+          return custom['part:money-all'] !== undefined ? custom['part:money-all'] : getBaseFontSize('part:money-all');
+        }
         if (custom[firstKey] !== undefined) return custom[firstKey];
         if (firstKey.indexOf('cell:') === 0 && custom['part:money-all'] !== undefined) return custom['part:money-all'];
         return getBaseFontSize(firstKey);
       }
 
       function renderFontToolbar() {
-        var lbl = document.getElementById('font-target-label');
+        var sel = document.getElementById('font-part-select');
         var rd = document.getElementById('font-size-readout');
-        var allBtn = document.getElementById('btn-font-money-all');
-        var memoBtn = document.getElementById('btn-font-memo-body');
-        var sigBtn = document.getElementById('btn-font-signature');
-        if (lbl) lbl.textContent = state.selectedFontLabel;
-        if (rd) rd.textContent = getCurrentSelectedFontSize() + 'px';
-        if (allBtn) allBtn.classList.toggle('btn-font-all-active', state.selectedFontKeys.indexOf('part:money-all') >= 0);
-        if (memoBtn) memoBtn.classList.toggle('btn-font-all-active', state.selectedFontKeys.indexOf('part:memo-body') >= 0);
-        if (sigBtn) sigBtn.classList.toggle('btn-font-all-active', state.selectedFontKeys.indexOf('part:signature') >= 0);
+        var isAllForm = state.selectedFontKeys.indexOf('part:all-form') >= 0;
+        if (rd) rd.textContent = isAllForm ? 'ทั้งฟอร์ม' : (getCurrentSelectedFontSize() + 'px');
+        if (sel) {
+          var customOpt = sel.querySelector('option[value="__custom__"]');
+          var singleKey = state.selectedFontKeys.length === 1 ? state.selectedFontKeys[0] : '';
+          var hasExact = Boolean(singleKey && sel.querySelector('option[value="' + singleKey + '"]'));
+          if (hasExact) {
+            if (customOpt) customOpt.remove();
+            sel.value = singleKey;
+          } else {
+            if (!customOpt) {
+              customOpt = document.createElement('option');
+              customOpt.value = '__custom__';
+              sel.insertBefore(customOpt, sel.firstChild);
+            }
+            customOpt.textContent = 'ช่องเงินที่ครอบ (' + state.selectedFontKeys.length + ' ช่อง)';
+            sel.value = '__custom__';
+          }
+        }
       }
 
       function updateSelectionHighlightsInDom() {
@@ -2871,7 +2919,8 @@
 
       function adjustSelectedFontSize(delta) {
         if (!state.doc.customFontSizes) state.doc.customFontSizes = {};
-        var keys = state.selectedFontKeys.length > 0 ? state.selectedFontKeys : ['part:money-all'];
+        var rawKeys = state.selectedFontKeys.length > 0 ? state.selectedFontKeys : ['part:money-all'];
+        var keys = rawKeys.indexOf('part:all-form') >= 0 ? ALL_FORM_PART_KEYS : rawKeys;
         keys.forEach(function (k) {
           var cur = state.doc.customFontSizes[k] !== undefined
             ? state.doc.customFontSizes[k]
@@ -2885,14 +2934,15 @@
       }
 
       function resetSelectedFontSize(clearAll) {
-        if (clearAll) {
+        var isAllForm = state.selectedFontKeys.indexOf('part:all-form') >= 0;
+        if (clearAll || isAllForm) {
           state.doc.customFontSizes = {};
         } else if (state.doc.customFontSizes) {
           state.selectedFontKeys.forEach(function (k) { delete state.doc.customFontSizes[k]; });
         }
         persistDoc();
         renderAll();
-        showToast(clearAll ? 'รีเซ็ตขนาดตัวอักษรทั้งหมดแล้ว' : ('รีเซ็ตขนาด: ' + state.selectedFontLabel), 'info');
+        showToast((clearAll || isAllForm) ? 'รีเซ็ตขนาดตัวอักษรทั้งหมดแล้ว' : ('รีเซ็ตขนาด: ' + state.selectedFontLabel), 'info');
       }
 
       var _fitMeasureCanvas = null;
@@ -2912,7 +2962,7 @@
           var target = input || cell;
           target.style.removeProperty('font-size');
           if (target !== cell) cell.style.removeProperty('font-size');
-          var availW = cell.clientWidth - 4;
+          var availW = Math.max(10, cell.clientWidth - (input ? 8 : 3));
           if (availW <= 4) return;
           var text = input ? String(input.value || '').trim() : String(cell.textContent || '').trim();
           if (!text) return;
@@ -3014,9 +3064,12 @@
 
       document.getElementById('btn-font-dec').addEventListener('click', function () { adjustSelectedFontSize(-0.5); });
       document.getElementById('btn-font-inc').addEventListener('click', function () { adjustSelectedFontSize(0.5); });
-      document.getElementById('btn-font-money-all').addEventListener('click', function () { selectFontKeys(['part:money-all'], 'ช่องเงินทั้งหมด'); });
-      document.getElementById('btn-font-memo-body').addEventListener('click', function () { selectFontKeys(['part:memo-body'], 'ข้อความหัวกระดาษ'); });
-      document.getElementById('btn-font-signature').addEventListener('click', function () { selectFontKeys(['part:signature'], 'ผู้เซ็นรับรองท้ายตาราง'); });
+      document.getElementById('font-part-select').addEventListener('change', function (e) {
+        var val = e.target.value;
+        if (val === '__custom__') return;
+        var opt = e.target.options[e.target.selectedIndex];
+        selectFontKeys([val], opt ? opt.textContent : val);
+      });
       document.getElementById('btn-font-reset').addEventListener('click', function (e) { resetSelectedFontSize(e.shiftKey); });
 
       // Clickable MemoHeader & SignatureFooter font-part selection + clear date button
