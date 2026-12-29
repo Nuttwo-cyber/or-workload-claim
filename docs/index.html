@@ -2763,14 +2763,21 @@
           }
         }
 
-        // Grand total footer row
-        var colSpanLabel = 4 + visibleDays.length * fCount + 1;
-        var grandTotal = calcGrandTotal(opts.showSliceTotal ? staffSlice : docObj.staff);
-        html += '</tbody><tfoot><tr class="wt-grand-total-row">';
-        html += '<td colspan="' + colSpanLabel + '" class="wt-grand-total-label">รวมทั้งสิ้น (' + (opts.showSliceTotal ? staffSlice.length : docObj.staff.length) + ' คน)</td>';
-        html += '<td class="wt-grand-total-amount wt-sticky-money-total" data-grand-total="true">' + formatMoney(grandTotal) + '</td>';
-        html += '<td class="wt-sticky-sig"></td>';
-        html += '</tr></tfoot></table></div>';
+        // Grand total footer row (only rendered when showGrandTotal !== false)
+        var showGrandTotal = opts.showGrandTotal !== false;
+        html += '</tbody>';
+        if (showGrandTotal) {
+          var colSpanLabel = 4 + visibleDays.length * fCount + 1;
+          var gtOverride = opts.grandTotalOverride || null;
+          var grandTotalCount = gtOverride && gtOverride.staffCount != null ? gtOverride.staffCount : docObj.staff.length;
+          var grandTotalAmount = gtOverride && gtOverride.totalAmount != null ? gtOverride.totalAmount : calcGrandTotal(docObj.staff);
+          html += '<tfoot><tr class="wt-grand-total-row">';
+          html += '<td colspan="' + colSpanLabel + '" class="wt-grand-total-label">รวมทั้งสิ้น (' + grandTotalCount + ' คน)</td>';
+          html += '<td class="wt-grand-total-amount wt-sticky-money-total" data-grand-total="true">' + formatMoney(grandTotalAmount) + '</td>';
+          html += '<td class="wt-sticky-sig"></td>';
+          html += '</tr></tfoot>';
+        }
+        html += '</table></div>';
 
         return html;
       }
@@ -3640,6 +3647,8 @@
         var sheetClass = 'pp-sheet ' + (paper === 'Legal' ? 'pp-sheet--legal' : 'pp-sheet--a4') + (isDense ? ' pp-sheet--dense' : '');
         var scaleVar = '--print-scale:' + (scalePct / 100) + ';';
 
+        var fullGrandTotal = calcGrandTotal(state.doc.staff || []);
+        var grandTotalOverride = { staffCount: (state.doc.staff || []).length, totalAmount: fullGrandTotal };
         var html = '';
         pages.forEach(function (pg, idx) {
           var pageLabel = 'Page ' + (idx + 1) + ' of ' + pages.length;
@@ -3658,7 +3667,8 @@
             dayRange: pg.dayRange,
             staffSlice: pg.staffChunk.items,
             startIndex: pg.staffChunk.startIndex,
-            showSliceTotal: staffChunks.length > 1
+            showGrandTotal: isLastPage,
+            grandTotalOverride: grandTotalOverride
           });
           html += '</div>';
           if (sigAll || isLastPage) {
