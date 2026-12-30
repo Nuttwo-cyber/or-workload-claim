@@ -2568,6 +2568,51 @@
         dl.innerHTML = opts;
       }
 
+      function cleanupScrubRnDocOnLoad(docObj, dept) {
+        if (!docObj || dept !== 'scrub') return docObj;
+        if (isPnCloudId(docObj.id) || docObj.scrubSubForm === 'pn') return docObj;
+        if (!Array.isArray(docObj.staff) || docObj.staff.length === 0) return docObj;
+
+        var rnRows = [];
+        var pnMoved = [];
+        docObj.staff.forEach(function (p) {
+          if (!p) return;
+          var grp = classifyStaffGroup(p.name, p.position, DEFAULT_STAFF_LIST);
+          if (grp === 'pn') {
+            pnMoved.push(Object.assign({}, p, { position: 'ผู้ช่วยพยาบาล' }));
+          } else {
+            rnRows.push(p);
+          }
+        });
+
+        var dedupedRn = dedupeAndMergeStaffList(rnRows);
+        var nameChanged = dedupedRn.some(function (p, idx) {
+          return !docObj.staff[idx] || p.name !== docObj.staff[idx].name;
+        });
+        if (pnMoved.length === 0 && dedupedRn.length === docObj.staff.length && !nameChanged) {
+          return docObj;
+        }
+
+        if (pnMoved.length > 0) {
+          try {
+            var m = Number(docObj.header && docObj.header.month) || 6;
+            var y = Number(docObj.header && docObj.header.buddhistYear) || 2569;
+            var pnKey = getMonthKey(m, y, 'scrub', 'pn');
+            var allLocal = loadLocalDocs('scrub') || {};
+            var basePn = allLocal[pnKey]
+              ? JSON.parse(JSON.stringify(allLocal[pnKey]))
+              : createDefaultDocument(m, y, 'scrub', null, 'pn');
+            basePn.staff = dedupeAndMergeStaffList((basePn.staff || []).concat(pnMoved));
+            basePn.updatedAt = new Date().toISOString();
+            saveLocalDoc(basePn, 'scrub');
+          } catch (e) {}
+        }
+
+        var cleanedDoc = Object.assign({}, docObj, { staff: dedupedRn });
+        try { saveLocalDoc(cleanedDoc, 'scrub'); } catch (e) {}
+        return cleanedDoc;
+      }
+
       function loadInitialDocForDept(dept) {
         var isAnes = dept === 'anesthesia';
         var saved = loadLocalDocs(dept);
@@ -2575,12 +2620,12 @@
         var hasLocal = false;
         var loaded = null;
         if (saved[defKey]) {
-          loaded = migrateDocumentPositions(saved[defKey]);
+          loaded = cleanupScrubRnDocOnLoad(migrateDocumentPositions(saved[defKey]), dept);
           hasLocal = true;
         } else {
           var keys = Object.keys(saved).sort().reverse();
           if (keys.length > 0) {
-            loaded = migrateDocumentPositions(saved[keys[0]]);
+            loaded = cleanupScrubRnDocOnLoad(migrateDocumentPositions(saved[keys[0]]), dept);
             hasLocal = true;
           } else {
             loaded = createDefaultDocument(6, 2569, dept, isAnes ? state.anesStaffDirectory : null);
@@ -2658,7 +2703,7 @@
             var remoteTime = Date.parse(res.data.updatedAt || '') || 0;
             var localTime = Date.parse((state.doc && state.doc.updatedAt) || '') || 0;
             if (state.doc && fromCloudId(state.doc.id) === fromCloudId(monthId) && (!hasLocal || remoteTime > localTime)) {
-              state.doc = migrateDocumentPositions(res.data);
+              state.doc = cleanupScrubRnDocOnLoad(migrateDocumentPositions(res.data), dept);
               saveLocalDoc(state.doc, dept);
               state.syncStatus = { state: 'synced', message: '✓ ซิงก์ข้อมูลล่าสุดจากคลาวด์แล้ว (' + formatTimeHHMMSS(state.doc.updatedAt) + ')' };
               renderAll();
@@ -2677,7 +2722,7 @@
               if (!latestId || fromCloudId(latestId) === fromCloudId(monthId)) return;
               return apiFetchRemote(state.syncConfig.scriptUrl, latestId, dept).then(function (latestRes) {
                 if (state.unlockedDept !== dept || !latestRes || !latestRes.ok || !latestRes.data) return;
-                state.doc = migrateDocumentPositions(latestRes.data);
+                state.doc = cleanupScrubRnDocOnLoad(migrateDocumentPositions(latestRes.data), dept);
                 saveLocalDoc(state.doc, dept);
                 state.syncStatus = { state: 'synced', message: '✓ ซิงก์ข้อมูลล่าสุดจากคลาวด์แล้ว (' + formatTimeHHMMSS(state.doc.updatedAt) + ')' };
                 renderAll();
@@ -3360,7 +3405,7 @@
         var hasLocal = Boolean(allLocal[key]);
         var dLabel = isAnes ? ' (ดมยา)' : (targetSub === 'pn' ? ' (ผู้ช่วยพยาบาล)' : ' (พยาบาล)');
         if (hasLocal) {
-          state.doc = migrateDocumentPositions(allLocal[key]);
+          state.doc = cleanupScrubRnDocOnLoad(migrateDocumentPositions(allLocal[key]), dept);
           if (!isAnes) state.scrubSubForm = targetSub;
           showToast('โหลดข้อมูลเดือน ' + getThaiMonthName(m) + ' พ.ศ. ' + y + dLabel + ' แล้ว', 'info');
         } else {
@@ -3799,7 +3844,7 @@
             if (!parsed || !parsed.id || !parsed.header || !Array.isArray(parsed.staff)) {
               throw new Error('โครงสร้างไฟล์ JSON ไม่ถูกต้อง');
             }
-            state.doc = migrateDocumentPositions(parsed);
+            state.doc = cleanupScrubRnDocOnLoad(migrateDocumentPositions(parsed), state.unlockedDept);
             saveLocalDoc(state.doc, state.unlockedDept);
             updateDynamicPageCss();
       renderAll();
@@ -4215,7 +4260,7 @@
         var isAnes = dept === 'anesthesia';
         apiFetchRemote(url, monthId, dept).then(function (res) {
           if (res && res.ok && res.data) {
-            state.doc = migrateDocumentPositions(res.data);
+            state.doc = cleanupScrubRnDocOnLoad(migrateDocumentPositions(res.data), dept);
             if (dept === 'scrub') {
               state.scrubSubForm = isPnCloudId(state.doc.id) ? 'pn' : 'rn';
             }
@@ -4541,6 +4586,19 @@
         var y = parseInt(m[1], 10);
         return y < 2400 ? y + 543 : y;
       }
+      var SCRUB_STAFF_NAME_ALIASES = {
+        'พัทธภรณ์ นาศรี': 'พัทรภรณ์ นาศรี',
+        'พัชรภรณ์ นาศรี': 'พัทรภรณ์ นาศรี',
+        'พัทรภรณ์ นาศรี': 'พัทรภรณ์ นาศรี'
+      };
+      var SCRUB_STAFF_CANONICAL_DISPLAY = {
+        'พัทรภรณ์ นาศรี': 'น.ส.พัทรภรณ์ นาศรี'
+      };
+      var KNOWN_PN_NORM_NAMES = {
+        'กริษฐา พวงพันธ์': true,
+        'ชริสรา ธุมาสิงห์': true,
+        'ทรงศักดิ์ ธรรมจักร์': true
+      };
       function wliCleanExactName(name) {
         return String(name || '').replace(/[()]/g, '').replace(/\s+/g, ' ').trim();
       }
@@ -4548,7 +4606,69 @@
         var s = wliCleanExactName(name);
         s = s.replace(/^(?:พว\.|พชพ\.|ผชพ\.|นางสาว|น\.ส\.|นาง|นาย)\s*/gi, '');
         s = s.replace(/^(?:นางสาว|น\.ส\.|นาง|นาย)\s*/gi, '');
-        return s.replace(/\s+/g, ' ').trim();
+        var base = s.replace(/\s+/g, ' ').trim();
+        return SCRUB_STAFF_NAME_ALIASES[base] || base;
+      }
+      function canonicalizeScrubStaffName(name) {
+        var cleaned = wliCleanExactName(name);
+        if (!cleaned) return '';
+        var norm = normalizeStaffName(cleaned);
+        return SCRUB_STAFF_CANONICAL_DISPLAY[norm] || cleaned;
+      }
+      function mergeTwoStaffRecords(basePerson, incomingPerson) {
+        var merged = JSON.parse(JSON.stringify(basePerson || {}));
+        merged.name = canonicalizeScrubStaffName(merged.name || (incomingPerson && incomingPerson.name) || '');
+        merged.position = merged.position || (incomingPerson && incomingPerson.position) || '';
+        if (!merged.entries) merged.entries = { morning: {}, afternoon: {}, night: {} };
+        if (!merged.highlights) merged.highlights = {};
+        var incEntries = (incomingPerson && incomingPerson.entries) || {};
+        ['morning', 'afternoon', 'night'].forEach(function (sk) {
+          if (!merged.entries[sk]) merged.entries[sk] = {};
+          var srcShift = incEntries[sk] || {};
+          Object.keys(srcShift).forEach(function (dStr) {
+            var incCell = srcShift[dStr];
+            if (!incCell) return;
+            var curCell = merged.entries[sk][dStr] || { ot: '', work: '' };
+            var curOt = wliParseMoney(curCell.ot);
+            var incOt = wliParseMoney(incCell.ot);
+            var curWl = wliParseMoney(curCell.work);
+            var incWl = wliParseMoney(incCell.work);
+            var nextOt = (curOt > 0 && incOt > 0) ? Math.max(curOt, incOt) : (curOt || incOt);
+            var nextWl = (curWl > 0 && incWl > 0) ? (curWl === incWl ? curWl : wliRound2(curWl + incWl)) : (curWl || incWl);
+            merged.entries[sk][dStr] = Object.assign({}, curCell, {
+              ot: nextOt > 0 ? nextOt : '',
+              work: nextWl > 0 ? nextWl : ''
+            });
+          });
+        });
+        if (incomingPerson && incomingPerson.highlights && typeof incomingPerson.highlights === 'object') {
+          merged.highlights = Object.assign({}, merged.highlights, incomingPerson.highlights);
+        }
+        return merged;
+      }
+      function dedupeAndMergeStaffList(staffArray) {
+        if (!Array.isArray(staffArray)) return [];
+        var result = [];
+        var indexByNorm = {};
+        staffArray.forEach(function (person) {
+          if (!person) return;
+          var rawName = wliCleanExactName(person.name);
+          if (!rawName) {
+            result.push(person);
+            return;
+          }
+          var norm = normalizeStaffName(rawName);
+          var canonicalName = canonicalizeScrubStaffName(rawName);
+          var normalizedPerson = Object.assign({}, person, { name: canonicalName });
+          if (indexByNorm[norm] === undefined) {
+            indexByNorm[norm] = result.length;
+            result.push(normalizedPerson);
+          } else {
+            var existingIdx = indexByNorm[norm];
+            result[existingIdx] = mergeTwoStaffRecords(result[existingIdx], normalizedPerson);
+          }
+        });
+        return result;
       }
       function wliClassifyRoleTier(pos, name) {
         var p = String(pos || '').trim().toLowerCase();
@@ -4743,25 +4863,35 @@
       }
 
       function classifyStaffGroup(name, pos, defaultStaffList) {
+        var norm = name ? normalizeStaffName(name) : '';
         var p = String(pos || '').trim();
-        var pLow = p.toLowerCase();
         var list = Array.isArray(defaultStaffList) ? defaultStaffList : DEFAULT_STAFF_LIST;
-        if (pLow.indexOf('ผู้ช่วยพยาบาล') >= 0 || pLow.indexOf('ผชพ') >= 0 || /\bpn\b/i.test(p)) return 'pn';
-        if (pLow.indexOf('พนักงานเปล') >= 0 || pLow.indexOf('ผู้ช่วยเหลือคนไข้') >= 0 || pLow.indexOf('ทำความสะอาด') >= 0 || pLow.indexOf('ลจป') >= 0 || pLow.indexOf('พรก') >= 0) return 'other';
-        var exact = wliCleanExactName(name);
-        var norm = normalizeStaffName(exact);
-        var found = list.find(function (s) {
-          var se = wliCleanExactName(s && s.name);
-          return se === exact || (norm && normalizeStaffName(se) === norm);
-        });
-        if (found && found.position) {
-          var fp = String(found.position).toLowerCase();
-          if (fp.indexOf('ผู้ช่วยพยาบาล') >= 0 || /\bpn\b/i.test(fp)) return 'pn';
-          if (fp.indexOf('rn') >= 0 || fp.indexOf('พยาบาล') >= 0 || fp.indexOf('พว.') >= 0 || fp.indexOf('หัวหน้ากลุ่มงาน') >= 0) return 'rn';
-          return 'other';
+
+        // 1. Always check ผู้ช่วยพยาบาล / PN BEFORE พยาบาล
+        if (p) {
+          if (/ผู้ช่วยพยาบาล|ผชพ|\bpn\b/i.test(p)) return 'pn';
+          if (/พนักงานเปล|ผู้ช่วยเหลือคนไข้|ทำความสะอาด|ลจป|พรก/i.test(p)) return 'other';
         }
-        if (pLow.indexOf('พยาบาล') >= 0 || pLow.indexOf('rn') >= 0 || pLow.indexOf('พว.') >= 0 || !p) return 'rn';
-        return 'other';
+        // 2. Check known PN roster names by normalized name
+        if (norm && KNOWN_PN_NORM_NAMES[norm]) return 'pn';
+        // 3. Check defaultStaffList by normalized name
+        if (list.length > 0 && norm) {
+          var found = list.find(function (s) {
+            return normalizeStaffName(s && s.name) === norm;
+          });
+          if (found && found.position) {
+            var fp = String(found.position).trim();
+            if (/ผู้ช่วยพยาบาล|ผชพ|\bpn\b/i.test(fp)) return 'pn';
+            if (/พนักงานเปล|ผู้ช่วยเหลือคนไข้|ทำความสะอาด|ลจป|พรก/i.test(fp)) return 'other';
+            if (/พยาบาล|\brn\b|พว\.|หัวหน้า/i.test(fp)) return 'rn';
+          }
+        }
+        // 4. Check RN position keywords
+        if (p && /พยาบาล|\brn\b|พว\.|หัวหน้า/i.test(p)) return 'rn';
+        var tier = wliClassifyRoleTier(pos, name);
+        if (tier === 'pn') return 'pn';
+        if (tier === 'fixed') return 'other';
+        return 'rn';
       }
 
       function mergeWorkloadRecordsIntoScrubDocs(rnDoc, pnDoc, fetchedRecords, opts) {
@@ -4774,6 +4904,34 @@
         var nextPnDoc = JSON.parse(JSON.stringify(pnDoc || {}));
         if (!Array.isArray(nextRnDoc.staff)) nextRnDoc.staff = [];
         if (!Array.isArray(nextPnDoc.staff)) nextPnDoc.staff = [];
+
+        function enforceStrictRnPnSeparation() {
+          var rnKept = [];
+          var pnMovedFromRn = [];
+          nextRnDoc.staff.forEach(function (p) {
+            var grp = classifyStaffGroup(p && p.name, p && p.position, defaultList);
+            if (grp === 'pn') {
+              pnMovedFromRn.push(Object.assign({}, p, { position: 'ผู้ช่วยพยาบาล' }));
+            } else if (grp === 'rn') {
+              rnKept.push(p);
+            }
+          });
+          var pnKept = [];
+          var rnMovedFromPn = [];
+          nextPnDoc.staff.forEach(function (p) {
+            var grp = classifyStaffGroup(p && p.name, p && p.position, defaultList);
+            if (grp === 'rn') {
+              rnMovedFromPn.push(p);
+            } else if (grp === 'pn') {
+              pnKept.push(Object.assign({}, p, { position: 'ผู้ช่วยพยาบาล' }));
+            }
+          });
+          nextRnDoc.staff = dedupeAndMergeStaffList(rnKept.concat(rnMovedFromPn));
+          nextPnDoc.staff = dedupeAndMergeStaffList(pnKept.concat(pnMovedFromRn));
+        }
+
+        // Pre-merge strict separation & deduplication
+        enforceStrictRnPnSeparation();
 
         function buildPreSet(dObj) {
           var set = {};
@@ -4845,13 +5003,13 @@
                 sIdx = tDoc.staff.length;
                 tDoc.staff.push({
                   id: 'staff-' + (isPn ? 'pn' : 'rn') + '-' + Date.now() + '-' + sIdx,
-                  name: entry.name,
+                  name: canonicalizeScrubStaffName(entry.name),
                   position: isPn ? 'ผู้ช่วยพยาบาล' : lookupPos(entry.name, entry.pos || 'RNชำนาญการ'),
                   entries: { morning: {}, afternoon: {}, night: {} },
                   highlights: {}
                 });
               } else {
-                unmatchedMap[entry.name] = true;
+                unmatchedMap[canonicalizeScrubStaffName(entry.name)] = true;
                 return;
               }
             }
@@ -4878,6 +5036,9 @@
           });
           if (anyApplied) recordsApplied++;
         });
+
+        // Post-merge strict separation & deduplication BEFORE zero-pay pruning
+        enforceStrictRnPnSeparation();
 
         var prunedRnCount = 0;
         var prunedPnCount = 0;
