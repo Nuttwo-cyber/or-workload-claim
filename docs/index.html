@@ -200,6 +200,15 @@
     }
     .btn-outline-cloud { background: #ffffff; color: #0369a1; border-color: #7dd3fc; padding: 4px 10px; font-size: 13px; }
     .btn-outline-cloud:hover:not(:disabled) { background: #e0f2fe; }
+    .btn-import-workload { background: #f0fdf4; color: #047857; border-color: #6ee7b7; padding: 4px 10px; font-size: 13px; }
+    .btn-import-workload:hover:not(:disabled) { background: #d1fae5; border-color: #10b981; }
+    .wli-table { width: 100%; border-collapse: collapse; font-size: 13px; background: #ffffff; }
+    .wli-table th, .wli-table td { border: 1px solid #e2e8f0; padding: 5px 7px; text-align: left; }
+    .wli-table th { background: #f8fafc; font-weight: 700; color: #334155; white-space: nowrap; }
+    .wli-table tr:hover td { background: #f0fdf4; }
+    .wli-badge { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .wli-badge-team12 { background: #dbeafe; color: #1d4ed8; }
+    .wli-badge-team34 { background: #ede9fe; color: #6d28d9; }
     .btn-cloud-push { background: #0284c7; color: #ffffff; padding: 4px 10px; font-size: 13px; }
     .btn-cloud-push:hover:not(:disabled) { background: #0369a1; }
     .btn-ghost { background: transparent; color: #475569; }
@@ -1318,6 +1327,7 @@
       <div class="toolbar-row toolbar-row-secondary">
         <div class="toolbar-sync-group">
           <button type="button" id="btn-sync-modal" class="btn btn-outline-cloud">☁️ เชื่อมต่อออนไลน์ / ซิงก์ข้อมูล</button>
+          <button type="button" id="btn-workload-import-modal" class="btn btn-import-workload" title="ดึงข้อมูลใบบันทึก Work load 2 (Form 5) จากคลาวด์มาคำนวณลงตาราง OT / WL อัตโนมัติ">📥 ดึงข้อมูล Work load (Form 5)</button>
           <button type="button" id="sync-status-badge" class="sync-badge sync-badge-offline" style="border:none;cursor:pointer;" title="คลิกเพื่อตั้งค่าหรือดูสถานะซิงก์ Google Sheets">✓ บันทึกอัตโนมัติในเครื่องทุกครั้งที่พิมพ์ (คลิกเพื่อซิงก์ Google Sheets)</button>
           <button type="button" id="btn-quick-push" class="btn btn-cloud-push" title="บันทึกเดือนนี้ขึ้นคลาวด์ทันที">⬆️ บันทึกออนไลน์</button>
         </div>
@@ -1572,6 +1582,79 @@
       <div class="modal-footer">
         <span style="font-size:12.5px;color:#64748b;">ข้อมูลในเครื่องนี้จะถูกบันทึกอัตโนมัติใน LocalStorage ทุกครั้งที่พิมพ์</span>
         <button type="button" id="sync-done-btn" class="btn btn-primary">เสร็จสิ้น</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form 5 (ใบบันทึก Work load 2) Cloud Importer Modal -->
+  <div id="workload-import-modal" class="modal-backdrop no-print">
+    <div class="modal-panel" style="max-width:780px;" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2 style="margin:0;">📥 ดึงข้อมูลจากแอป Work load (Form 5: ใบบันทึก Work load 2)</h2>
+        <button type="button" class="icon-btn" id="wli-close-btn" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="sync-card">
+          <h3>1. เชื่อมต่อคลาวด์แอป Work load (ดึงอัตโนมัติทั้งทีม 1–2 และทีม 3–4)</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <input type="url" id="wli-url-input" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input
+                type="password"
+                id="wli-apikey-input"
+                name="wli_api_key_once"
+                class="form-input"
+                style="flex:1 1 220px;"
+                placeholder="กรอกรหัสลับ (API Key) ของแอป Work load..."
+                autocomplete="new-password"
+                data-lpignore="true"
+                data-1p-ignore="true"
+                spellcheck="false"
+              />
+              <button type="button" id="wli-load-btn" class="btn btn-primary">🔄 โหลดรายการ Form 5</button>
+            </div>
+            <div style="font-size:12px;color:#64748b;">
+              เพื่อความปลอดภัย ระบบไม่บันทึกรหัส API Key ไว้ในเบราว์เซอร์ (จำเฉพาะ URL และใช้คำนวณ RN OT=770 / PN OT=400 + ส่วนเกิน WL อัตโนมัติ)
+            </div>
+          </div>
+          <div id="wli-feedback" class="sync-msg"></div>
+        </div>
+
+        <div class="sync-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="wli-filter-month-cb" checked />
+              <span>แสดงเฉพาะเดือนที่เปิดอยู่ (<span id="wli-cur-month-label"></span>)</span>
+            </label>
+            <div style="display:flex;gap:6px;">
+              <button type="button" id="wli-select-all-btn" class="btn btn-ghost-sm">เลือกทั้งหมด</button>
+              <button type="button" id="wli-deselect-all-btn" class="btn btn-ghost-sm">ยกเลิกทั้งหมด</button>
+            </div>
+          </div>
+          <div id="wli-list-container" style="max-height:240px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:6px;padding:8px;font-size:13px;color:#64748b;background:#ffffff;">
+            กรอก API Key แล้วกด "โหลดรายการ Form 5" เพื่อดูรายการใบบันทึก Work load 2 ที่บันทึกไว้บนคลาวด์
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:6px;padding:4px 2px;">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer;">
+            <input type="checkbox" id="wli-overwrite-cb" checked />
+            <span>เขียนทับช่องที่มีตัวเลขเดิม (ถ้าไม่ติ๊ก จะเติมเฉพาะช่องที่ยังว่างอยู่)</span>
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer;">
+            <input type="checkbox" id="wli-add-missing-cb" />
+            <span>เพิ่มรายชื่อเจ้าหน้าที่ที่ยังไม่มีในตารางอัตโนมัติ</span>
+          </label>
+        </div>
+
+        <div id="wli-result-banner" class="sync-msg" style="margin-top:8px;white-space:pre-line;"></div>
+      </div>
+      <div class="modal-footer">
+        <span id="wli-selected-count" style="font-size:13px;color:#475569;">เลือกแล้ว 0 ใบ</span>
+        <div class="modal-footer-right">
+          <button type="button" id="wli-cancel-btn" class="btn btn-secondary">ปิด</button>
+          <button type="button" id="wli-apply-btn" class="btn btn-primary" disabled>📥 ดึงข้อมูลและคำนวณลงตาราง OT / WL</button>
+        </div>
       </div>
     </div>
   </div>
@@ -4129,6 +4212,494 @@
       });
 
       /* =====================================================================
+         8.5 Form 5 ("ใบบันทึก Work load 2") Cross-App Cloud Importer
+         ===================================================================== */
+      var OR_WORKLOAD_FORM_DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxuZp85025lUntt49NhrJY4mVxMKA-KZja5rJnl_Hn047iAReGGaZamusPlzYHOVghe/exec';
+      var STORAGE_WLI_CFG_KEY = 'or_workload_import_cfg_v1';
+      var THAI_MONTH_ABBR_MAP = {
+        'ม.ค.': 1, 'ก.พ.': 2, 'มี.ค.': 3, 'เม.ย.': 4, 'พ.ค.': 5, 'มิ.ย.': 6,
+        'ก.ค.': 7, 'ส.ค.': 8, 'ก.ย.': 9, 'ต.ค.': 10, 'พ.ย.': 11, 'ธ.ค.': 12
+      };
+      var wliState = {
+        items: [],
+        selectedIds: {},
+        volatileApiKey: '' // NEVER stored in localStorage/sessionStorage/cookies
+      };
+
+      function wliToArabicDigits(str) {
+        return String(str == null ? '' : str).replace(/[๐-๙]/g, function (ch) { return String('๐๑๒๓๔๕๖๗๘๙'.indexOf(ch)); });
+      }
+      function wliRound2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+      function wliParseMoney(val) {
+        var c = wliToArabicDigits(val).replace(/,/g, '').trim();
+        if (!c || c === '-' || c === '—') return 0;
+        var num = Number(c);
+        return (isFinite(num) && num > 0) ? wliRound2(num) : 0;
+      }
+      function getWorkloadImportConfig() {
+        try {
+          var raw = localStorage.getItem(STORAGE_WLI_CFG_KEY);
+          if (!raw) return { url: OR_WORKLOAD_FORM_DEFAULT_URL };
+          var parsed = JSON.parse(raw);
+          var u = (parsed && typeof parsed.url === 'string') ? parsed.url.trim() : '';
+          return { url: u || OR_WORKLOAD_FORM_DEFAULT_URL };
+        } catch (e) { return { url: OR_WORKLOAD_FORM_DEFAULT_URL }; }
+      }
+      function saveWorkloadImportConfig(cfg) {
+        var u = (cfg && typeof cfg.url === 'string' && cfg.url.trim()) ? cfg.url.trim() : OR_WORKLOAD_FORM_DEFAULT_URL;
+        try { localStorage.setItem(STORAGE_WLI_CFG_KEY, JSON.stringify({ url: u })); } catch (e) {}
+        return { url: u };
+      }
+      function wliPostApi(url, apiKey, bodyObj) {
+        var cleanUrl = String(url || '').trim();
+        var cleanKey = String(apiKey || '').trim();
+        if (!cleanUrl || !/^https?:\/\/.+/i.test(cleanUrl)) {
+          return Promise.resolve({ ok: false, data: null, message: 'กรุณาระบุ URL ของ Google Apps Script (แอป Work load) ให้ถูกต้อง' });
+        }
+        if (!cleanKey) {
+          return Promise.resolve({ ok: false, data: null, message: 'กรุณากรอกรหัสลับ (API Key) ของแอป Work load' });
+        }
+        var payload = Object.assign({}, bodyObj, { key: cleanKey });
+        return fetch(cleanUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        }).then(function (r) {
+          return r.text().then(function (text) {
+            if (!r.ok) return { ok: false, data: null, message: 'เซิร์ฟเวอร์ตอบกลับผิดพลาด (HTTP ' + r.status + ')' };
+            try {
+              var json = JSON.parse(text);
+              if (!json || !json.ok) {
+                return { ok: false, data: json || null, message: (json && (json.error || json.message)) || 'การเชื่อมต่อกับระบบ Work load ไม่สำเร็จ' };
+              }
+              return { ok: true, data: json, message: json.message || 'สำเร็จ' };
+            } catch (err) {
+              return { ok: false, data: null, message: 'ไม่ได้รับข้อมูล JSON จาก Apps Script กรุณาตรวจสอบลิงก์ /exec และ API Key' };
+            }
+          });
+        }).catch(function (err) {
+          return { ok: false, data: null, message: (err && err.message) || 'ไม่สามารถเชื่อมต่อกับ Google Sheets ของแอป Work load ได้' };
+        });
+      }
+      function mapThaiShiftToKey(shiftStr) {
+        var s = wliToArabicDigits(shiftStr).trim().toLowerCase();
+        if (!s) return null;
+        if (s.indexOf('เช้า') >= 0 || s.indexOf('08.00') >= 0 || s.indexOf('8.00') >= 0 || s.indexOf('08:00') >= 0 || s.indexOf('8:00') >= 0) return 'morning';
+        if (s.indexOf('บ่าย') >= 0 || s.indexOf('16.00') >= 0 || s.indexOf('16:00') >= 0) return 'afternoon';
+        if (s.indexOf('ดึก') >= 0 || s.indexOf('24.00') >= 0 || s.indexOf('00.00') >= 0 || s.indexOf('24:00') >= 0 || s.indexOf('00:00') >= 0) return 'night';
+        return null;
+      }
+      function parseThaiDay(dayVal) {
+        var m = wliToArabicDigits(dayVal).trim().match(/(\d{1,2})/);
+        if (!m) return null;
+        var n = parseInt(m[1], 10);
+        return (n >= 1 && n <= 31) ? n : null;
+      }
+      function parseThaiMonth(monthVal) {
+        var s = wliToArabicDigits(monthVal).trim();
+        if (!s) return null;
+        if (/^\d{1,2}$/.test(s)) {
+          var n = parseInt(s, 10);
+          return (n >= 1 && n <= 12) ? n : null;
+        }
+        for (var i = 0; i < THAI_MONTHS.length; i++) {
+          if (s.indexOf(THAI_MONTHS[i]) >= 0) return i + 1;
+        }
+        var abbrKeys = Object.keys(THAI_MONTH_ABBR_MAP);
+        for (var j = 0; j < abbrKeys.length; j++) {
+          if (s.indexOf(abbrKeys[j]) >= 0) return THAI_MONTH_ABBR_MAP[abbrKeys[j]];
+        }
+        return null;
+      }
+      function parseBuddhistYear(yearVal) {
+        var m = wliToArabicDigits(yearVal).trim().match(/(\d{4})/);
+        if (!m) return null;
+        var y = parseInt(m[1], 10);
+        return y < 2400 ? y + 543 : y;
+      }
+      function wliCleanExactName(name) {
+        return String(name || '').replace(/[()]/g, '').replace(/\s+/g, ' ').trim();
+      }
+      function normalizeStaffName(name) {
+        var s = wliCleanExactName(name);
+        s = s.replace(/^(?:พว\.|พชพ\.|ผชพ\.|นางสาว|น\.ส\.|นาง|นาย)\s*/gi, '');
+        s = s.replace(/^(?:นางสาว|น\.ส\.|นาง|นาย)\s*/gi, '');
+        return s.replace(/\s+/g, ' ').trim();
+      }
+      function wliClassifyRoleTier(pos, name) {
+        var p = String(pos || '').trim().toLowerCase();
+        var combined = p + ' ' + String(name || '').trim().toLowerCase();
+        if (p.indexOf('ผู้ช่วยพยาบาล') >= 0 || p.indexOf('ผชพ') >= 0 || /\bpn\b/i.test(p)) return 'pn';
+        if (combined.indexOf('พนักงานเปล') >= 0 || combined.indexOf('ผู้ช่วยเหลือคนไข้') >= 0 || combined.indexOf('ทำความสะอาด') >= 0 || combined.indexOf('ลจป') >= 0 || combined.indexOf('พรก') >= 0) return 'fixed';
+        return 'rn';
+      }
+      function wliMapPosForClaim(pos) {
+        var p = String(pos || '').trim();
+        if (!p) return 'RNชำนาญการ';
+        if (/ผู้ช่วยพยาบาล|ผชพ|\bpn\b/i.test(p)) return 'ผู้ช่วยพยาบาล';
+        if (/พนักงานเปล/i.test(p)) return 'พนักงานเปล';
+        if (/ผู้ช่วยเหลือคนไข้/i.test(p)) return 'ผู้ช่วยเหลือคนไข้';
+        if (/RNปฏิบัติการ|ปฏิบัติการ/i.test(p)) return 'RNปฏิบัติการ';
+        if (/RNชำนาญการพิเศษ|ชำนาญการพิเศษ/i.test(p)) return 'RNชำนาญการพิเศษ';
+        if (/RNชำนาญการ|ชำนาญการ|พยาบาลวิชาชีพ|RN/i.test(p)) return 'RNชำนาญการ';
+        return p;
+      }
+      function extractStaffOtWlFromPayload(payload) {
+        if (!payload || typeof payload !== 'object') return [];
+        var byStaff = {};
+        var order = [];
+        function upsert(rawName, rawPos, otVal, wlVal) {
+          var cleanName = wliCleanExactName(rawName);
+          if (!cleanName) return;
+          var ot = wliRound2(Math.max(0, Number(otVal) || 0));
+          var wl = wliRound2(Math.max(0, Number(wlVal) || 0));
+          if (ot <= 0 && wl <= 0) return;
+          var key = normalizeStaffName(cleanName) || cleanName;
+          if (!byStaff[key]) {
+            order.push(key);
+            byStaff[key] = { name: cleanName, pos: String(rawPos || '').trim(), ot: ot, wl: wl, total: wliRound2(ot + wl) };
+          } else {
+            var prev = byStaff[key];
+            var mOt = Math.max(prev.ot, ot);
+            var mWl = wliRound2(prev.wl + wl);
+            byStaff[key] = { name: prev.name, pos: prev.pos || String(rawPos || '').trim(), ot: mOt, wl: mWl, total: wliRound2(mOt + mWl) };
+          }
+        }
+        var summaryRows = Array.isArray(payload.summary) ? payload.summary : [];
+        var validSummary = summaryRows.filter(function (row) { return row && wliCleanExactName(row.name); });
+        if (validSummary.length > 0) {
+          validSummary.forEach(function (row) {
+            var nm = wliCleanExactName(row.name);
+            var pos = String(row.pos || '').trim();
+            var ot = wliParseMoney(row.ot);
+            var wl = wliParseMoney(row.wl);
+            var amt = wliParseMoney(row.amount);
+            if (ot === 0 && wl === 0 && amt > 0) {
+              var tier = wliClassifyRoleTier(pos, nm);
+              var baseOT = tier === 'pn' ? 400 : (tier === 'fixed' ? 350 : 770);
+              ot = tier === 'fixed' ? amt : baseOT;
+              wl = tier === 'fixed' ? 0 : wliRound2(Math.max(0, amt - baseOT));
+            }
+            upsert(nm, pos, ot, wl);
+          });
+        }
+        if (order.length === 0) {
+          ['team1', 'team2', 'team3'].forEach(function (tk) {
+            var team = payload[tk];
+            if (!team || typeof team !== 'object') return;
+            var rows = Array.isArray(team.rows) ? team.rows.slice(0, 16) : [];
+            var smallCount = 0, bigCount = 0;
+            rows.forEach(function (r) {
+              if (!r) return;
+              if (r.small) smallCount++;
+              if (r.big) bigCount++;
+            });
+            if (smallCount + bigCount === 0) return;
+            [1, 2, 3, 4, 5, 6].forEach(function (k) {
+              var nm = wliCleanExactName(team['scrub' + k]);
+              if (!nm) return;
+              var pos = String(team['scrub' + k + 'Pos'] || '').trim();
+              var tier = wliClassifyRoleTier(pos, nm);
+              var ot = 0, wl = 0;
+              if (tier === 'fixed') {
+                ot = 350; wl = 0;
+              } else if (tier === 'pn') {
+                var rawPn = smallCount * 60 + bigCount * 125;
+                ot = 400; wl = wliRound2(Math.max(0, rawPn - 400));
+              } else {
+                var rawRn = smallCount * 120 + bigCount * 240;
+                ot = 770; wl = wliRound2(Math.max(0, rawRn - 770));
+              }
+              upsert(nm, pos, ot, wl);
+            });
+          });
+        }
+        return order.map(function (k) { return byStaff[k]; });
+      }
+      function mergeWorkloadRecordsIntoDoc(docObj, fetchedRecords, opts) {
+        var overwrite = !opts || opts.overwrite !== false;
+        var addMissingStaff = Boolean(opts && opts.addMissingStaff);
+        var nextDoc = JSON.parse(JSON.stringify(docObj || {}));
+        if (!Array.isArray(nextDoc.staff)) nextDoc.staff = [];
+
+        var preExisting = {};
+        nextDoc.staff.forEach(function (p, idx) {
+          ['morning', 'afternoon', 'night'].forEach(function (sk) {
+            var sm = (p && p.entries && p.entries[sk]) || {};
+            Object.keys(sm).forEach(function (dStr) {
+              var c = sm[dStr];
+              if (c && String(c.ot == null ? '' : c.ot).trim() !== '') preExisting[idx + ':' + sk + ':' + dStr + ':ot'] = true;
+              if (c && String(c.work == null ? '' : c.work).trim() !== '') preExisting[idx + ':' + sk + ':' + dStr + ':work'] = true;
+            });
+          });
+        });
+
+        var touchedInBatch = {};
+        var unmatchedMap = {};
+        var recordsApplied = 0;
+        var staffAdded = 0;
+
+        function findStaffIdx(rawName) {
+          var exact = wliCleanExactName(rawName);
+          if (!exact) return -1;
+          for (var i = 0; i < nextDoc.staff.length; i++) {
+            if (wliCleanExactName(nextDoc.staff[i] && nextDoc.staff[i].name) === exact) return i;
+          }
+          var norm = normalizeStaffName(exact);
+          if (!norm) return -1;
+          for (var j = 0; j < nextDoc.staff.length; j++) {
+            if (normalizeStaffName(nextDoc.staff[j] && nextDoc.staff[j].name) === norm) return j;
+          }
+          return -1;
+        }
+
+        (fetchedRecords || []).forEach(function (item) {
+          var payload = (item && item.payload) || item;
+          var meta = (item && item.record) || item || {};
+          var hdr = (payload && payload.header) || {};
+          var dayNum = parseThaiDay(meta.day != null ? meta.day : hdr.day);
+          var shiftKey = mapThaiShiftToKey(meta.shift != null ? meta.shift : hdr.shift);
+          if (!dayNum || !shiftKey) return;
+          var extracted = extractStaffOtWlFromPayload(payload);
+          if (extracted.length === 0) return;
+
+          var anyApplied = false;
+          var dayStr = String(dayNum);
+          extracted.forEach(function (entry) {
+            var sIdx = findStaffIdx(entry.name);
+            if (sIdx === -1) {
+              if (addMissingStaff) {
+                sIdx = nextDoc.staff.length;
+                nextDoc.staff.push({
+                  id: 'staff-imp-' + Date.now() + '-' + sIdx,
+                  name: entry.name,
+                  position: wliMapPosForClaim(entry.pos),
+                  entries: { morning: {}, afternoon: {}, night: {} },
+                  highlights: {}
+                });
+                staffAdded++;
+              } else {
+                unmatchedMap[entry.name] = true;
+                return;
+              }
+            }
+            var person = nextDoc.staff[sIdx];
+            if (!person.entries) person.entries = { morning: {}, afternoon: {}, night: {} };
+            if (!person.entries[shiftKey]) person.entries[shiftKey] = {};
+            if (!person.entries[shiftKey][dayStr]) person.entries[shiftKey][dayStr] = { ot: '', work: '' };
+            var cell = person.entries[shiftKey][dayStr];
+            var bKey = sIdx + ':' + shiftKey + ':' + dayStr;
+            var prevB = touchedInBatch[bKey];
+            var canOt = overwrite || !preExisting[bKey + ':ot'];
+            var canWl = overwrite || !preExisting[bKey + ':work'];
+            if (canOt) {
+              var nOt = prevB ? Math.max(prevB.ot, entry.ot) : entry.ot;
+              cell.ot = nOt > 0 ? nOt : '';
+              anyApplied = true;
+            }
+            if (canWl) {
+              var nWl = prevB ? wliRound2(prevB.wl + entry.wl) : entry.wl;
+              cell.work = nWl > 0 ? nWl : '';
+              anyApplied = true;
+            }
+            touchedInBatch[bKey] = { ot: Number(cell.ot) || 0, wl: Number(cell.work) || 0 };
+          });
+          if (anyApplied) recordsApplied++;
+        });
+
+        return {
+          nextDoc: nextDoc,
+          stats: {
+            recordsApplied: recordsApplied,
+            cellsUpdated: Object.keys(touchedInBatch).length,
+            staffAdded: staffAdded,
+            unmatchedNames: Object.keys(unmatchedMap)
+          }
+        };
+      }
+
+      var wliModal = document.getElementById('workload-import-modal');
+      function setWliFeedback(msg, isOk) {
+        var el = document.getElementById('wli-feedback');
+        if (!msg) { el.className = 'sync-msg'; el.textContent = ''; return; }
+        el.textContent = msg;
+        el.className = 'sync-msg show ' + (isOk ? 'ok' : 'err');
+      }
+      function setWliResultBanner(msg, isOk) {
+        var el = document.getElementById('wli-result-banner');
+        if (!msg) { el.className = 'sync-msg'; el.textContent = ''; return; }
+        el.textContent = msg;
+        el.className = 'sync-msg show ' + (isOk ? 'ok' : 'err');
+      }
+      function getVisibleWliItems() {
+        var filterOn = document.getElementById('wli-filter-month-cb').checked;
+        var curM = state.doc && state.doc.header ? Number(state.doc.header.month) : 0;
+        var curY = state.doc && state.doc.header ? Number(state.doc.header.buddhistYear) : 0;
+        var list = wliState.items.filter(function (it) {
+          if (!filterOn) return true;
+          var im = parseThaiMonth(it.month);
+          var iy = parseBuddhistYear(it.year);
+          return im === curM && iy === curY;
+        });
+        list.sort(function (a, b) {
+          var da = parseThaiDay(a.day) || 0;
+          var db = parseThaiDay(b.day) || 0;
+          if (da !== db) return da - db;
+          var shiftOrd = { morning: 1, afternoon: 2, night: 3 };
+          return (shiftOrd[mapThaiShiftToKey(a.shift)] || 9) - (shiftOrd[mapThaiShiftToKey(b.shift)] || 9);
+        });
+        return list;
+      }
+      function updateWliSelectionSummary() {
+        var vis = getVisibleWliItems();
+        var count = 0;
+        vis.forEach(function (it) { if (wliState.selectedIds[it.id]) count++; });
+        document.getElementById('wli-selected-count').textContent = 'เลือกแล้ว ' + count + ' ใบ';
+        document.getElementById('wli-apply-btn').disabled = count === 0;
+      }
+      function renderWliList() {
+        var box = document.getElementById('wli-list-container');
+        var vis = getVisibleWliItems();
+        if (wliState.items.length === 0) {
+          box.innerHTML = 'กรอก API Key แล้วกด "โหลดรายการ Form 5" เพื่อดูรายการใบบันทึก Work load 2 ที่บันทึกไว้บนคลาวด์';
+          updateWliSelectionSummary();
+          return;
+        }
+        if (vis.length === 0) {
+          box.innerHTML = '<div style="padding:12px;text-align:center;color:#64748b;">ไม่พบรายการ Form 5 ในเดือนที่เลือก (ลองนำเครื่องหมายถูก "แสดงเฉพาะเดือนที่เปิดอยู่" ออกเพื่อดูทั้งหมด ' + wliState.items.length + ' ใบ)</div>';
+          updateWliSelectionSummary();
+          return;
+        }
+        var html = '<table class="wli-table"><thead><tr><th style="width:28px;text-align:center;">เลือก</th><th>วันที่</th><th>เวร</th><th>ฟอร์ม</th><th>เคสเล็ก/ใหญ่</th><th>เจ้าหน้าที่</th></tr></thead><tbody>';
+        vis.forEach(function (it) {
+          var checked = wliState.selectedIds[it.id] ? ' checked' : '';
+          var dateLbl = (it.day ? it.day + ' ' : '') + (it.month || '') + (it.year ? ' ' + it.year : '');
+          var is34 = it.formType === 'wlb34';
+          var formBadge = is34
+            ? '<span class="wli-badge wli-badge-team34">ทีม 3-4</span>'
+            : '<span class="wli-badge wli-badge-team12">ทีม 1-2</span>';
+          var caseInfo = 'เล็ก ' + (Number(it.smallCount) || 0) + ' / ใหญ่ ' + (Number(it.bigCount) || 0);
+          html += '<tr>' +
+            '<td style="text-align:center;"><input type="checkbox" data-wli-id="' + escHtml(it.id) + '"' + checked + ' /></td>' +
+            '<td style="white-space:nowrap;">' + escHtml(dateLbl || it.dateText || '-') + '</td>' +
+            '<td style="white-space:nowrap;">' + escHtml(it.shift || '-') + '</td>' +
+            '<td style="white-space:nowrap;">' + formBadge + '</td>' +
+            '<td style="white-space:nowrap;">' + escHtml(caseInfo) + '</td>' +
+            '<td style="font-size:12px;color:#334155;">' + escHtml(it.staffSummary || it.label || '-') + '</td>' +
+            '</tr>';
+        });
+        html += '</tbody></table>';
+        box.innerHTML = html;
+        updateWliSelectionSummary();
+      }
+      function openWorkloadImportModal() {
+        var cfg = getWorkloadImportConfig();
+        document.getElementById('wli-url-input').value = cfg.url || OR_WORKLOAD_FORM_DEFAULT_URL;
+        document.getElementById('wli-apikey-input').value = wliState.volatileApiKey || '';
+        var mLbl = state.doc && state.doc.header
+          ? (getThaiMonthName(state.doc.header.month) + ' ' + state.doc.header.buddhistYear)
+          : '';
+        document.getElementById('wli-cur-month-label').textContent = mLbl;
+        setWliFeedback('', true);
+        setWliResultBanner('', true);
+        renderWliList();
+        wliModal.classList.add('open');
+      }
+      function closeWorkloadImportModal() { wliModal.classList.remove('open'); }
+
+      document.getElementById('btn-workload-import-modal').addEventListener('click', openWorkloadImportModal);
+      document.getElementById('wli-close-btn').addEventListener('click', closeWorkloadImportModal);
+      document.getElementById('wli-cancel-btn').addEventListener('click', closeWorkloadImportModal);
+      wliModal.addEventListener('click', closeWorkloadImportModal);
+      document.getElementById('wli-filter-month-cb').addEventListener('change', renderWliList);
+      document.getElementById('wli-list-container').addEventListener('change', function (e) {
+        var id = e.target && e.target.getAttribute('data-wli-id');
+        if (!id) return;
+        if (e.target.checked) wliState.selectedIds[id] = true;
+        else delete wliState.selectedIds[id];
+        updateWliSelectionSummary();
+      });
+      document.getElementById('wli-select-all-btn').addEventListener('click', function () {
+        getVisibleWliItems().forEach(function (it) { wliState.selectedIds[it.id] = true; });
+        renderWliList();
+      });
+      document.getElementById('wli-deselect-all-btn').addEventListener('click', function () {
+        getVisibleWliItems().forEach(function (it) { delete wliState.selectedIds[it.id]; });
+        renderWliList();
+      });
+      document.getElementById('wli-load-btn').addEventListener('click', function () {
+        var url = document.getElementById('wli-url-input').value.trim();
+        var key = document.getElementById('wli-apikey-input').value.trim();
+        saveWorkloadImportConfig({ url: url });
+        wliState.volatileApiKey = key;
+        var btn = document.getElementById('wli-load-btn');
+        btn.disabled = true;
+        btn.textContent = '⏳ กำลังโหลด...';
+        setWliFeedback('กำลังดึงรายการ Form 5 จาก Google Sheets...', true);
+        setWliResultBanner('', true);
+        wliPostApi(url, key, { action: 'list', formType: 'all' }).then(function (res) {
+          if (!res.ok) {
+            setWliFeedback('✗ ' + res.message, false);
+            return;
+          }
+          var all = Array.isArray(res.data && res.data.items) ? res.data.items : [];
+          wliState.items = all.filter(function (it) { return it && (it.formType === 'wlb' || it.formType === 'wlb34'); });
+          wliState.selectedIds = {};
+          getVisibleWliItems().forEach(function (it) { wliState.selectedIds[it.id] = true; });
+          setWliFeedback('✓ พบรายการ Form 5 ทั้งหมด ' + wliState.items.length + ' ใบ', true);
+          renderWliList();
+        }).finally(function () {
+          btn.disabled = false;
+          btn.textContent = '🔄 โหลดรายการ Form 5';
+        });
+      });
+      document.getElementById('wli-apply-btn').addEventListener('click', function () {
+        var url = document.getElementById('wli-url-input').value.trim();
+        var key = document.getElementById('wli-apikey-input').value.trim();
+        wliState.volatileApiKey = key;
+        var selected = getVisibleWliItems().filter(function (it) { return Boolean(wliState.selectedIds[it.id]); });
+        if (selected.length === 0) return;
+
+        var applyBtn = document.getElementById('wli-apply-btn');
+        applyBtn.disabled = true;
+        var fetched = [];
+        var chain = Promise.resolve();
+        selected.forEach(function (it, idx) {
+          chain = chain.then(function () {
+            applyBtn.textContent = '⏳ กำลังดึงข้อมูล (' + (idx + 1) + '/' + selected.length + ')...';
+            return wliPostApi(url, key, { action: 'get', id: it.id }).then(function (res) {
+              if (res.ok && res.data && res.data.payload) {
+                fetched.push({ record: it, payload: res.data.payload });
+              }
+            });
+          });
+        });
+
+        chain.then(function () {
+          var overwrite = document.getElementById('wli-overwrite-cb').checked;
+          var addMissing = document.getElementById('wli-add-missing-cb').checked;
+          var merged = mergeWorkloadRecordsIntoDoc(state.doc, fetched, { overwrite: overwrite, addMissingStaff: addMissing });
+          state.doc = merged.nextDoc;
+          state.doc.updatedAt = new Date().toISOString();
+          persistDoc();
+          renderAll();
+          var st = merged.stats;
+          var msg = '✓ นำเข้าจาก Work load สำเร็จ: อัปเดต ' + st.cellsUpdated + ' ช่อง จาก ' + st.recordsApplied + ' ใบ' + (st.staffAdded > 0 ? (' (+ เพิ่ม ' + st.staffAdded + ' รายชื่อ)') : '');
+          if (st.unmatchedNames && st.unmatchedNames.length > 0) {
+            msg += '\n⚠️ รายชื่อที่ไม่พบในตารางปัจจุบัน (' + st.unmatchedNames.length + ' คน): ' + st.unmatchedNames.join(', ');
+          }
+          setWliResultBanner(msg, true);
+          showToast('นำเข้าจาก Work load สำเร็จ: อัปเดต ' + st.cellsUpdated + ' ช่อง (' + st.recordsApplied + ' ใบ)', 'success');
+        }).catch(function (err) {
+          setWliResultBanner('✗ นำเข้าไม่สำเร็จ: ' + ((err && err.message) || String(err)), false);
+        }).finally(function () {
+          applyBtn.textContent = '📥 ดึงข้อมูลและคำนวณลงตาราง OT / WL';
+          updateWliSelectionSummary();
+        });
+      });
+
+      /* =====================================================================
          9. Passcode Login Gate & Volatile Department Boot (NEVER Remembered)
          ===================================================================== */
       document.getElementById('login-gate-garuda-wrap').innerHTML = GARUDA_IMG_HTML.replace('memo-garuda-img', 'login-gate-garuda');
@@ -4219,6 +4790,8 @@
         document.body.classList.remove('print-preview-open');
         closeStaffModal();
         closeSyncModal();
+        closeWorkloadImportModal();
+        wliState.volatileApiKey = '';
         state.unlockedDept = null;
         state.doc = null;
         appShellEl.style.display = 'none';
