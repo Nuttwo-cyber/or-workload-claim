@@ -3177,6 +3177,10 @@
             btn.classList.toggle('active', btn.getAttribute('data-scrub-subform') === state.scrubSubForm);
           });
         }
+        var wliBtn = document.getElementById('btn-workload-import-modal');
+        if (wliBtn) {
+          wliBtn.style.display = isAnes ? 'none' : 'inline-flex';
+        }
         var auditBtn = document.getElementById('btn-audit-modal');
         if (auditBtn) {
           auditBtn.style.display = isAnes ? 'none' : 'inline-flex';
@@ -5280,6 +5284,7 @@
         updateWliSelectionSummary();
       }
       function openWorkloadImportModal() {
+        if (state.unlockedDept !== 'scrub') return;
         var cfg = getWorkloadImportConfig();
         var isScrub = state.unlockedDept === 'scrub';
         document.getElementById('wli-url-input').value = cfg.url || OR_WORKLOAD_FORM_DEFAULT_URL;
