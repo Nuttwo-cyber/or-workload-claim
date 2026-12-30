@@ -1255,6 +1255,10 @@
     .dept-pill-anesthesia { background: #ede9fe; color: #6d28d9; border: 1px solid #c4b5fd; }
     .btn-lock-dept { background: #fff1f2; color: #be123c; border-color: #fecdd3; padding: 5px 10px; font-size: 13px; }
     .btn-lock-dept:hover:not(:disabled) { background: #ffe4e6; border-color: #fda4af; }
+    .subform-toggle { display: inline-flex; align-items: center; background: #e2e8f0; border-radius: 8px; padding: 2px; gap: 2px; }
+    .subform-btn { border: none; background: transparent; color: #334155; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; transition: background 0.15s, color 0.15s, box-shadow 0.15s; }
+    .subform-btn:hover { color: #0f172a; }
+    .subform-btn.active { background: #ffffff; color: #0f766e; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14); }
   </style>
   <style id="dynamic-page-size">@page { size: legal landscape; margin: 7mm 8mm; }</style>
 </head>
@@ -1324,6 +1328,10 @@
 
         <div class="toolbar-controls">
           <span id="active-dept-pill" class="dept-pill dept-pill-scrub"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="scrub-svg-icon" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="#059669" fill-opacity="0.14" stroke="#059669" stroke-width="1.6"></rect><path d="M12 6.5V14.5M8 10.5H16" stroke="#047857" stroke-width="2.1" stroke-linecap="round"></path><path d="M6.5 17.2H9.3L10.6 15.2L12.4 18.6L13.8 16.4L14.7 17.2H17.5" stroke="#10b981" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"></path></svg> Scrub Nurse</span>
+          <div id="scrub-subform-toggle" class="subform-toggle" role="group" aria-label="เลือกกลุ่มแบบฟอร์ม Scrub Nurse">
+            <button type="button" class="subform-btn active" data-scrub-subform="rn">พยาบาล (RN)</button>
+            <button type="button" class="subform-btn" data-scrub-subform="pn">ผู้ช่วยพยาบาล (PN)</button>
+          </div>
           <button type="button" id="btn-lock-dept" class="btn btn-lock-dept" title="ล็อกหน้าจอหรือสลับแผนก (ต้องกรอกรหัสผ่านใหม่)">🔒 ล็อก / สลับแผนก</button>
 
           <div class="control-group">
@@ -1657,6 +1665,9 @@
           </div>
         </div>
 
+        <div id="wli-scrub-split-note" style="display:none;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:8px;padding:7px 10px;margin-bottom:8px;font-size:13px;color:#065f46;font-weight:600;">
+          ✨ ดึงข้อมูลลงทั้งฟอร์ม <strong>พยาบาล (RN)</strong> และ <strong>ผู้ช่วยพยาบาล (PN)</strong> พร้อมกันอัตโนมัติ
+        </div>
         <div style="display:flex;flex-direction:column;gap:6px;padding:4px 2px;">
           <label style="display:inline-flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer;">
             <input type="checkbox" id="wli-overwrite-cb" checked />
@@ -1665,6 +1676,10 @@
           <label style="display:inline-flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer;">
             <input type="checkbox" id="wli-add-missing-cb" />
             <span>เพิ่มรายชื่อเจ้าหน้าที่ที่ยังไม่มีในตารางอัตโนมัติ</span>
+          </label>
+          <label id="wli-prune-zero-wrap" style="display:none;align-items:center;gap:6px;font-size:13.5px;cursor:pointer;">
+            <input type="checkbox" id="wli-prune-zero-cb" checked />
+            <span>ตัดรายชื่อเจ้าหน้าที่ที่ไม่มีรายรับ (0.00 บาท) ออกอัตโนมัติ</span>
           </label>
         </div>
 
@@ -1876,7 +1891,7 @@
       ];
 
       // Exact verbatim Code.gs for 1-click copy
-      var APPS_SCRIPT_CODE = {"value":"/**\n * ============================================================================\n * OR Workload Compensation Claim - Zero-Cost Google Sheets Cloud Backend (v4)\n * ============================================================================\n * วิธีติดตั้ง / อัปเดต (ใช้เวลา 3 นาที ฟรี 100%):\n * 1. สร้าง Google Sheet ใหม่ที่ https://sheets.new (หรือเปิดไฟล์เดิม)\n * 2. ไปที่เมนู ส่วนขยาย (Extensions) -\u003e Apps Script\n * 3. ลบโค้ดเดิมทั้งหมด แล้ววางโค้ดนี้ลงไป กดบันทึก (Ctrl+S)\n * 4. กดปุ่ม \"ทำให้ใช้งานได้\" (Deploy) -\u003e \"การทำให้ใช้งานได้รายการใหม่\" (New deployment)\n *    (หรือ Manage deployments -\u003e แก้ไข -\u003e เวอร์ชันใหม่ เพื่อคง URL เดิมไว้!)\n * 5. เลือกประเภทเป็น \"เว็บแอป\" (Web app)\n *    - ดำเนินการในฐานะ (Execute as): ฉัน (Me)\n *    - ผู้มีสิทธิ์เข้าถึง (Who has access): ทุกคน (Anyone)\n * 6. กด \"ทำให้ใช้งานได้\" (Deploy) และอนุญาตสิทธิ์ แล้วคัดลอก Web App URL ไปวางในแอป\n * ============================================================================\n */\n\nvar DB_SHEET_NAME = \u0027OR_Workload_DB\u0027;\nvar SUMMARY_SHEET_NAME = \u0027Summary_Log\u0027;\nvar CHUNK_SIZE = 45000; // แบ่งคอลัมน์อัตโนมัติเมื่อข้อมูลเกิน 45,000 ตัวอักษร (ขีดจำกัดเซลล์ Google Sheets คือ 50,000)\n\nvar THAI_MONTHS_MAP = [\n  \u0027\u0027,\n  \u0027มกราคม\u0027,\n  \u0027กุมภาพันธ์\u0027,\n  \u0027มีนาคม\u0027,\n  \u0027เมษายน\u0027,\n  \u0027พฤษภาคม\u0027,\n  \u0027มิถุนายน\u0027,\n  \u0027กรกฎาคม\u0027,\n  \u0027สิงหาคม\u0027,\n  \u0027กันยายน\u0027,\n  \u0027ตุลาคม\u0027,\n  \u0027พฤศจิกายน\u0027,\n  \u0027ธันวาคม\u0027\n];\n\nvar ENG_MONTHS_MAP = {\n  jan: \u002701\u0027,\n  feb: \u002702\u0027,\n  mar: \u002703\u0027,\n  apr: \u002704\u0027,\n  may: \u002705\u0027,\n  jun: \u002706\u0027,\n  jul: \u002707\u0027,\n  aug: \u002708\u0027,\n  sep: \u002709\u0027,\n  oct: \u002710\u0027,\n  nov: \u002711\u0027,\n  dec: \u002712\u0027\n};\n\nfunction pad2_(n) {\n  var num = Number(n);\n  return num \u003c 10 ? (\u00270\u0027 + num) : String(num);\n}\n\n/**\n * แปลงค่า id ทุกรูปแบบ (Date object, \"ANES_STAFF_DIR\", \"ANES_2569_12\", \"DOC2_2569_12\", \"DOC_2569_12\", \"2569-12\", \"2569-12-no-oncall\", \"Fri Dec 01 2569...\")\n * ให้เป็นรูปแบบมาตรฐานเพื่อใช้เปรียบเทียบและป้องกันแถวซ้ำ โดยแยกแผนก Scrub Nurse และ ดมยา (Anesthesia) ออกจากกันอย่างสมบูรณ์\n */\nfunction normalizeId_(val) {\n  if (val === null || val === undefined) return \u0027\u0027;\n  if (Object.prototype.toString.call(val) === \u0027[object Date]\u0027 \u0026\u0026 !isNaN(val.getTime())) {\n    var tz = Session.getScriptTimeZone() || \u0027Asia/Bangkok\u0027;\n    return Utilities.formatDate(val, tz, \u0027yyyy-MM\u0027);\n  }\n  var s = String(val).trim();\n  if (!s) return \u0027\u0027;\n\n  if (/^ANES_STAFF_DIR$/i.test(s)) {\n    return \u0027ANES_STAFF_DIR\u0027;\n  }\n  var anesMatch = s.match(/^ANES[_-](\\d{4})[_-](\\d{1,2})$/i);\n  if (anesMatch) {\n    return \u0027ANES_\u0027 + anesMatch[1] + \u0027_\u0027 + pad2_(anesMatch[2]);\n  }\n  var doc2Match = s.match(/^DOC2_(\\d{4})_(\\d{1,2})$/i);\n  if (doc2Match) {\n    return doc2Match[1] + \u0027-\u0027 + pad2_(doc2Match[2]) + \u0027-no-oncall\u0027;\n  }\n  var ym2Match = s.match(/^(\\d{4})-(\\d{1,2})-no-oncall$/i);\n  if (ym2Match) {\n    return ym2Match[1] + \u0027-\u0027 + pad2_(ym2Match[2]) + \u0027-no-oncall\u0027;\n  }\n  var docMatch = s.match(/^DOC_(\\d{4})_(\\d{1,2})$/i);\n  if (docMatch) {\n    return docMatch[1] + \u0027-\u0027 + pad2_(docMatch[2]);\n  }\n  var ymMatch = s.match(/^(\\d{4})-(\\d{1,2})$/);\n  if (ymMatch) {\n    return ymMatch[1] + \u0027-\u0027 + pad2_(ymMatch[2]);\n  }\n  var isoMatch = s.match(/^(\\d{4})-(\\d{2})-\\d{2}/);\n  if (isoMatch) {\n    return isoMatch[1] + \u0027-\u0027 + isoMatch[2];\n  }\n  var engMatch = s.match(/\\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\s+\\d{1,2}\\s+(\\d{4})\\b/i);\n  if (engMatch) {\n    var mm = ENG_MONTHS_MAP[engMatch[1].toLowerCase()];\n    if (mm) return engMatch[2] + \u0027-\u0027 + mm;\n  }\n  return s;\n}\n\n/**\n * แปลง id เป็นคีย์ข้อความปลอดภัยสำหรับ Google Sheets (\"DOC2_2569_12\", \"ANES_2569_12\", \"ANES_STAFF_DIR\")\n */\nfunction toSafeCloudId_(val) {\n  var s = String(val || \u0027\u0027).trim();\n  if (!s) return \u0027\u0027;\n  if (/^ANES_STAFF_DIR$/i.test(s)) return \u0027ANES_STAFF_DIR\u0027;\n  var anesMatch = s.match(/^ANES[_-](\\d{4})[_-](\\d{1,2})$/i);\n  if (anesMatch) {\n    return \u0027ANES_\u0027 + anesMatch[1] + \u0027_\u0027 + pad2_(anesMatch[2]);\n  }\n  if (/^DOC2?_/i.test(s)) return s;\n  var norm = normalizeId_(s);\n  var ym2Match = norm.match(/^(\\d{4})-(\\d{1,2})-no-oncall$/i);\n  if (ym2Match) {\n    return \u0027DOC2_\u0027 + ym2Match[1] + \u0027_\u0027 + pad2_(ym2Match[2]);\n  }\n  var ymMatch = norm.match(/^(\\d{4})-(\\d{1,2})$/);\n  if (ymMatch) {\n    return \u0027DOC_\u0027 + ymMatch[1] + \u0027_\u0027 + pad2_(ymMatch[2]);\n  }\n  return s;\n}\n\n/**\n * สร้างหรือดึงชีตฐานข้อมูลหลัก (OR_Workload_DB)\n */\nfunction getOrCreateDbSheet_() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sheet = ss.getSheetByName(DB_SHEET_NAME);\n  if (!sheet) {\n    sheet = ss.insertSheet(DB_SHEET_NAME);\n    sheet.getRange(1, 1, 1, 4).setValues([[\u0027id\u0027, \u0027updatedAt\u0027, \u0027staffCount\u0027, \u0027jsonPayload\u0027]]);\n    sheet.getRange(1, 1, 1, 4).setFontWeight(\u0027bold\u0027).setBackground(\u0027#e2e8f0\u0027);\n    sheet.setFrozenRows(1);\n  }\n  // บังคับคอลัมน์ A เป็นข้อความล้วนเสมอ ป้องกัน Google Sheets แปลงเป็นวันที่\n  sheet.getRange(\u0027A:A\u0027).setNumberFormat(\u0027@\u0027);\n  return sheet;\n}\n\n/**\n * สร้างหรือดึงชีตสรุปรายการสำหรับอ่านง่าย (Summary_Log)\n */\nfunction getOrCreateSummarySheet_() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sheet = ss.getSheetByName(SUMMARY_SHEET_NAME);\n  if (!sheet) {\n    sheet = ss.insertSheet(SUMMARY_SHEET_NAME);\n    var headers = [\n      \u0027รหัสเดือน (ID)\u0027,\n      \u0027เดือน / ปี (พ.ศ.)\u0027,\n      \u0027หน่วยงาน\u0027,\n      \u0027จำนวนเจ้าหน้าที่ (คน)\u0027,\n      \u0027ยอดเบิกรวมทั้งสิ้น (บาท)\u0027,\n      \u0027อัปเดตล่าสุด\u0027\n    ];\n    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);\n    sheet.getRange(1, 1, 1, headers.length).setFontWeight(\u0027bold\u0027).setBackground(\u0027#dbeafe\u0027);\n    sheet.setFrozenRows(1);\n    sheet.setColumnWidth(1, 130);\n    sheet.setColumnWidth(2, 160);\n    sheet.setColumnWidth(3, 280);\n    sheet.setColumnWidth(4, 150);\n    sheet.setColumnWidth(5, 180);\n    sheet.setColumnWidth(6, 200);\n  }\n  sheet.getRange(\u0027A:A\u0027).setNumberFormat(\u0027@\u0027);\n  return sheet;\n}\n\n/**\n * ส่งผลลัพธ์กลับเป็น JSON\n */\nfunction jsonResponse_(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\n/**\n * คำนวณยอดเงินรวมทั้งสิ้น (บาท) จากข้อมูล doc\n */\nfunction computeTotalBaht_(doc) {\n  var total = 0;\n  if (!doc || !Array.isArray(doc.staff)) return 0;\n  var shifts = [\u0027morning\u0027, \u0027afternoon\u0027, \u0027night\u0027];\n  for (var i = 0; i \u003c doc.staff.length; i++) {\n    var person = doc.staff[i];\n    if (!person || !person.entries) continue;\n    for (var s = 0; s \u003c shifts.length; s++) {\n      var shiftEntries = person.entries[shifts[s]];\n      if (!shiftEntries) continue;\n      var days = Object.keys(shiftEntries);\n      for (var d = 0; d \u003c days.length; d++) {\n        var cell = shiftEntries[days[d]];\n        if (!cell) continue;\n        total += (Number(cell.ot) || 0) + (Number(cell.work) || 0);\n      }\n    }\n  }\n  return Math.round(total * 100) / 100;\n}\n\n/**\n * อัปเดตตารางสรุป Summary_Log (ป้องกันแถวซ้ำด้วย normalizeId_)\n */\nfunction updateSummaryLog_(id, updatedAt, staffCount, payload) {\n  try {\n    var normId = normalizeId_(id);\n    if (normId === \u0027ANES_STAFF_DIR\u0027) return;\n\n    var sheet = getOrCreateSummarySheet_();\n    var header = (payload \u0026\u0026 payload.header) ? payload.header : {};\n    var isAnes = /^ANES_\\d{4}_\\d{2}$/i.test(normId) || (payload \u0026\u0026 payload.department === \u0027anesthesia\u0027);\n    var monthNum = Number(header.month) || 0;\n    var yearStr = header.buddhistYear ? String(header.buddhistYear) : \u0027\u0027;\n    if ((!monthNum || !yearStr) \u0026\u0026 isAnes) {\n      var anesParts = normId.match(/^ANES_(\\d{4})_(\\d{2})$/i);\n      if (anesParts) {\n        yearStr = yearStr || anesParts[1];\n        monthNum = monthNum || Number(anesParts[2]);\n      }\n    }\n    var monthName = THAI_MONTHS_MAP[monthNum] || \u0027\u0027;\n    var monthYearLabel = (monthName \u0026\u0026 yearStr)\n      ? (monthName + \u0027 \u0027 + yearStr + (isAnes ? \u0027 (ดมยา)\u0027 : \u0027\u0027))\n      : normId;\n    var dept = header.department || header.unit || (isAnes ? \u0027งานวิสัญญี (ดมยา)\u0027 : \u0027งานห้องผ่าตัด\u0027);\n    var totalBaht = computeTotalBaht_(payload);\n\n    var lastRow = sheet.getLastRow();\n    var matchingRows = [];\n    if (lastRow \u003e= 2) {\n      var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n      for (var i = 0; i \u003c ids.length; i++) {\n        if (normalizeId_(ids[i][0]) === normId) {\n          matchingRows.push(i + 2);\n        }\n      }\n    }\n\n    var targetRow = matchingRows.length \u003e 0 ? matchingRows[0] : (lastRow + 1);\n    var rowData = [toSafeCloudId_(normId), monthYearLabel, dept, Number(staffCount) || 0, totalBaht, updatedAt];\n    sheet.getRange(targetRow, 1).setNumberFormat(\u0027@\u0027);\n    sheet.getRange(targetRow, 1, 1, rowData.length).setValues([rowData]);\n    sheet.getRange(targetRow, 5).setNumberFormat(\u0027#,##0.00\u0027);\n\n    // ลบแถวซ้ำใน Summary_Log (ถ้ามี)\n    for (var dup = matchingRows.length - 1; dup \u003e= 1; dup--) {\n      sheet.deleteRow(matchingRows[dup]);\n    }\n  } catch (err) {\n    Logger.log(\u0027Summary_Log update skipped: \u0027 + err);\n  }\n}\n\n/**\n * ลบรายการออกจาก Summary_Log หากไม่มีข้อมูลเดือนนั้นเหลืออยู่ใน OR_Workload_DB แล้ว\n */\nfunction cleanupSummaryLogIfRemoved_(dbSheet, normId) {\n  try {\n    if (!normId) return;\n    var dbLastRow = dbSheet.getLastRow();\n    if (dbLastRow \u003e= 2) {\n      var dbIds = dbSheet.getRange(2, 1, dbLastRow - 1, 1).getValues();\n      for (var i = 0; i \u003c dbIds.length; i++) {\n        if (normalizeId_(dbIds[i][0]) === normId) {\n          return; // ยังมีแถวของเดือนนี้เหลืออยู่\n        }\n      }\n    }\n    var summarySheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SUMMARY_SHEET_NAME);\n    if (!summarySheet) return;\n    var sLastRow = summarySheet.getLastRow();\n    if (sLastRow \u003c 2) return;\n    var sIds = summarySheet.getRange(2, 1, sLastRow - 1, 1).getValues();\n    for (var r = sIds.length - 1; r \u003e= 0; r--) {\n      if (normalizeId_(sIds[r][0]) === normId) {\n        summarySheet.deleteRow(r + 2);\n      }\n    }\n  } catch (err) {\n    Logger.log(\u0027Summary_Log cleanup skipped: \u0027 + err);\n  }\n}\n\n/**\n * แบ่งข้อความยาวเป็นชิ้นย่อยไม่เกิน CHUNK_SIZE ตัวอักษร\n */\nfunction splitIntoChunks_(str) {\n  var chunks = [];\n  if (!str) return [\u0027\u0027];\n  for (var i = 0; i \u003c str.length; i += CHUNK_SIZE) {\n    chunks.push(str.substring(i, i + CHUNK_SIZE));\n  }\n  return chunks;\n}\n\n/**\n * รองรับคำขอ GET:\n * - ?action=ping\n * - ?action=list\n * - ?action=get\u0026id=DOC_2569_12 (หรือ 2569-12)\n */\nfunction doGet(e) {\n  try {\n    var params = (e \u0026\u0026 e.parameter) ? e.parameter : {};\n    var action = String(params.action || \u0027ping\u0027).toLowerCase();\n\n    if (action === \u0027ping\u0027) {\n      var ss = SpreadsheetApp.getActiveSpreadsheet();\n      return jsonResponse_({\n        ok: true,\n        message: \u0027เชื่อมต่อ Google Sheets สำเร็จ\u0027,\n        spreadsheetName: ss ? ss.getName() : \u0027\u0027,\n        timestamp: new Date().toISOString()\n      });\n    }\n\n    var sheet = getOrCreateDbSheet_();\n    var lastRow = sheet.getLastRow();\n\n    if (action === \u0027list\u0027) {\n      var months = [];\n      if (lastRow \u003e= 2) {\n        var metaRows = sheet.getRange(2, 1, lastRow - 1, 3).getValues();\n        for (var i = 0; i \u003c metaRows.length; i++) {\n          var rawCell = metaRows[i][0];\n          var rowId = (Object.prototype.toString.call(rawCell) === \u0027[object Date]\u0027)\n            ? String(rawCell)\n            : String(rawCell || \u0027\u0027).trim();\n          if (!rowId) continue;\n          months.push({\n            id: rowId,\n            normalizedId: normalizeId_(rawCell),\n            updatedAt: String(metaRows[i][1] || \u0027\u0027),\n            staffCount: Number(metaRows[i][2]) || 0,\n            rowIndex: i + 2\n          });\n        }\n      }\n      months.sort(function (a, b) {\n        var cmp = String(b.normalizedId || b.id).localeCompare(String(a.normalizedId || a.id));\n        if (cmp !== 0) return cmp;\n        return String(b.updatedAt || \u0027\u0027).localeCompare(String(a.updatedAt || \u0027\u0027));\n      });\n      return jsonResponse_({\n        ok: true,\n        months: months,\n        message: \u0027โหลดรายการเดือนสำเร็จ\u0027\n      });\n    }\n\n    if (action === \u0027get\u0027) {\n      var targetId = String(params.id || \u0027\u0027).trim();\n      var targetNorm = normalizeId_(targetId);\n      if (!targetId) {\n        return jsonResponse_({ ok: false, data: null, message: \u0027กรุณาระบุพารามิเตอร์ id\u0027 });\n      }\n      if (lastRow \u003c 2) {\n        return jsonResponse_({ ok: true, data: null, message: \u0027ยังไม่มีข้อมูลเดือนนี้บนคลาวด์\u0027 });\n      }\n\n      var lastCol = Math.max(sheet.getLastColumn(), 4);\n      var idCol = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n      var foundRow = -1;\n      // ค้นหาจากล่างขึ้นบน เพื่อให้ได้ข้อมูลล่าสุดหากมีแถวเก่าซ้ำอยู่\n      for (var r = idCol.length - 1; r \u003e= 0; r--) {\n        var cellVal = idCol[r][0];\n        if (String(cellVal).trim() === targetId || (targetNorm \u0026\u0026 normalizeId_(cellVal) === targetNorm)) {\n          foundRow = r + 2;\n          break;\n        }\n      }\n\n      if (foundRow === -1) {\n        return jsonResponse_({ ok: true, data: null, message: \u0027ยังไม่มีข้อมูลเดือนนี้บนคลาวด์\u0027 });\n      }\n\n      var rowVals = sheet.getRange(foundRow, 4, 1, lastCol - 3).getValues()[0];\n      var jsonStr = \u0027\u0027;\n      for (var c = 0; c \u003c rowVals.length; c++) {\n        if (rowVals[c] !== null \u0026\u0026 rowVals[c] !== undefined \u0026\u0026 rowVals[c] !== \u0027\u0027) {\n          jsonStr += String(rowVals[c]);\n        }\n      }\n\n      var parsedDoc = jsonStr ? JSON.parse(jsonStr) : null;\n      return jsonResponse_({\n        ok: true,\n        data: parsedDoc,\n        message: \u0027โหลดข้อมูลสำเร็จ\u0027\n      });\n    }\n\n    return jsonResponse_({ ok: false, message: \u0027ไม่รู้จัก action: \u0027 + action });\n  } catch (err) {\n    return jsonResponse_({\n      ok: false,\n      message: \u0027เกิดข้อผิดพลาดฝั่งเซิร์ฟเวอร์: \u0027 + (err \u0026\u0026 err.message ? err.message : String(err))\n    });\n  }\n}\n\n/**\n * รองรับคำขอ POST:\n * - { action: \u0027save\u0027, id: \u0027DOC_2569_12\u0027, payload: { ... } }\n * - { action: \u0027delete\u0027, id: \u0027...\u0027, rowIndex: 3 }\n * - { action: \u0027delete_many\u0027, items: [{ id: \u0027...\u0027, rowIndex: 3 }, ...] }\n */\nfunction doPost(e) {\n  var lock = LockService.getScriptLock();\n  var hasLock = false;\n  try {\n    hasLock = lock.tryLock(25000);\n    if (!hasLock) {\n      return jsonResponse_({\n        ok: false,\n        message: \u0027มีเครื่องอื่นกำลังบันทึกข้อมูลอยู่ กรุณาลองใหม่อีกครั้งในอีกสักครู่\u0027\n      });\n    }\n\n    var rawBody = (e \u0026\u0026 e.postData \u0026\u0026 e.postData.contents) ? e.postData.contents : \u0027\u0027;\n    if (!rawBody) {\n      return jsonResponse_({ ok: false, message: \u0027ไม่พบข้อมูลที่ส่งมาในคำขอ\u0027 });\n    }\n\n    var body = JSON.parse(rawBody);\n    var action = String(body.action || \u0027save\u0027).toLowerCase();\n    var sheet = getOrCreateDbSheet_();\n    var lastRow = sheet.getLastRow();\n\n    if (action === \u0027delete_many\u0027) {\n      var items = Array.isArray(body.items) ? body.items : [];\n      if (items.length === 0) {\n        return jsonResponse_({ ok: false, deletedCount: 0, message: \u0027ไม่ได้เลือกรายการที่ต้องการลบ\u0027 });\n      }\n\n      var rowSet = {};\n      var rowIndices = [];\n      var fallbackIds = [];\n      var affectedNorms = {};\n\n      for (var m = 0; m \u003c items.length; m++) {\n        var it = items[m] || {};\n        var rIdx = (it.rowIndex !== null \u0026\u0026 it.rowIndex !== undefined) ? Number(it.rowIndex) : -1;\n        var itId = String(it.id || \u0027\u0027).trim();\n        if (rIdx \u003e= 2 \u0026\u0026 rIdx \u003c= lastRow) {\n          if (!rowSet[rIdx]) {\n            rowSet[rIdx] = itId;\n            rowIndices.push(rIdx);\n          }\n        } else if (itId) {\n          fallbackIds.push(itId);\n        }\n      }\n\n      // เรียง rowIndex จากมากไปน้อย เพื่อลบจากล่างขึ้นบนโดยลำดับแถวไม่เลื่อน\n      rowIndices.sort(function (a, b) { return b - a; });\n      var bulkDeleted = 0;\n\n      for (var ri = 0; ri \u003c rowIndices.length; ri++) {\n        var rowNum = rowIndices[ri];\n        if (rowNum \u003c 2 || rowNum \u003e sheet.getLastRow()) continue;\n        var expectedId = rowSet[rowNum];\n        var expectedNorm = normalizeId_(expectedId);\n        var actualVal = sheet.getRange(rowNum, 1).getValue();\n        var actualNorm = normalizeId_(actualVal);\n        if (!expectedId || String(actualVal).trim() === expectedId || (expectedNorm \u0026\u0026 actualNorm === expectedNorm)) {\n          sheet.deleteRow(rowNum);\n          bulkDeleted++;\n          if (actualNorm) affectedNorms[actualNorm] = true;\n          else if (expectedNorm) affectedNorms[expectedNorm] = true;\n        } else if (expectedId) {\n          fallbackIds.push(expectedId);\n        }\n      }\n\n      // สำหรับรายการที่ไม่มี rowIndex หรือตำแหน่งเลื่อน ให้ค้นหาและลบตาม id จากล่างขึ้นบน\n      if (fallbackIds.length \u003e 0 \u0026\u0026 sheet.getLastRow() \u003e= 2) {\n        var remainLast = sheet.getLastRow();\n        var remainIds = sheet.getRange(2, 1, remainLast - 1, 1).getValues();\n        for (var rr = remainIds.length - 1; rr \u003e= 0; rr--) {\n          var rv = remainIds[rr][0];\n          var rvStr = String(rv).trim();\n          var rvNorm = normalizeId_(rv);\n          var matched = false;\n          for (var f = 0; f \u003c fallbackIds.length; f++) {\n            var fid = fallbackIds[f];\n            var fNorm = normalizeId_(fid);\n            if (rvStr === fid || (fNorm \u0026\u0026 rvNorm === fNorm)) {\n              matched = true;\n              break;\n            }\n          }\n          if (matched) {\n            sheet.deleteRow(rr + 2);\n            bulkDeleted++;\n            if (rvNorm) affectedNorms[rvNorm] = true;\n          }\n        }\n      }\n\n      var normKeys = Object.keys(affectedNorms);\n      for (var nk = 0; nk \u003c normKeys.length; nk++) {\n        cleanupSummaryLogIfRemoved_(sheet, normKeys[nk]);\n      }\n\n      if (bulkDeleted \u003e 0) {\n        return jsonResponse_({\n          ok: true,\n          deletedCount: bulkDeleted,\n          message: \u0027ลบรายการที่เลือกเรียบร้อย (\u0027 + bulkDeleted + \u0027 รายการ)\u0027\n        });\n      }\n      return jsonResponse_({\n        ok: false,\n        deletedCount: 0,\n        message: \u0027ไม่พบรายการที่ต้องการลบบน Google Sheets\u0027\n      });\n    }\n\n    if (action === \u0027delete\u0027) {\n      var delId = String(body.id || \u0027\u0027).trim();\n      var delNorm = normalizeId_(delId);\n      var reqRowIndex = body.rowIndex !== null \u0026\u0026 body.rowIndex !== undefined ? Number(body.rowIndex) : -1;\n      var deletedCount = 0;\n\n      if (reqRowIndex \u003e= 2 \u0026\u0026 reqRowIndex \u003c= lastRow) {\n        var rowCellVal = sheet.getRange(reqRowIndex, 1).getValue();\n        var rowMatches = !delId || String(rowCellVal).trim() === delId || (delNorm \u0026\u0026 normalizeId_(rowCellVal) === delNorm);\n        if (rowMatches) {\n          var removedNorm = normalizeId_(rowCellVal) || delNorm;\n          sheet.deleteRow(reqRowIndex);\n          deletedCount = 1;\n          cleanupSummaryLogIfRemoved_(sheet, removedNorm);\n          return jsonResponse_({\n            ok: true,\n            deletedCount: deletedCount,\n            message: \u0027ลบรายการเรียบร้อย\u0027\n          });\n        }\n      }\n\n      if (delId \u0026\u0026 lastRow \u003e= 2) {\n        var allIds = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n        for (var dIdx = allIds.length - 1; dIdx \u003e= 0; dIdx--) {\n          var v = allIds[dIdx][0];\n          if (String(v).trim() === delId || (delNorm \u0026\u0026 normalizeId_(v) === delNorm)) {\n            sheet.deleteRow(dIdx + 2);\n            deletedCount++;\n          }\n        }\n        if (deletedCount \u003e 0) {\n          cleanupSummaryLogIfRemoved_(sheet, delNorm);\n          return jsonResponse_({\n            ok: true,\n            deletedCount: deletedCount,\n            message: \u0027ลบรายการเรียบร้อย\u0027\n          });\n        }\n      }\n\n      return jsonResponse_({\n        ok: false,\n        deletedCount: 0,\n        message: \u0027ไม่พบรายการที่ต้องการลบบน Google Sheets\u0027\n      });\n    }\n\n    if (action !== \u0027save\u0027) {\n      return jsonResponse_({ ok: false, message: \u0027ไม่รองรับ POST action: \u0027 + action });\n    }\n\n    var rawId = String(body.id || (body.payload \u0026\u0026 body.payload.id) || \u0027\u0027).trim();\n    var payload = body.payload;\n    if (!rawId || !payload || typeof payload !== \u0027object\u0027) {\n      return jsonResponse_({ ok: false, message: \u0027ข้อมูลเอกสาร (id หรือ payload) ไม่ครบถ้วน\u0027 });\n    }\n\n    var normId = normalizeId_(rawId);\n    var safeId = toSafeCloudId_(normId);\n    var updatedAt = payload.updatedAt || new Date().toISOString();\n    payload.id = normId;\n    payload.updatedAt = updatedAt;\n    var staffCount = Array.isArray(payload.staff) ? payload.staff.length : 0;\n\n    var jsonStr = JSON.stringify(payload);\n    var chunks = splitIntoChunks_(jsonStr);\n\n    var matchingRows = [];\n    if (lastRow \u003e= 2) {\n      var idValues = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n      for (var i = 0; i \u003c idValues.length; i++) {\n        var existingVal = idValues[i][0];\n        if (String(existingVal).trim() === safeId || String(existingVal).trim() === rawId || (normId \u0026\u0026 normalizeId_(existingVal) === normId)) {\n          matchingRows.push(i + 2);\n        }\n      }\n    }\n\n    var targetRow = matchingRows.length \u003e 0 ? matchingRows[0] : (lastRow + 1);\n\n    // ตรวจสอบจำนวนคอลัมน์เดิม เพื่อเคลียร์คอลัมน์ chunk ส่วนเกินหากข้อมูลใหม่สั้นลง\n    var existingCols = Math.max(sheet.getLastColumn(), 4);\n    var neededCols = 3 + chunks.length;\n    var totalWriteCols = Math.max(existingCols, neededCols);\n\n    // เพิ่มหัวคอลัมน์ chunk ใหม่หากจำเป็น\n    if (neededCols \u003e existingCols) {\n      var extraHeaders = [];\n      for (var col = existingCols + 1; col \u003c= neededCols; col++) {\n        extraHeaders.push(\u0027jsonPayload_part\u0027 + (col - 3));\n      }\n      sheet.getRange(1, existingCols + 1, 1, extraHeaders.length)\n        .setValues([extraHeaders])\n        .setFontWeight(\u0027bold\u0027)\n        .setBackground(\u0027#e2e8f0\u0027);\n    }\n\n    var rowValues = [safeId, updatedAt, staffCount];\n    for (var k = 0; k \u003c chunks.length; k++) {\n      rowValues.push(chunks[k]);\n    }\n    while (rowValues.length \u003c totalWriteCols) {\n      rowValues.push(\u0027\u0027);\n    }\n\n    // บังคับเซลล์คอลัมน์ A เป็นข้อความล้วนก่อนเขียนค่า\n    sheet.getRange(targetRow, 1).setNumberFormat(\u0027@\u0027);\n    sheet.getRange(targetRow, 1, 1, rowValues.length).setValues([rowValues]);\n\n    // ลบแถวซ้ำเดิมของเดือนเดียวกัน (ถ้ามีจากเวอร์ชันก่อน)\n    for (var dupIdx = matchingRows.length - 1; dupIdx \u003e= 1; dupIdx--) {\n      sheet.deleteRow(matchingRows[dupIdx]);\n    }\n\n    // อัปเดตชีตสรุป Summary_Log\n    updateSummaryLog_(normId, updatedAt, staffCount, payload);\n\n    return jsonResponse_({\n      ok: true,\n      id: safeId,\n      normalizedId: normId,\n      updatedAt: updatedAt,\n      staffCount: staffCount,\n      chunks: chunks.length,\n      message: \u0027บันทึกข้อมูลขึ้น Google Sheets สำเร็จ\u0027\n    });\n  } catch (err) {\n    return jsonResponse_({\n      ok: false,\n      message: \u0027บันทึกข้อมูลไม่สำเร็จ: \u0027 + (err \u0026\u0026 err.message ? err.message : String(err))\n    });\n  } finally {\n    if (hasLock) {\n      lock.releaseLock();\n    }\n  }\n}\n","PSPath":"C:\\Users\\GoOil\\.gemini\\antigravity\\scratch\\or-workload-claim\\backend\\google-apps-script\\Code.gs","PSParentPath":"C:\\Users\\GoOil\\.gemini\\antigravity\\scratch\\or-workload-claim\\backend\\google-apps-script","PSChildName":"Code.gs","PSDrive":{"CurrentLocation":"Users\\GoOil\\.gemini\\antigravity\\brain\\77853085-3110-4c97-8b4e-a4f0609837fe\\scratch","Name":"C","Provider":{"ImplementingType":"Microsoft.PowerShell.Commands.FileSystemProvider","HelpFile":"System.Management.Automation.dll-Help.xml","Name":"FileSystem","PSSnapIn":"Microsoft.PowerShell.Core","ModuleName":"Microsoft.PowerShell.Core","Module":null,"Description":"","Capabilities":52,"Home":"C:\\Users\\GoOil","Drives":"C"},"Root":"C:\\","Description":"OS","MaximumSize":null,"Credential":{"UserName":null,"Password":null},"DisplayRoot":null},"PSProvider":{"ImplementingType":{"Module":"System.Management.Automation.dll","Assembly":"System.Management.Automation, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","TypeHandle":"System.RuntimeTypeHandle","DeclaringMethod":null,"BaseType":"System.Management.Automation.Provider.NavigationCmdletProvider","UnderlyingSystemType":"Microsoft.PowerShell.Commands.FileSystemProvider","FullName":"Microsoft.PowerShell.Commands.FileSystemProvider","AssemblyQualifiedName":"Microsoft.PowerShell.Commands.FileSystemProvider, System.Management.Automation, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","Namespace":"Microsoft.PowerShell.Commands","GUID":"b4755d19-b6a7-38dc-ae06-4167f801062f","IsEnum":false,"GenericParameterAttributes":null,"IsSecurityCritical":true,"IsSecuritySafeCritical":false,"IsSecurityTransparent":false,"IsGenericTypeDefinition":false,"IsGenericParameter":false,"GenericParameterPosition":null,"IsGenericType":false,"IsConstructedGenericType":false,"ContainsGenericParameters":false,"StructLayoutAttribute":"System.Runtime.InteropServices.StructLayoutAttribute","Name":"FileSystemProvider","MemberType":32,"DeclaringType":null,"ReflectedType":null,"MetadataToken":33556359,"GenericTypeParameters":"","DeclaredConstructors":"Void .ctor() Void .cctor()","DeclaredEvents":"","DeclaredFields":"System.Collections.ObjectModel.Collection`1[System.Management.Automation.WildcardPattern] excludeMatcher System.Management.Automation.PSTraceSource tracer Char[] s_remoteCopyNameInvalidChars Int32 FILETRANSFERSIZE System.String ProviderName","DeclaredMembers":"System.String NormalizePath(System.String) System.IO.FileSystemInfo GetFileSystemInfo(System.String, Boolean ByRef) Boolean IsFilterSet() System.Object GetChildNamesDynamicParameters(System.String) System.Object GetChildItemsDynamicParameters(System.String, Boolean) System.Object CopyItemDynamicParameters(System.String, System.String, Boolean) Boolean IsNetworkMappedDrive(System.Management.Automation.PSDriveInfo) Boolean IsSupportedDriveForPersistence(System.Management.Automation.PSDriveInfo) System.String GetRootPathForNetworkDriveOrDosDevice(System.IO.DriveInfo) System.Collections.ObjectModel.Collection`1[System.Management.Automation.PSDriveInfo] InitializeDefaultDrives() System.Object GetItemDynamicParameters(System.String) Void InvokeDefaultAction(System.String) Void GetChildItems(System.String, Boolean, UInt32) Void GetChildNames(System.String, System.Management.Automation.ReturnContainers) Boolean CheckItemExists(System.String, Boolean ByRef) System.Object RemoveItemDynamicParameters(System.String, Boolean) Void RemoveFileInfoItem(System.IO.FileInfo, Boolean) Boolean ItemExists(System.String) System.Object ItemExistsDynamicParameters(System.String) Boolean HasChildItems(System.String) Void CopyItemLocalOrToSession(System.String, System.String, Boolean, Boolean, System.Management.Automation.PowerShell) Void InitilizeFunctionPSCopyFileFromRemoteSession(System.Management.Automation.PowerShell) Boolean ValidRemoteSessionForScripting(System.Management.Automation.Runspaces.Runspace) Void InitilizeFunctionsPSCopyFileToRemoteSession(System.Management.Automation.PowerShell) Boolean PathIsReservedDeviceName(System.String, System.String) Boolean IsAbsolutePath(System.String) System.String GetCommonBase(System.String, System.String) System.String CreateNormalizedRelativePathFromStack(System.Collections.Generic.Stack`1[System.String]) Boolean IsItemContainer(System.String) Void MoveDirectoryInfoUnchecked(System.IO.DirectoryInfo, System.String, Boolean) Boolean IsSameVolume(System.String, System.String) System.Object GetPropertyDynamicParameters(System.String, System.Collections.ObjectModel.Collection`1[System.String]) System.Object SetPropertyDynamicParameters(System.String, System.Management.Automation.PSObject) System.Object ClearPropertyDynamicParameters(System.String, System.Collections.ObjectModel.Collection`1[System.String]) System.Object GetContentWriterDynamicParameters(System.String) System.Object ClearContentDynamicParameters(System.String) Int32 SafeGetFileAttributes(System.String) System.Security.AccessControl.ObjectSecurity NewSecurityDescriptorFromPath(System.String, System.Security.AccessControl.AccessControlSections) System.Security.AccessControl.ObjectSecurity NewSecurityDescriptorOfType(System.String, System.Security.AccessControl.AccessControlSections) System.Security.AccessControl.ObjectSecurity NewSecurityDescriptor(ItemType) System.Management.Automation.ErrorRecord CreateErrorRecord(System.String, System.String) System.String GetHelpMaml(System.String, System.String) System.Management.Automation.ProviderInfo Start(System.Management.Automation.ProviderInfo) System.Management.Automation.PSDriveInfo NewDrive(System.Management.Automation.PSDriveInfo) Void MapNetworkDrive(System.Management.Automation.PSDriveInfo) System.Management.Automation.PSDriveInfo RemoveDrive(System.Management.Automation.PSDriveInfo) System.String GetUNCForNetworkDrive(System.String) System.String GetSubstitutedPathForNetworkDosDevice(System.String) Boolean IsValidPath(System.String) Void GetItem(System.String) System.IO.FileSystemInfo GetFileSystemItem(System.String, Boolean ByRef, Boolean) Boolean ConvertPath(System.String, System.String, System.String ByRef, System.String ByRef) Void GetPathItems(System.String, Boolean, UInt32, Boolean, System.Management.Automation.ReturnContainers) Void Dir(System.IO.DirectoryInfo, Boolean, UInt32, Boolean, System.Management.Automation.ReturnContainers, InodeTracker) System.Management.Automation.FlagsExpression`1[System.IO.FileAttributes] FormatAttributeSwitchParamters() System.String Mode(System.Management.Automation.PSObject) Void RenameItem(System.String, System.String) Void NewItem(System.String, System.String, System.Object) ItemType GetItemType(System.String) Void CreateDirectory(System.String, Boolean) Boolean CreateIntermediateDirectories(System.String) Void RemoveItem(System.String, Boolean) Void RemoveDirectoryInfoItem(System.IO.DirectoryInfo, Boolean, Boolean, Boolean) Void RemoveFileSystemItem(System.IO.FileSystemInfo, Boolean) Boolean ItemExists(System.String, System.Management.Automation.ErrorRecord ByRef) Boolean DirectoryInfoHasChildItems(System.IO.DirectoryInfo) Void CopyItem(System.String, System.String, Boolean) Void CopyItemFromRemoteSession(System.String, System.String, Boolean, Boolean, System.Management.Automation.Runspaces.PSSession) Void CopyDirectoryInfoItem(System.IO.DirectoryInfo, System.String, Boolean, Boolean, System.Management.Automation.PowerShell) Void CopyFileInfoItem(System.IO.FileInfo, System.String, Boolean, System.Management.Automation.PowerShell) Void CopyDirectoryFromRemoteSession(System.String, System.String, System.String, Boolean, Boolean, System.Management.Automation.PowerShell) System.Collections.ArrayList GetRemoteSourceAlternateStreams(System.Management.Automation.PowerShell, System.String) Void RemoveFunctionsPSCopyFileFromRemoteSession(System.Management.Automation.PowerShell) System.Collections.Hashtable GetRemoteFileMetadata(System.String, System.Management.Automation.PowerShell) Void SetFileMetadata(System.String, System.IO.FileInfo, System.Management.Automation.PowerShell) Void CopyFileFromRemoteSession(System.String, System.String, System.String, Boolean, System.Management.Automation.PowerShell, Int64) Boolean PerformCopyFileFromRemoteSession(System.String, System.IO.FileInfo, System.String, Boolean, System.Management.Automation.PowerShell, Int64, Boolean, System.String) Void RemoveFunctionPSCopyFileToRemoteSession(System.Management.Automation.PowerShell) Boolean RemoteTargetSupportsAlternateStreams(System.Management.Automation.PowerShell, System.String) System.String MakeRemotePath(System.Management.Automation.PowerShell, System.String, System.String) Boolean RemoteDirectoryExist(System.Management.Automation.PowerShell, System.String) Boolean CopyFileStreamToRemoteSession(System.IO.FileInfo, System.String, System.Management.Automation.PowerShell, Boolean, System.String) System.Collections.Hashtable GetFileMetadata(System.IO.FileInfo) Void SetRemoteFileMetadata(System.IO.FileInfo, System.String, System.Management.Automation.PowerShell) Boolean PerformCopyFileToRemoteSession(System.IO.FileInfo, System.String, System.Management.Automation.PowerShell) Boolean RemoteDestinationPathIsFile(System.String, System.Management.Automation.PowerShell) System.String CreateDirectoryOnRemoteSession(System.String, Boolean, System.Management.Automation.PowerShell) Boolean IsValidRemoteName(System.String) Void ValidateRemoteName(System.String) System.String GetParentPath(System.String, System.String) Boolean IsUNCPath(System.String) Boolean IsUNCRoot(System.String) Boolean IsPathRoot(System.String) System.String NormalizeRelativePath(System.String, System.String) System.String NormalizeRelativePathHelper(System.String, System.String) System.String RemoveRelativeTokens(System.String) System.Collections.Generic.Stack`1[System.String] TokenizePathToStack(System.String, System.String) System.Collections.Generic.Stack`1[System.String] NormalizeThePath(System.String, System.Collections.Generic.Stack`1[System.String]) System.String GetChildName(System.String) System.String EnsureDriveIsRooted(System.String) Void MoveItem(System.String, System.String) Void MoveFileInfoItem(System.IO.FileInfo, System.String, Boolean, Boolean) Void MoveDirectoryInfoItem(System.IO.DirectoryInfo, System.String, Boolean) Void CopyAndDelete(System.IO.DirectoryInfo, System.String, Boolean) Void GetProperty(System.String, System.Collections.ObjectModel.Collection`1[System.String]) Void SetProperty(System.String, System.Management.Automation.PSObject) Void ClearProperty(System.String, System.Collections.ObjectModel.Collection`1[System.String]) System.Management.Automation.Provider.IContentReader GetContentReader(System.String) System.Object GetContentReaderDynamicParameters(System.String) System.Management.Automation.Provider.IContentWriter GetContentWriter(System.String) Void ClearContent(System.String) Void ValidateParameters(Boolean) Void GetSecurityDescriptor(System.String, System.Security.AccessControl.AccessControlSections) Void SetSecurityDescriptor(System.String, System.Security.AccessControl.ObjectSecurity) Void SetSecurityDescriptor(System.String, System.Security.AccessControl.ObjectSecurity, System.Security.AccessControl.AccessControlSections) Void \u003cRemoveDirectoryInfoItem\u003eg__WriteErrorHelper|43_0(System.Exception, \u003c\u003ec__DisplayClass43_0 ByRef) Void .ctor() Void .cctor() System.Collections.ObjectModel.Collection`1[System.Management.Automation.WildcardPattern] excludeMatcher System.Management.Automation.PSTraceSource tracer Char[] s_remoteCopyNameInvalidChars Int32 FILETRANSFERSIZE System.String ProviderName Microsoft.PowerShell.Commands.FileSystemProvider+ItemType Microsoft.PowerShell.Commands.FileSystemProvider+NativeMethods Microsoft.PowerShell.Commands.FileSystemProvider+NetResource Microsoft.PowerShell.Commands.FileSystemProvider+InodeTracker Microsoft.PowerShell.Commands.FileSystemProvider+\u003c\u003ec__DisplayClass43_0","DeclaredMethods":"System.String Mode(System.Management.Automation.PSObject) System.String NormalizePath(System.String) System.IO.FileSystemInfo GetFileSystemInfo(System.String, Boolean ByRef) Boolean IsFilterSet() System.Object GetChildNamesDynamicParameters(System.String) System.Object GetChildItemsDynamicParameters(System.String, Boolean) System.Object CopyItemDynamicParameters(System.String, System.String, Boolean) Boolean IsNetworkMappedDrive(System.Management.Automation.PSDriveInfo) Boolean IsSupportedDriveForPersistence(System.Management.Automation.PSDriveInfo) System.String GetRootPathForNetworkDriveOrDosDevice(System.IO.DriveInfo) System.Collections.ObjectModel.Collection`1[System.Management.Automation.PSDriveInfo] InitializeDefaultDrives() System.Object GetItemDynamicParameters(System.String) Void InvokeDefaultAction(System.String) Void GetChildItems(System.String, Boolean, UInt32) Void GetChildNames(System.String, System.Management.Automation.ReturnContainers) Boolean CheckItemExists(System.String, Boolean ByRef) System.Object RemoveItemDynamicParameters(System.String, Boolean) Void RemoveFileInfoItem(System.IO.FileInfo, Boolean) Boolean ItemExists(System.String) System.Object ItemExistsDynamicParameters(System.String) Boolean HasChildItems(System.String) Void CopyItemLocalOrToSession(System.String, System.String, Boolean, Boolean, System.Management.Automation.PowerShell) Void InitilizeFunctionPSCopyFileFromRemoteSession(System.Management.Automation.PowerShell) Boolean ValidRemoteSessionForScripting(System.Management.Automation.Runspaces.Runspace) Void InitilizeFunctionsPSCopyFileToRemoteSession(System.Management.Automation.PowerShell) Boolean PathIsReservedDeviceName(System.String, System.String) Boolean IsAbsolutePath(System.String) System.String GetCommonBase(System.String, System.String) System.String CreateNormalizedRelativePathFromStack(System.Collections.Generic.Stack`1[System.String]) Boolean IsItemContainer(System.String) Void MoveDirectoryInfoUnchecked(System.IO.DirectoryInfo, System.String, Boolean) Boolean IsSameVolume(System.String, System.String) System.Object GetPropertyDynamicParameters(System.String, System.Collections.ObjectModel.Collection`1[System.String]) System.Object SetPropertyDynamicParameters(System.String, System.Management.Automation.PSObject) System.Object ClearPropertyDynamicParameters(System.String, System.Collections.ObjectModel.Collection`1[System.String]) System.Object GetContentWriterDynamicParameters(System.String) System.Object ClearContentDynamicParameters(System.String) Int32 SafeGetFileAttributes(System.String) System.Security.AccessControl.ObjectSecurity NewSecurityDescriptorFromPath(System.String, System.Security.AccessControl.AccessControlSections) System.Security.AccessControl.ObjectSecurity NewSecurityDescriptorOfType(System.String, System.Security.AccessControl.AccessControlSections) System.Security.AccessControl.ObjectSecurity NewSecurityDescriptor(ItemType) System.Management.Automation.ErrorRecord CreateErrorRecord(System.String, System.String) System.String GetHelpMaml(System.String, System.String) System.Management.Automation.ProviderInfo Start(System.Management.Automation.ProviderInfo) System.Management.Automation.PSDriveInfo NewDrive(System.Management.Automation.PSDriveInfo) Void MapNetworkDrive(System.Management.Automation.PSDriveInfo) System.Management.Automation.PSDriveInfo RemoveDrive(System.Management.Automation.PSDriveInfo) System.String GetUNCForNetworkDrive(System.String) System.String GetSubstitutedPathForNetworkDosDevice(System.String) Boolean IsValidPath(System.String) Void GetItem(System.String) System.IO.FileSystemInfo GetFileSystemItem(System.String, Boolean ByRef, Boolean) Boolean ConvertPath(System.String, System.String, System.String ByRef, System.String ByRef) Void GetPathItems(System.String, Boolean, UInt32, Boolean, System.Management.Automation.ReturnContainers) Void Dir(System.IO.DirectoryInfo, Boolean, UInt32, Boolean, System.Management.Automation.ReturnContainers, InodeTracker) System.Management.Automation.FlagsExpression`1[System.IO.FileAttributes] FormatAttributeSwitchParamters() Void RenameItem(System.String, System.String) Void NewItem(System.String, System.String, System.Object) ItemType GetItemType(System.String) Void CreateDirectory(System.String, Boolean) Boolean CreateIntermediateDirectories(System.String) Void RemoveItem(System.String, Boolean) Void RemoveDirectoryInfoItem(System.IO.DirectoryInfo, Boolean, Boolean, Boolean) Void RemoveFileSystemItem(System.IO.FileSystemInfo, Boolean) Boolean ItemExists(System.String, System.Management.Automation.ErrorRecord ByRef) Boolean DirectoryInfoHasChildItems(System.IO.DirectoryInfo) Void CopyItem(System.String, System.String, Boolean) Void CopyItemFromRemoteSession(System.String, System.String, Boolean, Boolean, System.Management.Automation.Runspaces.PSSession) Void CopyDirectoryInfoItem(System.IO.DirectoryInfo, System.String, Boolean, Boolean, System.Management.Automation.PowerShell) Void CopyFileInfoItem(System.IO.FileInfo, System.String, Boolean, System.Management.Automation.PowerShell) Void CopyDirectoryFromRemoteSession(System.String, System.String, System.String, Boolean, Boolean, System.Management.Automation.PowerShell) System.Collections.ArrayList GetRemoteSourceAlternateStreams(System.Management.Automation.PowerShell, System.String) Void RemoveFunctionsPSCopyFileFromRemoteSession(System.Management.Automation.PowerShell) System.Collections.Hashtable GetRemoteFileMetadata(System.String, System.Management.Automation.PowerShell) Void SetFileMetadata(System.String, System.IO.FileInfo, System.Management.Automation.PowerShell) Void CopyFileFromRemoteSession(System.String, System.String, System.String, Boolean, System.Management.Automation.PowerShell, Int64) Boolean PerformCopyFileFromRemoteSession(System.String, System.IO.FileInfo, System.String, Boolean, System.Management.Automation.PowerShell, Int64, Boolean, System.String) Void RemoveFunctionPSCopyFileToRemoteSession(System.Management.Automation.PowerShell) Boolean RemoteTargetSupportsAlternateStreams(System.Management.Automation.PowerShell, System.String) System.String MakeRemotePath(System.Management.Automation.PowerShell, System.String, System.String) Boolean RemoteDirectoryExist(System.Management.Automation.PowerShell, System.String) Boolean CopyFileStreamToRemoteSession(System.IO.FileInfo, System.String, System.Management.Automation.PowerShell, Boolean, System.String) System.Collections.Hashtable GetFileMetadata(System.IO.FileInfo) Void SetRemoteFileMetadata(System.IO.FileInfo, System.String, System.Management.Automation.PowerShell) Boolean PerformCopyFileToRemoteSession(System.IO.FileInfo, System.String, System.Management.Automation.PowerShell) Boolean RemoteDestinationPathIsFile(System.String, System.Management.Automation.PowerShell) System.String CreateDirectoryOnRemoteSession(System.String, Boolean, System.Management.Automation.PowerShell) Boolean IsValidRemoteName(System.String) Void ValidateRemoteName(System.String) System.String GetParentPath(System.String, System.String) Boolean IsUNCPath(System.String) Boolean IsUNCRoot(System.String) Boolean IsPathRoot(System.String) System.String NormalizeRelativePath(System.String, System.String) System.String NormalizeRelativePathHelper(System.String, System.String) System.String RemoveRelativeTokens(System.String) System.Collections.Generic.Stack`1[System.String] TokenizePathToStack(System.String, System.String) System.Collections.Generic.Stack`1[System.String] NormalizeThePath(System.String, System.Collections.Generic.Stack`1[System.String]) System.String GetChildName(System.String) System.String EnsureDriveIsRooted(System.String) Void MoveItem(System.String, System.String) Void MoveFileInfoItem(System.IO.FileInfo, System.String, Boolean, Boolean) Void MoveDirectoryInfoItem(System.IO.DirectoryInfo, System.String, Boolean) Void CopyAndDelete(System.IO.DirectoryInfo, System.String, Boolean) Void GetProperty(System.String, System.Collections.ObjectModel.Collection`1[System.String]) Void SetProperty(System.String, System.Management.Automation.PSObject) Void ClearProperty(System.String, System.Collections.ObjectModel.Collection`1[System.String]) System.Management.Automation.Provider.IContentReader GetContentReader(System.String) System.Object GetContentReaderDynamicParameters(System.String) System.Management.Automation.Provider.IContentWriter GetContentWriter(System.String) Void ClearContent(System.String) Void ValidateParameters(Boolean) Void GetSecurityDescriptor(System.String, System.Security.AccessControl.AccessControlSections) Void SetSecurityDescriptor(System.String, System.Security.AccessControl.ObjectSecurity) Void SetSecurityDescriptor(System.String, System.Security.AccessControl.ObjectSecurity, System.Security.AccessControl.AccessControlSections) Void \u003cRemoveDirectoryInfoItem\u003eg__WriteErrorHelper|43_0(System.Exception, \u003c\u003ec__DisplayClass43_0 ByRef)","DeclaredNestedTypes":"Microsoft.PowerShell.Commands.FileSystemProvider+ItemType Microsoft.PowerShell.Commands.FileSystemProvider+NativeMethods Microsoft.PowerShell.Commands.FileSystemProvider+NetResource Microsoft.PowerShell.Commands.FileSystemProvider+InodeTracker Microsoft.PowerShell.Commands.FileSystemProvider+\u003c\u003ec__DisplayClass43_0","DeclaredProperties":"","ImplementedInterfaces":"System.Management.Automation.IResourceSupplier System.Management.Automation.Provider.IContentCmdletProvider System.Management.Automation.Provider.IPropertyCmdletProvider System.Management.Automation.Provider.ISecurityDescriptorCmdletProvider System.Management.Automation.Provider.ICmdletProviderSupportsHelp","TypeInitializer":"Void .cctor()","IsNested":false,"Attributes":1048833,"IsVisible":true,"IsNotPublic":false,"IsPublic":true,"IsNestedPublic":false,"IsNestedPrivate":false,"IsNestedFamily":false,"IsNestedAssembly":false,"IsNestedFamANDAssem":false,"IsNestedFamORAssem":false,"IsAutoLayout":true,"IsLayoutSequential":false,"IsExplicitLayout":false,"IsClass":true,"IsInterface":false,"IsValueType":false,"IsAbstract":false,"IsSealed":true,"IsSpecialName":false,"IsImport":false,"IsSerializable":false,"IsAnsiClass":true,"IsUnicodeClass":false,"IsAutoClass":false,"IsArray":false,"IsByRef":false,"IsPointer":false,"IsPrimitive":false,"IsCOMObject":false,"HasElementType":false,"IsContextful":false,"IsMarshalByRef":false,"GenericTypeArguments":"","CustomAttributes":"[System.Management.Automation.OutputTypeAttribute(new Type[2] { typeof(System.String), typeof(System.IO.FileInfo) }, ProviderCmdlet = \"New-Item\")] [System.Management.Automation.OutputTypeAttribute(typeof(System.Security.AccessControl.FileSecurity), ProviderCmdlet = \"Set-Acl\")] [System.Management.Automation.OutputTypeAttribute(new Type[2] { typeof(System.String), typeof(System.Management.Automation.PathInfo) }, ProviderCmdlet = \"Resolve-Path\")] [System.Management.Automation.OutputTypeAttribute(typeof(System.Management.Automation.PathInfo), ProviderCmdlet = \"Push-Location\")] [System.Management.Automation.OutputTypeAttribute(new Type[2] { typeof(System.Byte), typeof(System.String) }, ProviderCmdlet = \"Get-Content\")] [System.Management.Automation.OutputTypeAttribute(typeof(System.IO.FileInfo), ProviderCmdlet = \"Get-Item\")] [System.Management.Automation.OutputTypeAttribute(new Type[2] { typeof(System.IO.FileInfo), typeof(System.IO.DirectoryInfo) }, ProviderCmdlet = \"Get-ChildItem\")] [System.Management.Automation.OutputTypeAttribute(new Type[2] { typeof(System.Security.AccessControl.FileSecurity), typeof(System.Security.AccessControl.DirectorySecurity) }, ProviderCmdlet = \"Get-Acl\")] [System.Management.Automation.OutputTypeAttribute(new Type[4] { typeof(System.Boolean), typeof(System.String), typeof(System.IO.FileInfo), typeof(System.IO.DirectoryInfo) }, ProviderCmdlet = \"Get-Item\")] [System.Management.Automation.OutputTypeAttribute(new Type[5] { typeof(System.Boolean), typeof(System.String), typeof(System.DateTime), typeof(System.IO.FileInfo), typeof(System.IO.DirectoryInfo) }, ProviderCmdlet = \"Get-ItemProperty\")] [System.Management.Automation.Provider.CmdletProviderAttribute(\"FileSystem\", (System.Management.Automation.Provider.ProviderCapabilities)52)]"},"HelpFile":"System.Management.Automation.dll-Help.xml","Name":"FileSystem","PSSnapIn":{"Name":"Microsoft.PowerShell.Core","IsDefault":true,"ApplicationBase":"C:\\Windows\\System32\\WindowsPowerShell\\v1.0","AssemblyName":"System.Management.Automation, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, ProcessorArchitecture=MSIL","ModuleName":"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\System.Management.Automation.dll","PSVersion":"5.1.26100.9711","Version":"3.0.0.0","Types":"types.ps1xml typesv3.ps1xml","Formats":"Certificate.format.ps1xml DotNetTypes.format.ps1xml FileSystem.format.ps1xml Help.format.ps1xml HelpV3.format.ps1xml PowerShellCore.format.ps1xml PowerShellTrace.format.ps1xml Registry.format.ps1xml","Description":"This Windows PowerShell snap-in contains cmdlets used to manage components of Windows PowerShell.","Vendor":"Microsoft Corporation","LogPipelineExecutionDetails":false},"ModuleName":"Microsoft.PowerShell.Core","Module":null,"Description":"","Capabilities":52,"Home":"C:\\Users\\GoOil","Drives":["C"]},"ReadCount":1};
+      var APPS_SCRIPT_CODE = "/**\n * ============================================================================\n * OR Workload Compensation Claim - Zero-Cost Google Sheets Cloud Backend (v5)\n * ============================================================================\n * วิธีติดตั้ง / อัปเดต (ใช้เวลา 3 นาที ฟรี 100%):\n * 1. สร้าง Google Sheet ใหม่ที่ https://sheets.new (หรือเปิดไฟล์เดิม)\n * 2. ไปที่เมนู ส่วนขยาย (Extensions) -\u003e Apps Script\n * 3. ลบโค้ดเดิมทั้งหมด แล้ววางโค้ดนี้ลงไป กดบันทึก (Ctrl+S)\n * 4. กดปุ่ม \"ทำให้ใช้งานได้\" (Deploy) -\u003e \"การทำให้ใช้งานได้รายการใหม่\" (New deployment)\n *    (หรือ Manage deployments -\u003e แก้ไข -\u003e เวอร์ชันใหม่ เพื่อคง URL เดิมไว้!)\n * 5. เลือกประเภทเป็น \"เว็บแอป\" (Web app)\n *    - ดำเนินการในฐานะ (Execute as): ฉัน (Me)\n *    - ผู้มีสิทธิ์เข้าถึง (Who has access): ทุกคน (Anyone)\n * 6. กด \"ทำให้ใช้งานได้\" (Deploy) และอนุญาตสิทธิ์ แล้วคัดลอก Web App URL ไปวางในแอป\n * ============================================================================\n */\n\nvar DB_SHEET_NAME = \u0027OR_Workload_DB\u0027;\nvar SUMMARY_SHEET_NAME = \u0027Summary_Log\u0027;\nvar CHUNK_SIZE = 45000; // แบ่งคอลัมน์อัตโนมัติเมื่อข้อมูลเกิน 45,000 ตัวอักษร (ขีดจำกัดเซลล์ Google Sheets คือ 50,000)\n\nvar THAI_MONTHS_MAP = [\n  \u0027\u0027,\n  \u0027มกราคม\u0027,\n  \u0027กุมภาพันธ์\u0027,\n  \u0027มีนาคม\u0027,\n  \u0027เมษายน\u0027,\n  \u0027พฤษภาคม\u0027,\n  \u0027มิถุนายน\u0027,\n  \u0027กรกฎาคม\u0027,\n  \u0027สิงหาคม\u0027,\n  \u0027กันยายน\u0027,\n  \u0027ตุลาคม\u0027,\n  \u0027พฤศจิกายน\u0027,\n  \u0027ธันวาคม\u0027\n];\n\nvar ENG_MONTHS_MAP = {\n  jan: \u002701\u0027,\n  feb: \u002702\u0027,\n  mar: \u002703\u0027,\n  apr: \u002704\u0027,\n  may: \u002705\u0027,\n  jun: \u002706\u0027,\n  jul: \u002707\u0027,\n  aug: \u002708\u0027,\n  sep: \u002709\u0027,\n  oct: \u002710\u0027,\n  nov: \u002711\u0027,\n  dec: \u002712\u0027\n};\n\nfunction pad2_(n) {\n  var num = Number(n);\n  return num \u003c 10 ? (\u00270\u0027 + num) : String(num);\n}\n\n/**\n * แปลงค่า id ทุกรูปแบบ (Date object, \"ANES_STAFF_DIR\", \"ANES_2569_12\", \"DOC2_2569_12\", \"DOC_2569_12\", \"2569-12\", \"2569-12-no-oncall\", \"Fri Dec 01 2569...\")\n * ให้เป็นรูปแบบมาตรฐานเพื่อใช้เปรียบเทียบและป้องกันแถวซ้ำ โดยแยกแผนก Scrub Nurse และ ดมยา (Anesthesia) ออกจากกันอย่างสมบูรณ์\n */\nfunction normalizeId_(val) {\n  if (val === null || val === undefined) return \u0027\u0027;\n  if (Object.prototype.toString.call(val) === \u0027[object Date]\u0027 \u0026\u0026 !isNaN(val.getTime())) {\n    var tz = Session.getScriptTimeZone() || \u0027Asia/Bangkok\u0027;\n    return Utilities.formatDate(val, tz, \u0027yyyy-MM\u0027);\n  }\n  var s = String(val).trim();\n  if (!s) return \u0027\u0027;\n\n  if (/^ANES_STAFF_DIR$/i.test(s)) {\n    return \u0027ANES_STAFF_DIR\u0027;\n  }\n  var anesMatch = s.match(/^ANES[_-](\\d{4})[_-](\\d{1,2})$/i);\n  if (anesMatch) {\n    return \u0027ANES_\u0027 + anesMatch[1] + \u0027_\u0027 + pad2_(anesMatch[2]);\n  }\n  var pnMatch = s.match(/^PN[_-](\\d{4})[_-](\\d{1,2})$/i);\n  if (pnMatch) {\n    return \u0027PN_\u0027 + pnMatch[1] + \u0027_\u0027 + pad2_(pnMatch[2]);\n  }\n  var doc2Match = s.match(/^DOC2_(\\d{4})_(\\d{1,2})$/i);\n  if (doc2Match) {\n    return doc2Match[1] + \u0027-\u0027 + pad2_(doc2Match[2]) + \u0027-no-oncall\u0027;\n  }\n  var ym2Match = s.match(/^(\\d{4})-(\\d{1,2})-no-oncall$/i);\n  if (ym2Match) {\n    return ym2Match[1] + \u0027-\u0027 + pad2_(ym2Match[2]) + \u0027-no-oncall\u0027;\n  }\n  var docMatch = s.match(/^DOC_(\\d{4})_(\\d{1,2})$/i);\n  if (docMatch) {\n    return docMatch[1] + \u0027-\u0027 + pad2_(docMatch[2]);\n  }\n  var ymMatch = s.match(/^(\\d{4})-(\\d{1,2})$/);\n  if (ymMatch) {\n    return ymMatch[1] + \u0027-\u0027 + pad2_(ymMatch[2]);\n  }\n  var isoMatch = s.match(/^(\\d{4})-(\\d{2})-\\d{2}/);\n  if (isoMatch) {\n    return isoMatch[1] + \u0027-\u0027 + isoMatch[2];\n  }\n  var engMatch = s.match(/\\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\s+\\d{1,2}\\s+(\\d{4})\\b/i);\n  if (engMatch) {\n    var mm = ENG_MONTHS_MAP[engMatch[1].toLowerCase()];\n    if (mm) return engMatch[2] + \u0027-\u0027 + mm;\n  }\n  return s;\n}\n\n/**\n * แปลง id เป็นคีย์ข้อความปลอดภัยสำหรับ Google Sheets (\"DOC2_2569_12\", \"ANES_2569_12\", \"ANES_STAFF_DIR\")\n */\nfunction toSafeCloudId_(val) {\n  var s = String(val || \u0027\u0027).trim();\n  if (!s) return \u0027\u0027;\n  if (/^ANES_STAFF_DIR$/i.test(s)) return \u0027ANES_STAFF_DIR\u0027;\n  var anesMatch = s.match(/^ANES[_-](\\d{4})[_-](\\d{1,2})$/i);\n  if (anesMatch) {\n    return \u0027ANES_\u0027 + anesMatch[1] + \u0027_\u0027 + pad2_(anesMatch[2]);\n  }\n  var pnMatch = s.match(/^PN[_-](\\d{4})[_-](\\d{1,2})$/i);\n  if (pnMatch) {\n    return \u0027PN_\u0027 + pnMatch[1] + \u0027_\u0027 + pad2_(pnMatch[2]);\n  }\n  if (/^DOC2?_/i.test(s)) return s;\n  var norm = normalizeId_(s);\n  var ym2Match = norm.match(/^(\\d{4})-(\\d{1,2})-no-oncall$/i);\n  if (ym2Match) {\n    return \u0027DOC2_\u0027 + ym2Match[1] + \u0027_\u0027 + pad2_(ym2Match[2]);\n  }\n  var ymMatch = norm.match(/^(\\d{4})-(\\d{1,2})$/);\n  if (ymMatch) {\n    return \u0027DOC_\u0027 + ymMatch[1] + \u0027_\u0027 + pad2_(ymMatch[2]);\n  }\n  return s;\n}\n\n/**\n * สร้างหรือดึงชีตฐานข้อมูลหลัก (OR_Workload_DB)\n */\nfunction getOrCreateDbSheet_() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sheet = ss.getSheetByName(DB_SHEET_NAME);\n  if (!sheet) {\n    sheet = ss.insertSheet(DB_SHEET_NAME);\n    sheet.getRange(1, 1, 1, 4).setValues([[\u0027id\u0027, \u0027updatedAt\u0027, \u0027staffCount\u0027, \u0027jsonPayload\u0027]]);\n    sheet.getRange(1, 1, 1, 4).setFontWeight(\u0027bold\u0027).setBackground(\u0027#e2e8f0\u0027);\n    sheet.setFrozenRows(1);\n  }\n  // บังคับคอลัมน์ A เป็นข้อความล้วนเสมอ ป้องกัน Google Sheets แปลงเป็นวันที่\n  sheet.getRange(\u0027A:A\u0027).setNumberFormat(\u0027@\u0027);\n  return sheet;\n}\n\n/**\n * สร้างหรือดึงชีตสรุปรายการสำหรับอ่านง่าย (Summary_Log)\n */\nfunction getOrCreateSummarySheet_() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sheet = ss.getSheetByName(SUMMARY_SHEET_NAME);\n  if (!sheet) {\n    sheet = ss.insertSheet(SUMMARY_SHEET_NAME);\n    var headers = [\n      \u0027รหัสเดือน (ID)\u0027,\n      \u0027เดือน / ปี (พ.ศ.)\u0027,\n      \u0027หน่วยงาน\u0027,\n      \u0027จำนวนเจ้าหน้าที่ (คน)\u0027,\n      \u0027ยอดเบิกรวมทั้งสิ้น (บาท)\u0027,\n      \u0027อัปเดตล่าสุด\u0027\n    ];\n    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);\n    sheet.getRange(1, 1, 1, headers.length).setFontWeight(\u0027bold\u0027).setBackground(\u0027#dbeafe\u0027);\n    sheet.setFrozenRows(1);\n    sheet.setColumnWidth(1, 130);\n    sheet.setColumnWidth(2, 160);\n    sheet.setColumnWidth(3, 280);\n    sheet.setColumnWidth(4, 150);\n    sheet.setColumnWidth(5, 180);\n    sheet.setColumnWidth(6, 200);\n  }\n  sheet.getRange(\u0027A:A\u0027).setNumberFormat(\u0027@\u0027);\n  return sheet;\n}\n\n/**\n * ส่งผลลัพธ์กลับเป็น JSON\n */\nfunction jsonResponse_(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\n/**\n * คำนวณยอดเงินรวมทั้งสิ้น (บาท) จากข้อมูล doc\n */\nfunction computeTotalBaht_(doc) {\n  var total = 0;\n  if (!doc || !Array.isArray(doc.staff)) return 0;\n  var shifts = [\u0027morning\u0027, \u0027afternoon\u0027, \u0027night\u0027];\n  for (var i = 0; i \u003c doc.staff.length; i++) {\n    var person = doc.staff[i];\n    if (!person || !person.entries) continue;\n    for (var s = 0; s \u003c shifts.length; s++) {\n      var shiftEntries = person.entries[shifts[s]];\n      if (!shiftEntries) continue;\n      var days = Object.keys(shiftEntries);\n      for (var d = 0; d \u003c days.length; d++) {\n        var cell = shiftEntries[days[d]];\n        if (!cell) continue;\n        total += (Number(cell.ot) || 0) + (Number(cell.work) || 0);\n      }\n    }\n  }\n  return Math.round(total * 100) / 100;\n}\n\n/**\n * อัปเดตตารางสรุป Summary_Log (ป้องกันแถวซ้ำด้วย normalizeId_)\n */\nfunction updateSummaryLog_(id, updatedAt, staffCount, payload) {\n  try {\n    var normId = normalizeId_(id);\n    if (normId === \u0027ANES_STAFF_DIR\u0027) return;\n\n    var sheet = getOrCreateSummarySheet_();\n    var header = (payload \u0026\u0026 payload.header) ? payload.header : {};\n    var isAnes = /^ANES_\\d{4}_\\d{2}$/i.test(normId) || (payload \u0026\u0026 payload.department === \u0027anesthesia\u0027);\n    var isPn = !isAnes \u0026\u0026 (/^PN_\\d{4}_\\d{2}$/i.test(normId) || (payload \u0026\u0026 payload.scrubSubForm === \u0027pn\u0027));\n    var monthNum = Number(header.month) || 0;\n    var yearStr = header.buddhistYear ? String(header.buddhistYear) : \u0027\u0027;\n    if ((!monthNum || !yearStr) \u0026\u0026 isAnes) {\n      var anesParts = normId.match(/^ANES_(\\d{4})_(\\d{2})$/i);\n      if (anesParts) {\n        yearStr = yearStr || anesParts[1];\n        monthNum = monthNum || Number(anesParts[2]);\n      }\n    }\n    if ((!monthNum || !yearStr) \u0026\u0026 isPn) {\n      var pnParts = normId.match(/^PN_(\\d{4})_(\\d{2})$/i);\n      if (pnParts) {\n        yearStr = yearStr || pnParts[1];\n        monthNum = monthNum || Number(pnParts[2]);\n      }\n    }\n    var monthName = THAI_MONTHS_MAP[monthNum] || \u0027\u0027;\n    var suffix = isAnes ? \u0027 (ดมยา)\u0027 : (isPn ? \u0027 (ผู้ช่วยพยาบาล)\u0027 : \u0027 (พยาบาล)\u0027);\n    var monthYearLabel = (monthName \u0026\u0026 yearStr)\n      ? (monthName + \u0027 \u0027 + yearStr + suffix)\n      : normId;\n    var dept = header.department || header.unit || (isAnes ? \u0027งานวิสัญญี (ดมยา)\u0027 : \u0027งานห้องผ่าตัด\u0027);\n    var totalBaht = computeTotalBaht_(payload);\n\n    var lastRow = sheet.getLastRow();\n    var matchingRows = [];\n    if (lastRow \u003e= 2) {\n      var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n      for (var i = 0; i \u003c ids.length; i++) {\n        if (normalizeId_(ids[i][0]) === normId) {\n          matchingRows.push(i + 2);\n        }\n      }\n    }\n\n    var targetRow = matchingRows.length \u003e 0 ? matchingRows[0] : (lastRow + 1);\n    var rowData = [toSafeCloudId_(normId), monthYearLabel, dept, Number(staffCount) || 0, totalBaht, updatedAt];\n    sheet.getRange(targetRow, 1).setNumberFormat(\u0027@\u0027);\n    sheet.getRange(targetRow, 1, 1, rowData.length).setValues([rowData]);\n    sheet.getRange(targetRow, 5).setNumberFormat(\u0027#,##0.00\u0027);\n\n    // ลบแถวซ้ำใน Summary_Log (ถ้ามี)\n    for (var dup = matchingRows.length - 1; dup \u003e= 1; dup--) {\n      sheet.deleteRow(matchingRows[dup]);\n    }\n  } catch (err) {\n    Logger.log(\u0027Summary_Log update skipped: \u0027 + err);\n  }\n}\n\n/**\n * ลบรายการออกจาก Summary_Log หากไม่มีข้อมูลเดือนนั้นเหลืออยู่ใน OR_Workload_DB แล้ว\n */\nfunction cleanupSummaryLogIfRemoved_(dbSheet, normId) {\n  try {\n    if (!normId) return;\n    var dbLastRow = dbSheet.getLastRow();\n    if (dbLastRow \u003e= 2) {\n      var dbIds = dbSheet.getRange(2, 1, dbLastRow - 1, 1).getValues();\n      for (var i = 0; i \u003c dbIds.length; i++) {\n        if (normalizeId_(dbIds[i][0]) === normId) {\n          return; // ยังมีแถวของเดือนนี้เหลืออยู่\n        }\n      }\n    }\n    var summarySheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SUMMARY_SHEET_NAME);\n    if (!summarySheet) return;\n    var sLastRow = summarySheet.getLastRow();\n    if (sLastRow \u003c 2) return;\n    var sIds = summarySheet.getRange(2, 1, sLastRow - 1, 1).getValues();\n    for (var r = sIds.length - 1; r \u003e= 0; r--) {\n      if (normalizeId_(sIds[r][0]) === normId) {\n        summarySheet.deleteRow(r + 2);\n      }\n    }\n  } catch (err) {\n    Logger.log(\u0027Summary_Log cleanup skipped: \u0027 + err);\n  }\n}\n\n/**\n * แบ่งข้อความยาวเป็นชิ้นย่อยไม่เกิน CHUNK_SIZE ตัวอักษร\n */\nfunction splitIntoChunks_(str) {\n  var chunks = [];\n  if (!str) return [\u0027\u0027];\n  for (var i = 0; i \u003c str.length; i += CHUNK_SIZE) {\n    chunks.push(str.substring(i, i + CHUNK_SIZE));\n  }\n  return chunks;\n}\n\n/**\n * รองรับคำขอ GET:\n * - ?action=ping\n * - ?action=list\n * - ?action=get\u0026id=DOC_2569_12 (หรือ 2569-12)\n */\nfunction doGet(e) {\n  try {\n    var params = (e \u0026\u0026 e.parameter) ? e.parameter : {};\n    var action = String(params.action || \u0027ping\u0027).toLowerCase();\n\n    if (action === \u0027ping\u0027) {\n      var ss = SpreadsheetApp.getActiveSpreadsheet();\n      return jsonResponse_({\n        ok: true,\n        message: \u0027เชื่อมต่อ Google Sheets สำเร็จ\u0027,\n        spreadsheetName: ss ? ss.getName() : \u0027\u0027,\n        timestamp: new Date().toISOString()\n      });\n    }\n\n    var sheet = getOrCreateDbSheet_();\n    var lastRow = sheet.getLastRow();\n\n    if (action === \u0027list\u0027) {\n      var months = [];\n      if (lastRow \u003e= 2) {\n        var metaRows = sheet.getRange(2, 1, lastRow - 1, 3).getValues();\n        for (var i = 0; i \u003c metaRows.length; i++) {\n          var rawCell = metaRows[i][0];\n          var rowId = (Object.prototype.toString.call(rawCell) === \u0027[object Date]\u0027)\n            ? String(rawCell)\n            : String(rawCell || \u0027\u0027).trim();\n          if (!rowId) continue;\n          months.push({\n            id: rowId,\n            normalizedId: normalizeId_(rawCell),\n            updatedAt: String(metaRows[i][1] || \u0027\u0027),\n            staffCount: Number(metaRows[i][2]) || 0,\n            rowIndex: i + 2\n          });\n        }\n      }\n      months.sort(function (a, b) {\n        var cmp = String(b.normalizedId || b.id).localeCompare(String(a.normalizedId || a.id));\n        if (cmp !== 0) return cmp;\n        return String(b.updatedAt || \u0027\u0027).localeCompare(String(a.updatedAt || \u0027\u0027));\n      });\n      return jsonResponse_({\n        ok: true,\n        months: months,\n        message: \u0027โหลดรายการเดือนสำเร็จ\u0027\n      });\n    }\n\n    if (action === \u0027get\u0027) {\n      var targetId = String(params.id || \u0027\u0027).trim();\n      var targetNorm = normalizeId_(targetId);\n      if (!targetId) {\n        return jsonResponse_({ ok: false, data: null, message: \u0027กรุณาระบุพารามิเตอร์ id\u0027 });\n      }\n      if (lastRow \u003c 2) {\n        return jsonResponse_({ ok: true, data: null, message: \u0027ยังไม่มีข้อมูลเดือนนี้บนคลาวด์\u0027 });\n      }\n\n      var lastCol = Math.max(sheet.getLastColumn(), 4);\n      var idCol = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n      var foundRow = -1;\n      // ค้นหาจากล่างขึ้นบน เพื่อให้ได้ข้อมูลล่าสุดหากมีแถวเก่าซ้ำอยู่\n      for (var r = idCol.length - 1; r \u003e= 0; r--) {\n        var cellVal = idCol[r][0];\n        if (String(cellVal).trim() === targetId || (targetNorm \u0026\u0026 normalizeId_(cellVal) === targetNorm)) {\n          foundRow = r + 2;\n          break;\n        }\n      }\n\n      if (foundRow === -1) {\n        return jsonResponse_({ ok: true, data: null, message: \u0027ยังไม่มีข้อมูลเดือนนี้บนคลาวด์\u0027 });\n      }\n\n      var rowVals = sheet.getRange(foundRow, 4, 1, lastCol - 3).getValues()[0];\n      var jsonStr = \u0027\u0027;\n      for (var c = 0; c \u003c rowVals.length; c++) {\n        if (rowVals[c] !== null \u0026\u0026 rowVals[c] !== undefined \u0026\u0026 rowVals[c] !== \u0027\u0027) {\n          jsonStr += String(rowVals[c]);\n        }\n      }\n\n      var parsedDoc = jsonStr ? JSON.parse(jsonStr) : null;\n      return jsonResponse_({\n        ok: true,\n        data: parsedDoc,\n        message: \u0027โหลดข้อมูลสำเร็จ\u0027\n      });\n    }\n\n    return jsonResponse_({ ok: false, message: \u0027ไม่รู้จัก action: \u0027 + action });\n  } catch (err) {\n    return jsonResponse_({\n      ok: false,\n      message: \u0027เกิดข้อผิดพลาดฝั่งเซิร์ฟเวอร์: \u0027 + (err \u0026\u0026 err.message ? err.message : String(err))\n    });\n  }\n}\n\n/**\n * รองรับคำขอ POST:\n * - { action: \u0027save\u0027, id: \u0027DOC_2569_12\u0027, payload: { ... } }\n * - { action: \u0027delete\u0027, id: \u0027...\u0027, rowIndex: 3 }\n * - { action: \u0027delete_many\u0027, items: [{ id: \u0027...\u0027, rowIndex: 3 }, ...] }\n */\nfunction doPost(e) {\n  var lock = LockService.getScriptLock();\n  var hasLock = false;\n  try {\n    hasLock = lock.tryLock(25000);\n    if (!hasLock) {\n      return jsonResponse_({\n        ok: false,\n        message: \u0027มีเครื่องอื่นกำลังบันทึกข้อมูลอยู่ กรุณาลองใหม่อีกครั้งในอีกสักครู่\u0027\n      });\n    }\n\n    var rawBody = (e \u0026\u0026 e.postData \u0026\u0026 e.postData.contents) ? e.postData.contents : \u0027\u0027;\n    if (!rawBody) {\n      return jsonResponse_({ ok: false, message: \u0027ไม่พบข้อมูลที่ส่งมาในคำขอ\u0027 });\n    }\n\n    var body = JSON.parse(rawBody);\n    var action = String(body.action || \u0027save\u0027).toLowerCase();\n    var sheet = getOrCreateDbSheet_();\n    var lastRow = sheet.getLastRow();\n\n    if (action === \u0027delete_many\u0027) {\n      var items = Array.isArray(body.items) ? body.items : [];\n      if (items.length === 0) {\n        return jsonResponse_({ ok: false, deletedCount: 0, message: \u0027ไม่ได้เลือกรายการที่ต้องการลบ\u0027 });\n      }\n\n      var rowSet = {};\n      var rowIndices = [];\n      var fallbackIds = [];\n      var affectedNorms = {};\n\n      for (var m = 0; m \u003c items.length; m++) {\n        var it = items[m] || {};\n        var rIdx = (it.rowIndex !== null \u0026\u0026 it.rowIndex !== undefined) ? Number(it.rowIndex) : -1;\n        var itId = String(it.id || \u0027\u0027).trim();\n        if (rIdx \u003e= 2 \u0026\u0026 rIdx \u003c= lastRow) {\n          if (!rowSet[rIdx]) {\n            rowSet[rIdx] = itId;\n            rowIndices.push(rIdx);\n          }\n        } else if (itId) {\n          fallbackIds.push(itId);\n        }\n      }\n\n      // เรียง rowIndex จากมากไปน้อย เพื่อลบจากล่างขึ้นบนโดยลำดับแถวไม่เลื่อน\n      rowIndices.sort(function (a, b) { return b - a; });\n      var bulkDeleted = 0;\n\n      for (var ri = 0; ri \u003c rowIndices.length; ri++) {\n        var rowNum = rowIndices[ri];\n        if (rowNum \u003c 2 || rowNum \u003e sheet.getLastRow()) continue;\n        var expectedId = rowSet[rowNum];\n        var expectedNorm = normalizeId_(expectedId);\n        var actualVal = sheet.getRange(rowNum, 1).getValue();\n        var actualNorm = normalizeId_(actualVal);\n        if (!expectedId || String(actualVal).trim() === expectedId || (expectedNorm \u0026\u0026 actualNorm === expectedNorm)) {\n          sheet.deleteRow(rowNum);\n          bulkDeleted++;\n          if (actualNorm) affectedNorms[actualNorm] = true;\n          else if (expectedNorm) affectedNorms[expectedNorm] = true;\n        } else if (expectedId) {\n          fallbackIds.push(expectedId);\n        }\n      }\n\n      // สำหรับรายการที่ไม่มี rowIndex หรือตำแหน่งเลื่อน ให้ค้นหาและลบตาม id จากล่างขึ้นบน\n      if (fallbackIds.length \u003e 0 \u0026\u0026 sheet.getLastRow() \u003e= 2) {\n        var remainLast = sheet.getLastRow();\n        var remainIds = sheet.getRange(2, 1, remainLast - 1, 1).getValues();\n        for (var rr = remainIds.length - 1; rr \u003e= 0; rr--) {\n          var rv = remainIds[rr][0];\n          var rvStr = String(rv).trim();\n          var rvNorm = normalizeId_(rv);\n          var matched = false;\n          for (var f = 0; f \u003c fallbackIds.length; f++) {\n            var fid = fallbackIds[f];\n            var fNorm = normalizeId_(fid);\n            if (rvStr === fid || (fNorm \u0026\u0026 rvNorm === fNorm)) {\n              matched = true;\n              break;\n            }\n          }\n          if (matched) {\n            sheet.deleteRow(rr + 2);\n            bulkDeleted++;\n            if (rvNorm) affectedNorms[rvNorm] = true;\n          }\n        }\n      }\n\n      var normKeys = Object.keys(affectedNorms);\n      for (var nk = 0; nk \u003c normKeys.length; nk++) {\n        cleanupSummaryLogIfRemoved_(sheet, normKeys[nk]);\n      }\n\n      if (bulkDeleted \u003e 0) {\n        return jsonResponse_({\n          ok: true,\n          deletedCount: bulkDeleted,\n          message: \u0027ลบรายการที่เลือกเรียบร้อย (\u0027 + bulkDeleted + \u0027 รายการ)\u0027\n        });\n      }\n      return jsonResponse_({\n        ok: false,\n        deletedCount: 0,\n        message: \u0027ไม่พบรายการที่ต้องการลบบน Google Sheets\u0027\n      });\n    }\n\n    if (action === \u0027delete\u0027) {\n      var delId = String(body.id || \u0027\u0027).trim();\n      var delNorm = normalizeId_(delId);\n      var reqRowIndex = body.rowIndex !== null \u0026\u0026 body.rowIndex !== undefined ? Number(body.rowIndex) : -1;\n      var deletedCount = 0;\n\n      if (reqRowIndex \u003e= 2 \u0026\u0026 reqRowIndex \u003c= lastRow) {\n        var rowCellVal = sheet.getRange(reqRowIndex, 1).getValue();\n        var rowMatches = !delId || String(rowCellVal).trim() === delId || (delNorm \u0026\u0026 normalizeId_(rowCellVal) === delNorm);\n        if (rowMatches) {\n          var removedNorm = normalizeId_(rowCellVal) || delNorm;\n          sheet.deleteRow(reqRowIndex);\n          deletedCount = 1;\n          cleanupSummaryLogIfRemoved_(sheet, removedNorm);\n          return jsonResponse_({\n            ok: true,\n            deletedCount: deletedCount,\n            message: \u0027ลบรายการเรียบร้อย\u0027\n          });\n        }\n      }\n\n      if (delId \u0026\u0026 lastRow \u003e= 2) {\n        var allIds = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n        for (var dIdx = allIds.length - 1; dIdx \u003e= 0; dIdx--) {\n          var v = allIds[dIdx][0];\n          if (String(v).trim() === delId || (delNorm \u0026\u0026 normalizeId_(v) === delNorm)) {\n            sheet.deleteRow(dIdx + 2);\n            deletedCount++;\n          }\n        }\n        if (deletedCount \u003e 0) {\n          cleanupSummaryLogIfRemoved_(sheet, delNorm);\n          return jsonResponse_({\n            ok: true,\n            deletedCount: deletedCount,\n            message: \u0027ลบรายการเรียบร้อย\u0027\n          });\n        }\n      }\n\n      return jsonResponse_({\n        ok: false,\n        deletedCount: 0,\n        message: \u0027ไม่พบรายการที่ต้องการลบบน Google Sheets\u0027\n      });\n    }\n\n    if (action !== \u0027save\u0027) {\n      return jsonResponse_({ ok: false, message: \u0027ไม่รองรับ POST action: \u0027 + action });\n    }\n\n    var rawId = String(body.id || (body.payload \u0026\u0026 body.payload.id) || \u0027\u0027).trim();\n    var payload = body.payload;\n    if (!rawId || !payload || typeof payload !== \u0027object\u0027) {\n      return jsonResponse_({ ok: false, message: \u0027ข้อมูลเอกสาร (id หรือ payload) ไม่ครบถ้วน\u0027 });\n    }\n\n    var normId = normalizeId_(rawId);\n    var safeId = toSafeCloudId_(normId);\n    var updatedAt = payload.updatedAt || new Date().toISOString();\n    payload.id = normId;\n    payload.updatedAt = updatedAt;\n    var staffCount = Array.isArray(payload.staff) ? payload.staff.length : 0;\n\n    var jsonStr = JSON.stringify(payload);\n    var chunks = splitIntoChunks_(jsonStr);\n\n    var matchingRows = [];\n    if (lastRow \u003e= 2) {\n      var idValues = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n      for (var i = 0; i \u003c idValues.length; i++) {\n        var existingVal = idValues[i][0];\n        if (String(existingVal).trim() === safeId || String(existingVal).trim() === rawId || (normId \u0026\u0026 normalizeId_(existingVal) === normId)) {\n          matchingRows.push(i + 2);\n        }\n      }\n    }\n\n    var targetRow = matchingRows.length \u003e 0 ? matchingRows[0] : (lastRow + 1);\n\n    // ตรวจสอบจำนวนคอลัมน์เดิม เพื่อเคลียร์คอลัมน์ chunk ส่วนเกินหากข้อมูลใหม่สั้นลง\n    var existingCols = Math.max(sheet.getLastColumn(), 4);\n    var neededCols = 3 + chunks.length;\n    var totalWriteCols = Math.max(existingCols, neededCols);\n\n    // เพิ่มหัวคอลัมน์ chunk ใหม่หากจำเป็น\n    if (neededCols \u003e existingCols) {\n      var extraHeaders = [];\n      for (var col = existingCols + 1; col \u003c= neededCols; col++) {\n        extraHeaders.push(\u0027jsonPayload_part\u0027 + (col - 3));\n      }\n      sheet.getRange(1, existingCols + 1, 1, extraHeaders.length)\n        .setValues([extraHeaders])\n        .setFontWeight(\u0027bold\u0027)\n        .setBackground(\u0027#e2e8f0\u0027);\n    }\n\n    var rowValues = [safeId, updatedAt, staffCount];\n    for (var k = 0; k \u003c chunks.length; k++) {\n      rowValues.push(chunks[k]);\n    }\n    while (rowValues.length \u003c totalWriteCols) {\n      rowValues.push(\u0027\u0027);\n    }\n\n    // บังคับเซลล์คอลัมน์ A เป็นข้อความล้วนก่อนเขียนค่า\n    sheet.getRange(targetRow, 1).setNumberFormat(\u0027@\u0027);\n    sheet.getRange(targetRow, 1, 1, rowValues.length).setValues([rowValues]);\n\n    // ลบแถวซ้ำเดิมของเดือนเดียวกัน (ถ้ามีจากเวอร์ชันก่อน)\n    for (var dupIdx = matchingRows.length - 1; dupIdx \u003e= 1; dupIdx--) {\n      sheet.deleteRow(matchingRows[dupIdx]);\n    }\n\n    // อัปเดตชีตสรุป Summary_Log\n    updateSummaryLog_(normId, updatedAt, staffCount, payload);\n\n    return jsonResponse_({\n      ok: true,\n      id: safeId,\n      normalizedId: normId,\n      updatedAt: updatedAt,\n      staffCount: staffCount,\n      chunks: chunks.length,\n      message: \u0027บันทึกข้อมูลขึ้น Google Sheets สำเร็จ\u0027\n    });\n  } catch (err) {\n    return jsonResponse_({\n      ok: false,\n      message: \u0027บันทึกข้อมูลไม่สำเร็จ: \u0027 + (err \u0026\u0026 err.message ? err.message : String(err))\n    });\n  } finally {\n    if (hasLock) {\n      lock.releaseLock();\n    }\n  }\n}\n";
 
       function escHtml(str) {
         return String(str == null ? '' : str)
@@ -1890,6 +1905,12 @@
       function getThaiMonthName(m) {
         return THAI_MONTHS[(Number(m) || 1) - 1] || THAI_MONTHS[0];
       }
+
+      var PN_DEFAULT_STAFF_LIST = [
+        { id: 'staff-25', name: 'น.ส.กริษฐา พวงพันธ์', position: 'ผู้ช่วยพยาบาล' },
+        { id: 'staff-26', name: 'นางสาวชริสรา ธุมาสิงห์', position: 'ผู้ช่วยพยาบาล' },
+        { id: 'staff-27', name: 'นายทรงศักดิ์ ธรรมจักร์', position: 'ผู้ช่วยพยาบาล' }
+      ];
 
       var ANESTHESIA_DEFAULT_STAFF_LIST = [
         { id: 'anes-1', name: 'นางสาวเกษแก้ว กาญจนีย์', position: 'RNชำนาญการพิเศษ' },
@@ -1924,9 +1945,10 @@
         roleGroup: 'พยาบาลวิสัญญี'
       };
 
-      function getMonthKey(m, y, dept) {
+      function getMonthKey(m, y, dept, scrubSubForm) {
         var mm = String(m).padStart(2, '0');
         if (dept === 'anesthesia') return 'ANES_' + y + '_' + mm;
+        if (scrubSubForm === 'pn') return 'PN_' + y + '_' + mm;
         return y + '-' + mm + '-no-oncall';
       }
 
@@ -1974,10 +1996,11 @@
         return sum;
       }
 
-      function createDefaultDocument(month, buddhistYear, dept, customStaffList) {
+      function createDefaultDocument(month, buddhistYear, dept, customStaffList, scrubSubForm) {
         var m = Number(month) || 6;
         var y = Number(buddhistYear) || 2569;
         var isAnes = dept === 'anesthesia';
+        var isPn = !isAnes && scrubSubForm === 'pn';
         var nextM = m === 12 ? 1 : m + 1;
         var nextY = m === 12 ? y + 1 : y;
         var src;
@@ -1985,13 +2008,16 @@
           src = customStaffList;
         } else if (isAnes) {
           src = ANESTHESIA_DEFAULT_STAFF_LIST;
+        } else if (isPn) {
+          src = PN_DEFAULT_STAFF_LIST;
         } else {
           src = DEFAULT_STAFF_LIST;
         }
         var sigSrc = isAnes ? ANESTHESIA_DEFAULT_SIGNATURES : DEFAULT_SIGNATURES;
         return {
-          id: getMonthKey(m, y, isAnes ? 'anesthesia' : 'scrub'),
+          id: getMonthKey(m, y, isAnes ? 'anesthesia' : 'scrub', isPn ? 'pn' : 'rn'),
           dept: isAnes ? 'anesthesia' : 'scrub',
+          scrubSubForm: isAnes ? undefined : (isPn ? 'pn' : 'rn'),
           formVariant: 'no-oncall',
           updatedAt: new Date().toISOString(),
           header: {
@@ -2007,7 +2033,7 @@
             checkEveningNightShift: true,
             to: 'ผู้อำนวยการโรงพยาบาลอำนาจเจริญ',
             unit: isAnes ? 'งานวิสัญญี (ดมยา)' : 'งานห้องผ่าตัด',
-            roleGroup: isAnes ? 'พยาบาลวิสัญญี' : 'พยาบาล',
+            roleGroup: isAnes ? 'พยาบาลวิสัญญี' : (isPn ? 'ผู้ช่วยพยาบาล' : 'พยาบาล'),
             month: m,
             buddhistYear: y,
             holidays: []
@@ -2016,7 +2042,7 @@
             return {
               id: s.id,
               name: s.name || '',
-              position: s.position || (isAnes ? 'พยาบาลวิสัญญี' : 'RNชำนาญการ'),
+              position: s.position || (isAnes ? 'พยาบาลวิสัญญี' : (isPn ? 'ผู้ช่วยพยาบาล' : 'RNชำนาญการ')),
               entries: { morning: {}, afternoon: {}, night: {} },
               highlights: {}
             };
@@ -2100,12 +2126,18 @@
         return /^ANES[_-]\d{4}[_-]\d{1,2}$/i.test(String(rawId || '').trim());
       }
 
+      function isPnCloudId(rawId) {
+        return /^PN[_-]\d{4}[_-]\d{1,2}$/i.test(String(rawId || '').trim());
+      }
+
       function fromCloudId(rawId) {
         var s = String(rawId || '').trim();
         if (!s) return '';
         if (/^ANES_STAFF_DIR$/i.test(s)) return ANES_STAFF_DIR_KEY;
         var anesMatch = s.match(/^ANES[_-](\d{4})[_-](\d{1,2})$/i);
         if (anesMatch) return 'ANES_' + anesMatch[1] + '_' + String(Number(anesMatch[2])).padStart(2, '0');
+        var pnMatch = s.match(/^PN[_-](\d{4})[_-](\d{1,2})$/i);
+        if (pnMatch) return 'PN_' + pnMatch[1] + '_' + String(Number(pnMatch[2])).padStart(2, '0');
         var doc2Match = s.match(/^DOC2_(\d{4})_(\d{1,2})$/i);
         if (doc2Match) return doc2Match[1] + '-' + String(Number(doc2Match[2])).padStart(2, '0') + '-no-oncall';
         var ym2Match = s.match(/^(\d{4})-(\d{1,2})-no-oncall$/i);
@@ -2131,6 +2163,8 @@
         var norm = fromCloudId(s);
         var anesMatch = norm.match(/^ANES_(\d{4})_(\d{1,2})$/i);
         if (anesMatch) return 'ANES_' + anesMatch[1] + '_' + String(Number(anesMatch[2])).padStart(2, '0');
+        var pnMatch = norm.match(/^PN_(\d{4})_(\d{1,2})$/i);
+        if (pnMatch) return 'PN_' + pnMatch[1] + '_' + String(Number(pnMatch[2])).padStart(2, '0');
         var ymAny = norm.match(/^(\d{4})-(\d{1,2})(?:-no-oncall)?$/i);
         if (dept === 'anesthesia') {
           if (ymAny) return 'ANES_' + ymAny[1] + '_' + String(Number(ymAny[2])).padStart(2, '0');
@@ -2149,10 +2183,15 @@
           var mNumA = parseInt(anesMatch[2], 10);
           if (THAI_MONTHS[mNumA - 1]) return THAI_MONTHS[mNumA - 1] + ' ' + anesMatch[1] + ' (ดมยา)';
         }
+        var pnMatch = norm.match(/^PN_(\d{4})_(\d{1,2})$/i);
+        if (pnMatch) {
+          var mNumP = parseInt(pnMatch[2], 10);
+          if (THAI_MONTHS[mNumP - 1]) return THAI_MONTHS[mNumP - 1] + ' ' + pnMatch[1] + ' (ผู้ช่วยพยาบาล)';
+        }
         var ymMatch = norm.match(/^(\d{4})-(\d{1,2})(?:-no-oncall)?$/i);
         if (ymMatch) {
           var mNum = parseInt(ymMatch[2], 10);
-          if (THAI_MONTHS[mNum - 1]) return THAI_MONTHS[mNum - 1] + ' ' + ymMatch[1];
+          if (THAI_MONTHS[mNum - 1]) return THAI_MONTHS[mNum - 1] + ' ' + ymMatch[1] + ' (พยาบาล)';
         }
         return norm || '-';
       }
@@ -2493,6 +2532,7 @@
          ===================================================================== */
       var state = {
         unlockedDept: null,
+        scrubSubForm: 'rn',
         loginSelectedDept: 'scrub',
         anesStaffDirectory: loadLocalAnesStaffDirectory(),
         doc: null,
@@ -3008,6 +3048,13 @@
             ? '💉 สำหรับดมยา'
             : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="scrub-svg-icon" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="#059669" fill-opacity="0.14" stroke="#059669" stroke-width="1.6"></rect><path d="M12 6.5V14.5M8 10.5H16" stroke="#047857" stroke-width="2.1" stroke-linecap="round"></path><path d="M6.5 17.2H9.3L10.6 15.2L12.4 18.6L13.8 16.4L14.7 17.2H17.5" stroke="#10b981" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"></path></svg> Scrub Nurse';
         }
+        var subToggle = document.getElementById('scrub-subform-toggle');
+        if (subToggle) {
+          subToggle.style.display = isAnes ? 'none' : 'inline-flex';
+          subToggle.querySelectorAll('[data-scrub-subform]').forEach(function (btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-scrub-subform') === state.scrubSubForm);
+          });
+        }
         document.getElementById('sel-month').value = String(state.doc.header.month);
         document.getElementById('sel-year').value = String(state.doc.header.buddhistYear);
         document.getElementById('sel-paper').value = state.paperSize;
@@ -3302,21 +3349,26 @@
         });
       })();
 
-      // Month / Year switch (strictly isolated by active department)
-      function switchDocument(m, y) {
+      // Month / Year / Scrub Sub-Form switch (strictly isolated by active department)
+      function switchDocument(m, y, subFormOverride) {
         if (!state.unlockedDept) return;
         var dept = state.unlockedDept;
         var isAnes = dept === 'anesthesia';
-        var key = getMonthKey(m, y, dept);
+        var targetSub = isAnes ? 'rn' : (subFormOverride || state.scrubSubForm || 'rn');
+        var key = getMonthKey(m, y, dept, targetSub);
         var allLocal = loadLocalDocs(dept);
         var hasLocal = Boolean(allLocal[key]);
-        var dLabel = isAnes ? ' (ดมยา)' : '';
+        var dLabel = isAnes ? ' (ดมยา)' : (targetSub === 'pn' ? ' (ผู้ช่วยพยาบาล)' : ' (พยาบาล)');
         if (hasLocal) {
           state.doc = migrateDocumentPositions(allLocal[key]);
+          if (!isAnes) state.scrubSubForm = targetSub;
           showToast('โหลดข้อมูลเดือน ' + getThaiMonthName(m) + ' พ.ศ. ' + y + dLabel + ' แล้ว', 'info');
         } else {
-          var seedStaff = isAnes ? (state.anesStaffDirectory.length > 0 ? state.anesStaffDirectory : state.doc.staff) : state.doc.staff;
-          state.doc = createDefaultDocument(m, y, dept, seedStaff);
+          var seedStaff = isAnes
+            ? (state.anesStaffDirectory.length > 0 ? state.anesStaffDirectory : state.doc.staff)
+            : (targetSub === state.scrubSubForm ? state.doc.staff : null);
+          state.doc = createDefaultDocument(m, y, dept, seedStaff, targetSub);
+          if (!isAnes) state.scrubSubForm = targetSub;
           saveLocalDoc(state.doc, dept);
           showToast('สร้างเอกสารใหม่สำหรับเดือน ' + getThaiMonthName(m) + ' พ.ศ. ' + y + dLabel, 'info');
         }
@@ -3324,6 +3376,15 @@
         renderAll();
         autoPullIfNewer(key, hasLocal);
       }
+
+      document.querySelectorAll('[data-scrub-subform]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (state.unlockedDept !== 'scrub' || !state.doc) return;
+          var nextSub = btn.getAttribute('data-scrub-subform');
+          if (nextSub === state.scrubSubForm) return;
+          switchDocument(state.doc.header.month, state.doc.header.buddhistYear, nextSub);
+        });
+      });
 
       function docHasAnyEntries(docObj) {
         if (!docObj || !Array.isArray(docObj.staff)) return false;
@@ -3400,9 +3461,11 @@
         var toY = pendingMonthSwitch.toYear;
         var clearOld = document.getElementById('msw-clear-old-cb').checked;
 
+        var activeSub = dept === 'anesthesia' ? 'rn' : (state.scrubSubForm || 'rn');
         var cloned = JSON.parse(JSON.stringify(state.doc));
-        cloned.id = getMonthKey(toM, toY, dept);
+        cloned.id = getMonthKey(toM, toY, dept, activeSub);
         cloned.dept = dept;
+        if (dept === 'scrub') cloned.scrubSubForm = activeSub;
         cloned.updatedAt = new Date().toISOString();
         cloned.header.month = toM;
         cloned.header.buddhistYear = toY;
@@ -4153,6 +4216,9 @@
         apiFetchRemote(url, monthId, dept).then(function (res) {
           if (res && res.ok && res.data) {
             state.doc = migrateDocumentPositions(res.data);
+            if (dept === 'scrub') {
+              state.scrubSubForm = isPnCloudId(state.doc.id) ? 'pn' : 'rn';
+            }
             saveLocalDoc(state.doc, dept);
             updateDynamicPageCss();
             renderAll();
@@ -4676,6 +4742,177 @@
         };
       }
 
+      function classifyStaffGroup(name, pos, defaultStaffList) {
+        var p = String(pos || '').trim();
+        var pLow = p.toLowerCase();
+        var list = Array.isArray(defaultStaffList) ? defaultStaffList : DEFAULT_STAFF_LIST;
+        if (pLow.indexOf('ผู้ช่วยพยาบาล') >= 0 || pLow.indexOf('ผชพ') >= 0 || /\bpn\b/i.test(p)) return 'pn';
+        if (pLow.indexOf('พนักงานเปล') >= 0 || pLow.indexOf('ผู้ช่วยเหลือคนไข้') >= 0 || pLow.indexOf('ทำความสะอาด') >= 0 || pLow.indexOf('ลจป') >= 0 || pLow.indexOf('พรก') >= 0) return 'other';
+        var exact = wliCleanExactName(name);
+        var norm = normalizeStaffName(exact);
+        var found = list.find(function (s) {
+          var se = wliCleanExactName(s && s.name);
+          return se === exact || (norm && normalizeStaffName(se) === norm);
+        });
+        if (found && found.position) {
+          var fp = String(found.position).toLowerCase();
+          if (fp.indexOf('ผู้ช่วยพยาบาล') >= 0 || /\bpn\b/i.test(fp)) return 'pn';
+          if (fp.indexOf('rn') >= 0 || fp.indexOf('พยาบาล') >= 0 || fp.indexOf('พว.') >= 0 || fp.indexOf('หัวหน้ากลุ่มงาน') >= 0) return 'rn';
+          return 'other';
+        }
+        if (pLow.indexOf('พยาบาล') >= 0 || pLow.indexOf('rn') >= 0 || pLow.indexOf('พว.') >= 0 || !p) return 'rn';
+        return 'other';
+      }
+
+      function mergeWorkloadRecordsIntoScrubDocs(rnDoc, pnDoc, fetchedRecords, opts) {
+        var overwrite = !opts || opts.overwrite !== false;
+        var addMissingStaff = !opts || opts.addMissingStaff !== false;
+        var pruneZeroPay = !opts || opts.pruneZeroPay !== false;
+        var defaultList = (opts && Array.isArray(opts.defaultStaffList)) ? opts.defaultStaffList : DEFAULT_STAFF_LIST;
+
+        var nextRnDoc = JSON.parse(JSON.stringify(rnDoc || {}));
+        var nextPnDoc = JSON.parse(JSON.stringify(pnDoc || {}));
+        if (!Array.isArray(nextRnDoc.staff)) nextRnDoc.staff = [];
+        if (!Array.isArray(nextPnDoc.staff)) nextPnDoc.staff = [];
+
+        function buildPreSet(dObj) {
+          var set = {};
+          dObj.staff.forEach(function (p, idx) {
+            ['morning', 'afternoon', 'night'].forEach(function (sk) {
+              var sm = (p && p.entries && p.entries[sk]) || {};
+              Object.keys(sm).forEach(function (dStr) {
+                var c = sm[dStr];
+                if (c && String(c.ot == null ? '' : c.ot).trim() !== '') set[idx + ':' + sk + ':' + dStr + ':ot'] = true;
+                if (c && String(c.work == null ? '' : c.work).trim() !== '') set[idx + ':' + sk + ':' + dStr + ':work'] = true;
+              });
+            });
+          });
+          return set;
+        }
+        var preRn = buildPreSet(nextRnDoc);
+        var prePn = buildPreSet(nextPnDoc);
+        var touchedRn = {};
+        var touchedPn = {};
+        var unmatchedMap = {};
+        var recordsApplied = 0;
+
+        function findIdx(arr, rawName) {
+          var exact = wliCleanExactName(rawName);
+          if (!exact) return -1;
+          for (var i = 0; i < arr.length; i++) {
+            if (wliCleanExactName(arr[i] && arr[i].name) === exact) return i;
+          }
+          var norm = normalizeStaffName(exact);
+          if (!norm) return -1;
+          for (var j = 0; j < arr.length; j++) {
+            if (normalizeStaffName(arr[j] && arr[j].name) === norm) return j;
+          }
+          return -1;
+        }
+        function lookupPos(rawName, fallbackPos) {
+          var exact = wliCleanExactName(rawName);
+          var norm = normalizeStaffName(exact);
+          var found = defaultList.find(function (s) {
+            var se = wliCleanExactName(s && s.name);
+            return se === exact || (norm && normalizeStaffName(se) === norm);
+          });
+          return (found && found.position) ? found.position : wliMapPosForClaim(fallbackPos);
+        }
+
+        (fetchedRecords || []).forEach(function (item) {
+          var payload = (item && item.payload) || item;
+          var meta = (item && item.record) || item || {};
+          var hdr = (payload && payload.header) || {};
+          var dayNum = parseThaiDay(meta.day != null ? meta.day : hdr.day);
+          var shiftKey = mapThaiShiftToKey(meta.shift != null ? meta.shift : hdr.shift);
+          if (!dayNum || !shiftKey) return;
+          var extracted = extractStaffOtWlFromPayload(payload);
+          if (extracted.length === 0) return;
+
+          var anyApplied = false;
+          var dayStr = String(dayNum);
+          extracted.forEach(function (entry) {
+            var grp = classifyStaffGroup(entry.name, entry.pos, defaultList);
+            if (grp !== 'rn' && grp !== 'pn') return;
+            var isPn = grp === 'pn';
+            var tDoc = isPn ? nextPnDoc : nextRnDoc;
+            var preSet = isPn ? prePn : preRn;
+            var tMap = isPn ? touchedPn : touchedRn;
+
+            var sIdx = findIdx(tDoc.staff, entry.name);
+            if (sIdx === -1) {
+              if (addMissingStaff) {
+                sIdx = tDoc.staff.length;
+                tDoc.staff.push({
+                  id: 'staff-' + (isPn ? 'pn' : 'rn') + '-' + Date.now() + '-' + sIdx,
+                  name: entry.name,
+                  position: isPn ? 'ผู้ช่วยพยาบาล' : lookupPos(entry.name, entry.pos || 'RNชำนาญการ'),
+                  entries: { morning: {}, afternoon: {}, night: {} },
+                  highlights: {}
+                });
+              } else {
+                unmatchedMap[entry.name] = true;
+                return;
+              }
+            }
+            var person = tDoc.staff[sIdx];
+            if (!person.entries) person.entries = { morning: {}, afternoon: {}, night: {} };
+            if (!person.entries[shiftKey]) person.entries[shiftKey] = {};
+            if (!person.entries[shiftKey][dayStr]) person.entries[shiftKey][dayStr] = { ot: '', work: '' };
+            var cell = person.entries[shiftKey][dayStr];
+            var bKey = sIdx + ':' + shiftKey + ':' + dayStr;
+            var prevB = tMap[bKey];
+            var canOt = overwrite || !preSet[bKey + ':ot'];
+            var canWl = overwrite || !preSet[bKey + ':work'];
+            if (canOt) {
+              var nOt = prevB ? Math.max(prevB.ot, entry.ot) : entry.ot;
+              cell.ot = nOt > 0 ? nOt : '';
+              anyApplied = true;
+            }
+            if (canWl) {
+              var nWl = prevB ? wliRound2(prevB.wl + entry.wl) : entry.wl;
+              cell.work = nWl > 0 ? nWl : '';
+              anyApplied = true;
+            }
+            tMap[bKey] = { ot: Number(cell.ot) || 0, wl: Number(cell.work) || 0 };
+          });
+          if (anyApplied) recordsApplied++;
+        });
+
+        var prunedRnCount = 0;
+        var prunedPnCount = 0;
+        if (pruneZeroPay) {
+          var rnKeep = nextRnDoc.staff.filter(function (p) { return calcStaffTotal(p) > 0; });
+          if (rnKeep.length > 0 || Object.keys(touchedRn).length > 0) {
+            prunedRnCount = nextRnDoc.staff.length - rnKeep.length;
+            nextRnDoc.staff = rnKeep;
+          }
+          var pnKeep = nextPnDoc.staff.filter(function (p) { return calcStaffTotal(p) > 0; });
+          if (pnKeep.length > 0 || Object.keys(touchedPn).length > 0) {
+            prunedPnCount = nextPnDoc.staff.length - pnKeep.length;
+            nextPnDoc.staff = pnKeep;
+          }
+        }
+
+        var rnUpdated = Object.keys(touchedRn).length;
+        var pnUpdated = Object.keys(touchedPn).length;
+        return {
+          nextRnDoc: nextRnDoc,
+          nextPnDoc: nextPnDoc,
+          stats: {
+            recordsApplied: recordsApplied,
+            rnCellsUpdated: rnUpdated,
+            pnCellsUpdated: pnUpdated,
+            cellsUpdated: rnUpdated + pnUpdated,
+            rnStaffCount: nextRnDoc.staff.length,
+            pnStaffCount: nextPnDoc.staff.length,
+            prunedRnCount: prunedRnCount,
+            prunedPnCount: prunedPnCount,
+            unmatchedNames: Object.keys(unmatchedMap)
+          }
+        };
+      }
+
       var wliModal = document.getElementById('workload-import-modal');
       function setWliFeedback(msg, isOk) {
         var el = document.getElementById('wli-feedback');
@@ -4752,8 +4989,13 @@
       }
       function openWorkloadImportModal() {
         var cfg = getWorkloadImportConfig();
+        var isScrub = state.unlockedDept === 'scrub';
         document.getElementById('wli-url-input').value = cfg.url || OR_WORKLOAD_FORM_DEFAULT_URL;
         document.getElementById('wli-apikey-input').value = wliState.volatileApiKey || '';
+        document.getElementById('wli-scrub-split-note').style.display = isScrub ? 'block' : 'none';
+        document.getElementById('wli-prune-zero-wrap').style.display = isScrub ? 'inline-flex' : 'none';
+        document.getElementById('wli-prune-zero-cb').checked = true;
+        document.getElementById('wli-add-missing-cb').checked = isScrub;
         var mLbl = state.doc && state.doc.header
           ? (getThaiMonthName(state.doc.header.month) + ' ' + state.doc.header.buddhistYear)
           : '';
@@ -4836,18 +5078,62 @@
         chain.then(function () {
           var overwrite = document.getElementById('wli-overwrite-cb').checked;
           var addMissing = document.getElementById('wli-add-missing-cb').checked;
-          var merged = mergeWorkloadRecordsIntoDoc(state.doc, fetched, { overwrite: overwrite, addMissingStaff: addMissing });
-          state.doc = merged.nextDoc;
-          state.doc.updatedAt = new Date().toISOString();
-          persistDoc();
-          renderAll();
-          var st = merged.stats;
-          var msg = '✓ นำเข้าจาก Work load สำเร็จ: อัปเดต ' + st.cellsUpdated + ' ช่อง จาก ' + st.recordsApplied + ' ใบ' + (st.staffAdded > 0 ? (' (+ เพิ่ม ' + st.staffAdded + ' รายชื่อ)') : '');
-          if (st.unmatchedNames && st.unmatchedNames.length > 0) {
-            msg += '\n⚠️ รายชื่อที่ไม่พบในตารางปัจจุบัน (' + st.unmatchedNames.length + ' คน): ' + st.unmatchedNames.join(', ');
+          var pruneZero = document.getElementById('wli-prune-zero-cb').checked;
+          if (state.unlockedDept === 'scrub') {
+            var curM = state.doc.header.month;
+            var curY = state.doc.header.buddhistYear;
+            var allScrub = loadLocalDocs('scrub') || {};
+            var rnKey = getMonthKey(curM, curY, 'scrub', 'rn');
+            var pnKey = getMonthKey(curM, curY, 'scrub', 'pn');
+            var curRnDoc = state.scrubSubForm === 'rn'
+              ? state.doc
+              : (allScrub[rnKey] ? migrateDocumentPositions(allScrub[rnKey]) : createDefaultDocument(curM, curY, 'scrub', null, 'rn'));
+            var curPnDoc = state.scrubSubForm === 'pn'
+              ? state.doc
+              : (allScrub[pnKey] ? migrateDocumentPositions(allScrub[pnKey]) : createDefaultDocument(curM, curY, 'scrub', null, 'pn'));
+            var split = mergeWorkloadRecordsIntoScrubDocs(curRnDoc, curPnDoc, fetched, {
+              overwrite: overwrite,
+              addMissingStaff: addMissing,
+              pruneZeroPay: pruneZero,
+              defaultStaffList: DEFAULT_STAFF_LIST
+            });
+            var ts = new Date().toISOString();
+            split.nextRnDoc.dept = 'scrub';
+            split.nextRnDoc.scrubSubForm = 'rn';
+            split.nextRnDoc.updatedAt = ts;
+            split.nextPnDoc.dept = 'scrub';
+            split.nextPnDoc.scrubSubForm = 'pn';
+            split.nextPnDoc.updatedAt = ts;
+            saveLocalDoc(split.nextRnDoc, 'scrub');
+            saveLocalDoc(split.nextPnDoc, 'scrub');
+            if (state.syncConfig.scriptUrl) {
+              apiSaveRemote(state.syncConfig.scriptUrl, split.nextRnDoc, {}, 'scrub').catch(function () {});
+              apiSaveRemote(state.syncConfig.scriptUrl, split.nextPnDoc, {}, 'scrub').catch(function () {});
+            }
+            state.doc = state.scrubSubForm === 'pn' ? split.nextPnDoc : split.nextRnDoc;
+            renderAll();
+            var st2 = split.stats;
+            var prunedTotal = (st2.prunedRnCount || 0) + (st2.prunedPnCount || 0);
+            var msg2 = '✓ นำเข้าสำเร็จ: พยาบาล ' + st2.rnStaffCount + ' คน (' + st2.rnCellsUpdated + ' ช่อง) | ผู้ช่วยพยาบาล ' + st2.pnStaffCount + ' คน (' + st2.pnCellsUpdated + ' ช่อง)' + (prunedTotal > 0 ? (' | ตัดผู้ไม่มีรายรับออก ' + prunedTotal + ' คน') : '');
+            if (st2.unmatchedNames && st2.unmatchedNames.length > 0) {
+              msg2 += '\n⚠️ รายชื่อที่ไม่พบในตาราง (' + st2.unmatchedNames.length + ' คน): ' + st2.unmatchedNames.join(', ');
+            }
+            setWliResultBanner(msg2, true);
+            showToast('นำเข้าสำเร็จ: พยาบาล ' + st2.rnStaffCount + ' คน, ผู้ช่วยพยาบาล ' + st2.pnStaffCount + ' คน' + (prunedTotal > 0 ? (' (ตัดผู้ไม่มีรายรับออก ' + prunedTotal + ' คน)') : ''), 'success');
+          } else {
+            var merged = mergeWorkloadRecordsIntoDoc(state.doc, fetched, { overwrite: overwrite, addMissingStaff: addMissing });
+            state.doc = merged.nextDoc;
+            state.doc.updatedAt = new Date().toISOString();
+            persistDoc();
+            renderAll();
+            var st = merged.stats;
+            var msg = '✓ นำเข้าจาก Work load สำเร็จ: อัปเดต ' + st.cellsUpdated + ' ช่อง จาก ' + st.recordsApplied + ' ใบ' + (st.staffAdded > 0 ? (' (+ เพิ่ม ' + st.staffAdded + ' รายชื่อ)') : '');
+            if (st.unmatchedNames && st.unmatchedNames.length > 0) {
+              msg += '\n⚠️ รายชื่อที่ไม่พบในตารางปัจจุบัน (' + st.unmatchedNames.length + ' คน): ' + st.unmatchedNames.join(', ');
+            }
+            setWliResultBanner(msg, true);
+            showToast('นำเข้าจาก Work load สำเร็จ: อัปเดต ' + st.cellsUpdated + ' ช่อง (' + st.recordsApplied + ' ใบ)', 'success');
           }
-          setWliResultBanner(msg, true);
-          showToast('นำเข้าจาก Work load สำเร็จ: อัปเดต ' + st.cellsUpdated + ' ช่อง (' + st.recordsApplied + ' ใบ)', 'success');
         }).catch(function (err) {
           setWliResultBanner('✗ นำเข้าไม่สำเร็จ: ' + ((err && err.message) || String(err)), false);
         }).finally(function () {
@@ -4891,6 +5177,7 @@
         state.dayPageTab = 'page1';
         var init = loadInitialDocForDept(dept);
         state.doc = init.doc;
+        state.scrubSubForm = (dept === 'scrub' && isPnCloudId(state.doc && state.doc.id)) ? 'pn' : 'rn';
         loginPassInput.value = '';
         loginErrEl.className = 'login-error-msg';
         loginOverlay.classList.add('hidden');
