@@ -250,7 +250,7 @@
     .toast-error { background: #dc2626; }
 
     /* ================= Document Canvas & 16-Day Page Tabs ================= */
-    .workspace-main { flex: 1; padding: 14px 16px 36px; max-width: 100%; overflow-x: auto; }
+    .workspace-main { flex: 1; padding: 14px 16px 36px; max-width: 100%; overflow-x: clip; }
     .day-page-tabs { display: flex; align-items: center; gap: 8px; margin: 0 auto 10px; width: 1344px; min-width: 1320px; flex-wrap: wrap; }
     .day-page-tabs-label { font-size: 14px; font-weight: 700; color: #334155; margin-right: 4px; }
     .day-tab-btn {
@@ -387,7 +387,27 @@
       position: relative;
     }
     .wt-scroll-wrapper--fit,
-    .wt-scroll-wrapper--readonly { overflow-x: hidden; overflow-y: visible; border: none; border-radius: 0; }
+    .wt-scroll-wrapper--readonly { overflow: visible; border: none; border-radius: 0; }
+
+    /* Sticky table header right below sticky top toolbar in Edit Mode (disabled in PrintPreview & Print) */
+    @media screen {
+      .wt-table--fit thead {
+        position: sticky;
+        top: var(--toolbar-sticky-h, 0px);
+        z-index: 25;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      }
+      .wt-table--fit thead th {
+        background: #ffffff !important;
+        background-clip: padding-box;
+      }
+      .pp-sheet .wt-table thead {
+        position: static !important;
+        top: auto !important;
+        z-index: auto !important;
+        box-shadow: none !important;
+      }
+    }
 
     .wt-table {
       width: 100%;
@@ -1094,6 +1114,7 @@
       /* 100% Pure B&W WorkloadTable in Print — Light Inner Gridlines, Crisp Black Outer Borders */
       .wt-scroll-wrapper { overflow: visible !important; border: none !important; background: #ffffff !important; }
       .wt-table { border-collapse: collapse !important; width: 100% !important; max-width: 100% !important; table-layout: fixed !important; margin: 0 auto !important; background: #ffffff !important; }
+      .wt-table thead { position: static !important; top: auto !important; z-index: auto !important; box-shadow: none !important; }
       .wt-table th, .wt-table td { position: static !important; box-shadow: none !important; padding: 0 1px !important; border: 1px solid #000000 !important; background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
       .wt-table thead tr.wt-hdr-row-3 th.wt-col-sub:not(.wt-day-start),
       .wt-table tbody td.wt-data-cell:not(.wt-day-start) { border-left: 0.5px solid #bfbfbf !important; }
@@ -1655,6 +1676,31 @@
           <button type="button" id="wli-cancel-btn" class="btn btn-secondary">ปิด</button>
           <button type="button" id="wli-apply-btn" class="btn btn-primary" disabled>📥 ดึงข้อมูลและคำนวณลงตาราง OT / WL</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Safe Month/Year Switch Data Move/Copy Modal -->
+  <div id="month-switch-modal" class="modal-backdrop no-print">
+    <div class="modal-panel" style="max-width:520px;" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2 style="margin:0;">📅 เปลี่ยนเดือน/ปี — พบข้อมูลที่กรอกไว้ในเดือนเดิม</h2>
+        <button type="button" class="icon-btn" id="msw-close-btn" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <p id="msw-desc" style="margin:0;font-size:15px;color:#0f172a;line-height:1.5;"></p>
+        <label style="display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#334155;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;cursor:pointer;">
+          <input type="checkbox" id="msw-clear-old-cb" />
+          <span id="msw-clear-old-label">ล้างตัวเลขในเดือนเดิมหลังย้ายเสร็จ</span>
+        </label>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+          <button type="button" id="msw-move-btn" class="btn btn-primary" style="width:100%;padding:9px 12px;"></button>
+          <button type="button" id="msw-switch-btn" class="btn btn-secondary" style="width:100%;padding:8px 12px;"></button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span style="font-size:12.5px;color:#64748b;">ข้อมูลเดือนเดิมจะยังคงถูกเก็บไว้อย่างปลอดภัยจนกว่าคุณจะเลือกให้ล้าง</span>
+        <button type="button" id="msw-cancel-btn" class="btn btn-ghost">ยกเลิก</button>
       </div>
     </div>
   </div>
@@ -3167,6 +3213,19 @@
         });
       }
 
+      function syncToolbarStickyHeight() {
+        var tb = document.querySelector('.top-toolbar');
+        if (tb && tb.offsetHeight > 0) {
+          document.documentElement.style.setProperty('--toolbar-sticky-h', tb.offsetHeight + 'px');
+        }
+      }
+      if (typeof ResizeObserver !== 'undefined') {
+        var tbEl = document.querySelector('.top-toolbar');
+        if (tbEl) {
+          new ResizeObserver(syncToolbarStickyHeight).observe(tbEl);
+        }
+      }
+
       function renderAll() {
         renderToolbarState();
         renderFontToolbar();
@@ -3174,10 +3233,12 @@
         document.getElementById('memo-header-root').innerHTML = buildMemoHeaderHtml(state.doc.header, getActivePageLabel(), false, customFs);
         document.getElementById('workload-table-root').innerHTML = buildWorkloadTableHtml(state.doc, { readOnly: false, compact: false, dayRange: getActiveDayRange() });
         document.getElementById('signature-footer-root').innerHTML = buildSignatureFooterHtml(state.doc.signatures, false, customFs);
+        syncToolbarStickyHeight();
         runAutoFitMain();
       }
 
       window.addEventListener('resize', function () {
+        syncToolbarStickyHeight();
         runAutoFitMain();
         if (document.body.classList.contains('print-preview-open')) {
           runAutoFitPrintPreview();
@@ -3264,11 +3325,107 @@
         autoPullIfNewer(key, hasLocal);
       }
 
+      function docHasAnyEntries(docObj) {
+        if (!docObj || !Array.isArray(docObj.staff)) return false;
+        var shifts = ['morning', 'afternoon', 'night'];
+        for (var i = 0; i < docObj.staff.length; i++) {
+          var p = docObj.staff[i];
+          if (!p || !p.entries) continue;
+          for (var s = 0; s < shifts.length; s++) {
+            var sh = p.entries[shifts[s]];
+            if (!sh) continue;
+            var days = Object.keys(sh);
+            for (var d = 0; d < days.length; d++) {
+              var c = sh[days[d]];
+              if (!c) continue;
+              if (c.ot !== '' && c.ot !== null && c.ot !== undefined) return true;
+              if (c.work !== '' && c.work !== null && c.work !== undefined) return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      var mswModal = document.getElementById('month-switch-modal');
+      var pendingMonthSwitch = null;
+
+      function closeMonthSwitchModal(revertSelects) {
+        mswModal.classList.remove('open');
+        pendingMonthSwitch = null;
+        if (revertSelects && state.doc) {
+          renderAll();
+        }
+      }
+
       function handleMonthYearSwitch() {
+        if (!state.doc || !state.unlockedDept) return;
         var m = Number(document.getElementById('sel-month').value);
         var y = Number(document.getElementById('sel-year').value);
+        var curM = Number(state.doc.header.month);
+        var curY = Number(state.doc.header.buddhistYear);
+        if (m === curM && y === curY) return;
+
+        if (docHasAnyEntries(state.doc)) {
+          pendingMonthSwitch = { fromMonth: curM, fromYear: curY, toMonth: m, toYear: y };
+          var fromLabel = getThaiMonthName(curM) + ' พ.ศ. ' + curY;
+          var toLabel = getThaiMonthName(m) + ' พ.ศ. ' + y;
+          document.getElementById('msw-desc').innerHTML =
+            'คุณกำลังเปลี่ยนจาก <strong>' + escHtml(fromLabel) + '</strong> → <strong>' + escHtml(toLabel) + '</strong> ซึ่งเดือนเดิมมีข้อมูลตัวเลขที่กรอกไว้อยู่';
+          document.getElementById('msw-clear-old-cb').checked = false;
+          document.getElementById('msw-clear-old-label').textContent = 'ล้างตัวเลขในเดือนเดิม (' + getThaiMonthName(curM) + ' ' + curY + ') หลังย้ายเสร็จ';
+          document.getElementById('msw-move-btn').textContent = '📋 ย้าย/คัดลอกข้อมูลนี้ไปเดือน ' + getThaiMonthName(m) + ' ' + y;
+          document.getElementById('msw-switch-btn').textContent = '🔄 สลับไปเปิดเดือน ' + getThaiMonthName(m) + ' ' + y + ' ตามปกติ';
+          mswModal.classList.add('open');
+          return;
+        }
         switchDocument(m, y);
       }
+
+      document.getElementById('msw-close-btn').addEventListener('click', function () { closeMonthSwitchModal(true); });
+      document.getElementById('msw-cancel-btn').addEventListener('click', function () { closeMonthSwitchModal(true); });
+      mswModal.addEventListener('click', function () { closeMonthSwitchModal(true); });
+      document.getElementById('msw-switch-btn').addEventListener('click', function () {
+        if (!pendingMonthSwitch) return;
+        var targetM = pendingMonthSwitch.toMonth;
+        var targetY = pendingMonthSwitch.toYear;
+        closeMonthSwitchModal(false);
+        switchDocument(targetM, targetY);
+      });
+      document.getElementById('msw-move-btn').addEventListener('click', function () {
+        if (!pendingMonthSwitch || !state.doc || !state.unlockedDept) return;
+        var dept = state.unlockedDept;
+        var fromM = pendingMonthSwitch.fromMonth;
+        var fromY = pendingMonthSwitch.fromYear;
+        var toM = pendingMonthSwitch.toMonth;
+        var toY = pendingMonthSwitch.toYear;
+        var clearOld = document.getElementById('msw-clear-old-cb').checked;
+
+        var cloned = JSON.parse(JSON.stringify(state.doc));
+        cloned.id = getMonthKey(toM, toY, dept);
+        cloned.dept = dept;
+        cloned.updatedAt = new Date().toISOString();
+        cloned.header.month = toM;
+        cloned.header.buddhistYear = toY;
+
+        if (clearOld) {
+          var clearedOld = JSON.parse(JSON.stringify(state.doc));
+          clearedOld.updatedAt = new Date().toISOString();
+          clearedOld.staff = (clearedOld.staff || []).map(function (st) {
+            return Object.assign({}, st, { entries: { morning: {}, afternoon: {}, night: {} }, highlights: {} });
+          });
+          saveLocalDoc(clearedOld, dept);
+          if (state.syncConfig.scriptUrl) {
+            apiSaveRemote(state.syncConfig.scriptUrl, clearedOld, {}, dept).catch(function () {});
+          }
+        }
+
+        state.doc = cloned;
+        closeMonthSwitchModal(false);
+        persistDoc();
+        updateDynamicPageCss();
+        renderAll();
+        showToast((clearOld ? 'ย้าย' : 'คัดลอก') + 'ข้อมูลจาก ' + getThaiMonthName(fromM) + ' ' + fromY + ' → ' + getThaiMonthName(toM) + ' ' + toY + ' เรียบร้อยแล้ว', 'success');
+      });
 
       document.getElementById('sel-month').addEventListener('change', handleMonthYearSwitch);
       document.getElementById('sel-year').addEventListener('change', handleMonthYearSwitch);
@@ -4791,6 +4948,7 @@
         closeStaffModal();
         closeSyncModal();
         closeWorkloadImportModal();
+        closeMonthSwitchModal(false);
         wliState.volatileApiKey = '';
         state.unlockedDept = null;
         state.doc = null;
