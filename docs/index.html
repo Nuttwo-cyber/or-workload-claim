@@ -1402,6 +1402,20 @@
     .nd-deduct-cell { color: #b91c1c; font-weight: 700; }
     .btn-danger-outline { background: #fff5f5; color: #dc2626; border: 1px solid #fca5a5; }
     .btn-danger-outline:hover { background: #fee2e2; border-color: #ef4444; }
+    .nd-over3-panel { border: 1.5px solid #f59e0b; background: #fffbeb; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .nd-over3-title { font-size: 13px; font-weight: 700; color: #92400e; }
+    .nd-over3-list { display: flex; flex-direction: column; gap: 6px; }
+    .nd-over3-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .nd-over3-date { font-size: 12.5px; font-weight: 700; color: #78350f; min-width: 128px; }
+    .nd-over3-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .nd-over3-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; border: 1px solid #fcd34d; background: #ffffff; color: #78350f; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .nd-over3-chip:hover { border-color: #d97706; background: #fef3c7; }
+    .nd-over3-chip.exempt { background: #dcfce7; border-color: #22c55e; color: #166534; font-weight: 700; }
+    .nd-over3-pn-tag { font-size: 10.5px; font-weight: 700; padding: 0 5px; border-radius: 4px; background: #fef3c7; color: #92400e; }
+    .nd-over3-ex-tag { font-size: 11px; font-weight: 700; color: #15803d; }
+    .audit-over3-badge { display: inline-flex; align-items: center; margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+    .wli-over3-badge { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+    .wli-over3-warn-box { margin-top: 8px; padding: 9px 12px; border-radius: 8px; background: #fffbeb; border: 1.5px solid #f59e0b; color: #92400e; font-size: 12.5px; line-height: 1.5; }
   </style>
   <style id="dynamic-page-size">@page { size: legal landscape; margin: 7mm 8mm; }</style>
 </head>
@@ -2779,8 +2793,18 @@
 
       function cleanupScrubRnDocOnLoad(docObj, dept) {
         if (!docObj || dept !== 'scrub') return docObj;
-        if (isPnCloudId(docObj.id) || docObj.scrubSubForm === 'pn') return docObj;
         if (!Array.isArray(docObj.staff) || docObj.staff.length === 0) return docObj;
+
+        if (isPnCloudId(docObj.id) || docObj.scrubSubForm === 'pn') {
+          var dedupedPn = dedupeAndMergeStaffList(docObj.staff, DEFAULT_STAFF_LIST);
+          var pnNameChanged = dedupedPn.some(function (p, idx) {
+            return !docObj.staff[idx] || p.name !== docObj.staff[idx].name;
+          });
+          if (dedupedPn.length === docObj.staff.length && !pnNameChanged) return docObj;
+          var cleanedPn = Object.assign({}, docObj, { staff: dedupedPn });
+          try { saveLocalDoc(cleanedPn, 'scrub'); } catch (e) {}
+          return cleanedPn;
+        }
 
         var rnRows = [];
         var pnMoved = [];
@@ -2794,7 +2818,7 @@
           }
         });
 
-        var dedupedRn = dedupeAndMergeStaffList(rnRows);
+        var dedupedRn = dedupeAndMergeStaffList(rnRows, DEFAULT_STAFF_LIST);
         var nameChanged = dedupedRn.some(function (p, idx) {
           return !docObj.staff[idx] || p.name !== docObj.staff[idx].name;
         });
@@ -2811,7 +2835,7 @@
             var basePn = allLocal[pnKey]
               ? JSON.parse(JSON.stringify(allLocal[pnKey]))
               : createDefaultDocument(m, y, 'scrub', null, 'pn');
-            basePn.staff = dedupeAndMergeStaffList((basePn.staff || []).concat(pnMoved));
+            basePn.staff = dedupeAndMergeStaffList((basePn.staff || []).concat(pnMoved), DEFAULT_STAFF_LIST);
             basePn.updatedAt = new Date().toISOString();
             saveLocalDoc(basePn, 'scrub');
           } catch (e) {}
@@ -4274,7 +4298,9 @@
       });
 
       document.getElementById('staff-save-btn').addEventListener('click', function () {
-        state.doc.staff = state.staffDraft;
+        state.doc.staff = state.unlockedDept === 'scrub'
+          ? dedupeAndMergeStaffList(state.staffDraft, DEFAULT_STAFF_LIST)
+          : state.staffDraft;
         if (state.unlockedDept === 'anesthesia') {
           state.anesStaffDirectory = saveLocalAnesStaffDirectory(state.staffDraft);
           populateStaffDatalist();
@@ -4846,26 +4872,55 @@
         return y < 2400 ? y + 543 : y;
       }
       var SCRUB_STAFF_NAME_ALIASES = {
-        'พัทธภรณ์ นาศรี': 'พัทรภรณ์ นาศรี',
-        'พัชรภรณ์ นาศรี': 'พัทรภรณ์ นาศรี',
-        'พัทรภรณ์ นาศรี': 'พัทรภรณ์ นาศรี'
+        'พัทธภรณ นาศรี': 'พัทรภรณ นาศรี',
+        'พัชรภรณ นาศรี': 'พัทรภรณ นาศรี',
+        'พัทภรณ นาศรี': 'พัทรภรณ นาศรี',
+        'พัทรภรณ นาศรี': 'พัทรภรณ นาศรี'
       };
       var SCRUB_STAFF_CANONICAL_DISPLAY = {
-        'พัทรภรณ์ นาศรี': 'น.ส.พัทรภรณ์ นาศรี'
+        'พัทรภรณ นาศรี': 'น.ส.พัทรภรณ์ นาศรี'
       };
       var KNOWN_PN_NORM_NAMES = {
-        'กริษฐา พวงพันธ์': true,
-        'ชริสรา ธุมาสิงห์': true,
-        'ทรงศักดิ์ ธรรมจักร์': true
+        'กริษฐา พวงพันธ': true,
+        'ชริสรา ธุมาสิงห': true,
+        'ทรงศักดิ ธรรมจักร': true
       };
+      function cleanUnicodeThai(str) {
+        var s = String(str || '');
+        if (typeof s.normalize === 'function') s = s.normalize('NFC');
+        return s
+          .replace(/\u0E4D([\u0E48-\u0E4B]?)\u0E32/g, '$1\u0E33')
+          .replace(/\u0E4D\u0E32/g, '\u0E33')
+          .replace(/[\u200B-\u200D\uFEFF\u00A0]/g, ' ');
+      }
+      function levenshtein(a, b) {
+        var s = String(a || '');
+        var t = String(b || '');
+        if (s === t) return 0;
+        if (!s.length) return t.length;
+        if (!t.length) return s.length;
+        var prev = new Array(t.length + 1);
+        var curr = new Array(t.length + 1);
+        for (var j = 0; j <= t.length; j++) prev[j] = j;
+        for (var i = 1; i <= s.length; i++) {
+          curr[0] = i;
+          var sc = s.charCodeAt(i - 1);
+          for (var k = 1; k <= t.length; k++) {
+            var cost = sc === t.charCodeAt(k - 1) ? 0 : 1;
+            curr[k] = Math.min(prev[k] + 1, curr[k - 1] + 1, prev[k - 1] + cost);
+          }
+          for (var m = 0; m <= t.length; m++) prev[m] = curr[m];
+        }
+        return prev[t.length];
+      }
       function wliCleanExactName(name) {
-        return String(name || '').replace(/[()]/g, '').replace(/\s+/g, ' ').trim();
+        return cleanUnicodeThai(name).replace(/[()]/g, '').replace(/\s+/g, ' ').trim();
       }
       function normalizeStaffName(name) {
         var s = wliCleanExactName(name);
         s = s.replace(/^(?:พว\.|พชพ\.|ผชพ\.|นางสาว|น\.ส\.|นาง|นาย)\s*/gi, '');
         s = s.replace(/^(?:นางสาว|น\.ส\.|นาง|นาย)\s*/gi, '');
-        var base = s.replace(/\s+/g, ' ').trim();
+        var base = s.replace(/\u0E4C/g, '').replace(/\s+/g, ' ').trim();
         return SCRUB_STAFF_NAME_ALIASES[base] || base;
       }
       function canonicalizeScrubStaffName(name) {
@@ -4873,6 +4928,44 @@
         if (!cleaned) return '';
         var norm = normalizeStaffName(cleaned);
         return SCRUB_STAFF_CANONICAL_DISPLAY[norm] || cleaned;
+      }
+      function splitFirstAndSurname(normName) {
+        var parts = String(normName || '').trim().split(/\s+/).filter(Boolean);
+        if (parts.length < 2) return { first: parts[0] || '', surname: '' };
+        return { first: parts[0], surname: parts.slice(1).join(' ') };
+      }
+      function matchCanonicalScrubStaff(name, defaultStaffList) {
+        var cleaned = wliCleanExactName(name);
+        if (!cleaned) return null;
+        var norm = normalizeStaffName(cleaned);
+        var list = Array.isArray(defaultStaffList) ? defaultStaffList : [];
+        for (var i = 0; i < list.length; i++) {
+          var s = list[i];
+          if (!s || !s.name) continue;
+          var sNorm = normalizeStaffName(s.name);
+          if (sNorm && sNorm === norm) {
+            return { normKey: sNorm, displayName: wliCleanExactName(s.name), position: String(s.position || '').trim() };
+          }
+        }
+        var parts = splitFirstAndSurname(norm);
+        if (parts.first && parts.surname) {
+          var bestMatch = null;
+          var bestDist = 3;
+          for (var j = 0; j < list.length; j++) {
+            var st = list[j];
+            if (!st || !st.name) continue;
+            var stNorm = normalizeStaffName(st.name);
+            var stParts = splitFirstAndSurname(stNorm);
+            if (!stParts.surname || stParts.surname !== parts.surname) continue;
+            var dist = levenshtein(parts.first, stParts.first);
+            if (dist <= 2 && dist < bestDist) {
+              bestDist = dist;
+              bestMatch = { normKey: stNorm, displayName: wliCleanExactName(st.name), position: String(st.position || '').trim() };
+            }
+          }
+          if (bestMatch) return bestMatch;
+        }
+        return { normKey: norm, displayName: canonicalizeScrubStaffName(cleaned), position: '' };
       }
       function mergeTwoStaffRecords(basePerson, incomingPerson) {
         var merged = JSON.parse(JSON.stringify(basePerson || {}));
@@ -4911,8 +5004,9 @@
         }
         return merged;
       }
-      function dedupeAndMergeStaffList(staffArray) {
+      function dedupeAndMergeStaffList(staffArray, defaultStaffList) {
         if (!Array.isArray(staffArray)) return [];
+        var defList = Array.isArray(defaultStaffList) ? defaultStaffList : [];
         var result = [];
         var indexByNorm = {};
         staffArray.forEach(function (person) {
@@ -4922,14 +5016,32 @@
             result.push(person);
             return;
           }
-          var norm = normalizeStaffName(rawName);
-          var canonicalName = canonicalizeScrubStaffName(rawName);
-          var normalizedPerson = Object.assign({}, person, { name: canonicalName });
-          if (indexByNorm[norm] === undefined) {
-            indexByNorm[norm] = result.length;
+          var matched = matchCanonicalScrubStaff(rawName, defList);
+          var targetNorm = matched ? matched.normKey : normalizeStaffName(rawName);
+          var canonicalName = matched ? matched.displayName : canonicalizeScrubStaffName(rawName);
+          var normalizedPerson = Object.assign({}, person, {
+            name: canonicalName,
+            position: person.position || (matched && matched.position) || ''
+          });
+          var existingIdx = indexByNorm[targetNorm] !== undefined ? indexByNorm[targetNorm] : -1;
+          if (existingIdx === -1) {
+            var pParts = splitFirstAndSurname(targetNorm);
+            if (pParts.first && pParts.surname) {
+              for (var i = 0; i < result.length; i++) {
+                var rNorm = normalizeStaffName(result[i] && result[i].name);
+                var rParts = splitFirstAndSurname(rNorm);
+                if (rParts.surname && rParts.surname === pParts.surname && levenshtein(pParts.first, rParts.first) <= 2) {
+                  existingIdx = i;
+                  targetNorm = rNorm;
+                  break;
+                }
+              }
+            }
+          }
+          if (existingIdx === -1) {
+            indexByNorm[targetNorm] = result.length;
             result.push(normalizedPerson);
           } else {
-            var existingIdx = indexByNorm[norm];
             result[existingIdx] = mergeTwoStaffRecords(result[existingIdx], normalizedPerson);
           }
         });
@@ -5229,8 +5341,8 @@
               pnKept.push(Object.assign({}, p, { position: 'ผู้ช่วยพยาบาล' }));
             }
           });
-          nextRnDoc.staff = dedupeAndMergeStaffList(rnKept.concat(rnMovedFromPn));
-          nextPnDoc.staff = dedupeAndMergeStaffList(pnKept.concat(pnMovedFromRn));
+          nextRnDoc.staff = dedupeAndMergeStaffList(rnKept.concat(rnMovedFromPn), defaultList);
+          nextPnDoc.staff = dedupeAndMergeStaffList(pnKept.concat(pnMovedFromRn), defaultList);
         }
 
         // Pre-merge strict separation & deduplication
@@ -5263,10 +5375,21 @@
           for (var i = 0; i < arr.length; i++) {
             if (wliCleanExactName(arr[i] && arr[i].name) === exact) return i;
           }
-          var norm = normalizeStaffName(exact);
+          var canon = matchCanonicalScrubStaff(exact, defaultList);
+          var norm = canon ? canon.normKey : normalizeStaffName(exact);
           if (!norm) return -1;
           for (var j = 0; j < arr.length; j++) {
             if (normalizeStaffName(arr[j] && arr[j].name) === norm) return j;
+          }
+          var parts = splitFirstAndSurname(norm);
+          if (parts.first && parts.surname) {
+            for (var k = 0; k < arr.length; k++) {
+              var sNorm = normalizeStaffName(arr[k] && arr[k].name);
+              var sParts = splitFirstAndSurname(sNorm);
+              if (sParts.surname && sParts.surname === parts.surname && levenshtein(parts.first, sParts.first) <= 2) {
+                return k;
+              }
+            }
           }
           return -1;
         }
@@ -5302,17 +5425,19 @@
 
             var sIdx = findIdx(tDoc.staff, entry.name);
             if (sIdx === -1) {
+              var matchedCanon = matchCanonicalScrubStaff(entry.name, defaultList);
+              var dispName = matchedCanon ? matchedCanon.displayName : canonicalizeScrubStaffName(entry.name);
               if (addMissingStaff) {
                 sIdx = tDoc.staff.length;
                 tDoc.staff.push({
                   id: 'staff-' + (isPn ? 'pn' : 'rn') + '-' + Date.now() + '-' + sIdx,
-                  name: canonicalizeScrubStaffName(entry.name),
-                  position: isPn ? 'ผู้ช่วยพยาบาล' : lookupPos(entry.name, entry.pos || 'RNชำนาญการ'),
+                  name: dispName,
+                  position: isPn ? 'ผู้ช่วยพยาบาล' : ((matchedCanon && matchedCanon.position) || lookupPos(dispName, entry.pos || 'RNชำนาญการ')),
                   entries: { morning: {}, afternoon: {}, night: {} },
                   highlights: {}
                 });
               } else {
-                unmatchedMap[canonicalizeScrubStaffName(entry.name)] = true;
+                unmatchedMap[dispName] = true;
                 return;
               }
             }
@@ -5367,6 +5492,36 @@
           }
         }
 
+        // Compute nightOver3Alerts: any night shift with > 3 combined RN + PN staff
+        var nightByDay = {};
+        function collectNightOver3(arr, grp) {
+          (arr || []).forEach(function (p) {
+            if (!p || !p.entries || !p.entries.night) return;
+            var excl = p.excludedShifts || {};
+            Object.keys(p.entries.night).forEach(function (dStr) {
+              var dNum = parseInt(dStr, 10);
+              if (!dNum || excl['night-' + dStr]) return;
+              var cell = p.entries.night[dStr];
+              if (!cell) return;
+              if (wliParseMoney(cell.ot) <= 0 && wliParseMoney(cell.work) <= 0) return;
+              if (!nightByDay[dNum]) nightByDay[dNum] = {};
+              var nk = normalizeStaffName(p.name) || wliCleanExactName(p.name);
+              if (!nightByDay[dNum][nk]) {
+                nightByDay[dNum][nk] = { name: wliCleanExactName(p.name), pos: String(p.position || '').trim(), group: grp };
+              }
+            });
+          });
+        }
+        collectNightOver3(nextRnDoc.staff, 'rn');
+        collectNightOver3(nextPnDoc.staff, 'pn');
+        var nightOver3Alerts = [];
+        Object.keys(nightByDay).map(Number).sort(function (a, b) { return a - b; }).forEach(function (dNum) {
+          var sList = Object.keys(nightByDay[dNum]).map(function (k) { return nightByDay[dNum][k]; });
+          if (sList.length > 3) {
+            nightOver3Alerts.push({ day: dNum, totalCount: sList.length, staffList: sList });
+          }
+        });
+
         var rnUpdated = Object.keys(touchedRn).length;
         var pnUpdated = Object.keys(touchedPn).length;
         return {
@@ -5381,7 +5536,8 @@
             pnStaffCount: nextPnDoc.staff.length,
             prunedRnCount: prunedRnCount,
             prunedPnCount: prunedPnCount,
-            unmatchedNames: Object.keys(unmatchedMap)
+            unmatchedNames: Object.keys(unmatchedMap),
+            nightOver3Alerts: nightOver3Alerts
           }
         };
       }
@@ -5447,10 +5603,15 @@
             ? '<span class="wli-badge wli-badge-team34">ทีม 3-4</span>'
             : '<span class="wli-badge wli-badge-team12">ทีม 1-2</span>';
           var caseInfo = 'เล็ก ' + (Number(it.smallCount) || 0) + ' / ใหญ่ ' + (Number(it.bigCount) || 0);
+          var isNightRow = mapThaiShiftToKey(it.shift) === 'night';
+          var summaryCount = String(it.staffSummary || '').split(/[,、\n]+/).map(function (x) { return x.trim(); }).filter(Boolean).length;
+          var over3Badge = (isNightRow && summaryCount > 3)
+            ? '<span class="wli-over3-badge">⚠ เสริมกำลัง (&gt;3 คน)</span>'
+            : '';
           html += '<tr>' +
             '<td style="text-align:center;"><input type="checkbox" data-wli-id="' + escHtml(it.id) + '"' + checked + ' /></td>' +
             '<td style="white-space:nowrap;">' + escHtml(dateLbl || it.dateText || '-') + '</td>' +
-            '<td style="white-space:nowrap;">' + escHtml(it.shift || '-') + '</td>' +
+            '<td style="white-space:nowrap;">' + escHtml(it.shift || '-') + over3Badge + '</td>' +
             '<td style="white-space:nowrap;">' + formBadge + '</td>' +
             '<td style="white-space:nowrap;">' + escHtml(caseInfo) + '</td>' +
             '<td style="font-size:12px;color:#334155;">' + escHtml(it.staffSummary || it.label || '-') + '</td>' +
@@ -5591,6 +5752,12 @@
             var msg2 = '✓ นำเข้าสำเร็จ: พยาบาล ' + st2.rnStaffCount + ' คน (' + st2.rnCellsUpdated + ' ช่อง) | ผู้ช่วยพยาบาล ' + st2.pnStaffCount + ' คน (' + st2.pnCellsUpdated + ' ช่อง)' + (prunedTotal > 0 ? (' | ตัดผู้ไม่มีรายรับออก ' + prunedTotal + ' คน') : '');
             if (st2.unmatchedNames && st2.unmatchedNames.length > 0) {
               msg2 += '\n⚠️ รายชื่อที่ไม่พบในตาราง (' + st2.unmatchedNames.length + ' คน): ' + st2.unmatchedNames.join(', ');
+            }
+            if (st2.nightOver3Alerts && st2.nightOver3Alerts.length > 0) {
+              msg2 += '\n⚠️ พบเวรดึกที่มีเจ้าหน้าที่เกิน 3 คน (เวรเสริมกำลัง — กรุณาตรวจสอบและยกเว้นในหน้า "🌙 ตัดเวรดึกชดเชย"):';
+              st2.nightOver3Alerts.forEach(function (al) {
+                msg2 += '\n  • คืนวันที่ ' + al.day + ' (' + al.totalCount + ' คน): ' + al.staffList.map(function (s) { return s.name; }).join(', ');
+              });
             }
             setWliResultBanner(msg2, true);
             showToast('นำเข้าสำเร็จ: พยาบาล ' + st2.rnStaffCount + ' คน, ผู้ช่วยพยาบาล ' + st2.pnStaffCount + ' คน' + (prunedTotal > 0 ? (' (ตัดผู้ไม่มีรายรับออก ' + prunedTotal + ' คน)') : ''), 'success');
@@ -5933,8 +6100,23 @@
           if (auditState.selectedDay > daysInMonth.length) auditState.selectedDay = 1;
           var dayMap = {};
           daysInMonth.forEach(function (dObj) {
-            dayMap[dObj.day] = { morning: [], afternoon: [], night: [], uniqueCount: 0, tripleMap: {} };
+            dayMap[dObj.day] = { morning: [], afternoon: [], night: [], combinedNightCount: 0, uniqueCount: 0, tripleMap: {} };
           });
+          function countCombinedNightForAudit(dObj) {
+            if (!dObj || !Array.isArray(dObj.staff)) return;
+            dObj.staff.forEach(function (person) {
+              var nMap = (person && person.entries && person.entries.night) || {};
+              daysInMonth.forEach(function (dInfo) {
+                var cell = nMap[String(dInfo.day)];
+                if (!cell) return;
+                if (auditToNum(cell.ot) + auditToNum(cell.work) > 0) {
+                  dayMap[dInfo.day].combinedNightCount++;
+                }
+              });
+            });
+          }
+          countCombinedNightForAudit(rnDoc);
+          countCombinedNightForAudit(pnDoc);
           function addDocToDays(dObj, subForm) {
             if (!dObj || !Array.isArray(dObj.staff)) return;
             var isPnSub = subForm === 'pn';
@@ -5997,7 +6179,11 @@
           dHtml += '<div class="audit-shift-sections">';
           AUDIT_SHIFTS.forEach(function (sh) {
             var rows = activeBucket[sh.key] || [];
-            dHtml += '<div class="audit-shift-card"><div class="audit-shift-card-head"><span>' + sh.sectionTitle + '</span><span class="audit-shift-count">' + rows.length + ' คน</span></div>';
+            var isNightOver3 = sh.key === 'night' && (activeBucket.combinedNightCount || 0) > 3;
+            var over3Html = isNightOver3
+              ? '<span class="audit-over3-badge">⚠ เวรดึกเกิน 3 คน (' + activeBucket.combinedNightCount + ' คน — ตรวจสอบเวรเสริมกำลัง)</span>'
+              : '';
+            dHtml += '<div class="audit-shift-card"><div class="audit-shift-card-head"><span>' + sh.sectionTitle + over3Html + '</span><span class="audit-shift-count">' + rows.length + ' คน</span></div>';
             if (rows.length === 0) {
               dHtml += '<div class="audit-shift-empty">ไม่มีเจ้าหน้าที่ขึ้นเวรนี้</div>';
             } else {
@@ -6123,6 +6309,7 @@
         holidays: [],
         nextMonthDay1Holiday: false,
         excludeNightOnHoliday: true,
+        exemptNightShifts: {},
         kOverrides: {},
         manualPickedMap: {},
         lastRows: []
@@ -6217,6 +6404,9 @@
               if (ndState.excludeNightOnHoliday && c.weekdayIndex >= 1 && c.weekdayIndex <= 4 && holMap[c.day]) {
                 return;
               }
+              if (ndState.exemptNightShifts[ndState.targetSubForm + ':' + person.id + '|' + c.day]) {
+                return;
+              }
               qualifyingNights.push(c.day);
             });
           var autoK = qualifyingNights.length;
@@ -6283,6 +6473,60 @@
         html += '<label class="nd-checkbox-label"><input type="checkbox" id="nd-excl-hol-night-cb"' + (ndState.excludeNightOnHoliday ? ' checked' : '') + ' /><span>ไม่นับคืนวัน จ.–พฤ. ที่ตรงกับวันหยุดนักขัตฤกษ์</span></label>';
         html += '</div></div>';
 
+        // Scan ALL qualifying Sun-Thu night shifts across RN + PN combined for > 3 staff (reinforcement)
+        var over3ByDay = {};
+        function scanOver3Doc(dObj, subKey) {
+          if (!dObj || !Array.isArray(dObj.staff)) return;
+          dObj.staff.forEach(function (p) {
+            if (!p || !p.entries || !p.entries.night) return;
+            Object.keys(p.entries.night).forEach(function (dStr) {
+              var dNum = Number(dStr);
+              if (!(dNum >= 1 && dNum <= totalDays)) return;
+              var cell = p.entries.night[dStr];
+              if (!cell || (auditToNum(cell.ot) + auditToNum(cell.work)) <= 0) return;
+              var wd = ndGetWeekdayIndex(dNum, month, year);
+              if (wd < 0 || wd > 4) return;
+              if (dNum < totalDays) {
+                if (holMap[dNum + 1]) return;
+              } else if (ndState.nextMonthDay1Holiday) {
+                return;
+              }
+              if (ndState.excludeNightOnHoliday && wd >= 1 && wd <= 4 && holMap[dNum]) return;
+              if (!over3ByDay[dNum]) over3ByDay[dNum] = [];
+              var sKey = subKey + ':' + p.id;
+              if (!over3ByDay[dNum].some(function (x) { return x.staffKey === sKey; })) {
+                over3ByDay[dNum].push({
+                  staffKey: sKey,
+                  subForm: subKey,
+                  staffId: p.id,
+                  name: p.name || '(ไม่ระบุชื่อ)'
+                });
+              }
+            });
+          });
+        }
+        scanOver3Doc(rnDoc, 'rn');
+        scanOver3Doc(pnDoc, 'pn');
+        var over3Days = Object.keys(over3ByDay).map(Number).sort(function (a, b) { return a - b; }).filter(function (d) { return over3ByDay[d].length > 3; });
+        if (over3Days.length > 0) {
+          html += '<div class="nd-over3-panel"><div class="nd-over3-title">⚠ พบเวรดึก (อา.–พฤ.) ที่มีเจ้าหน้าที่เกิน 3 คน (เวรเสริมกำลัง — คลิกชื่อคนที่มาขึ้นเช้าต่อเพื่อไม่นับตัดวันทำการ)</div><div class="nd-over3-list">';
+          over3Days.forEach(function (dNum) {
+            var sList = over3ByDay[dNum];
+            html += '<div class="nd-over3-row"><span class="nd-over3-date">คืนวันที่ ' + dNum + ' (' + sList.length + ' คน):</span><div class="nd-over3-chips">';
+            sList.forEach(function (st) {
+              var exKey = st.staffKey + '|' + dNum;
+              var isEx = Boolean(ndState.exemptNightShifts[exKey]);
+              html += '<button type="button" class="nd-over3-chip ' + (isEx ? 'exempt' : '') + '" data-nd-exempt-key="' + escHtml(exKey) + '" data-nd-exempt-sid="' + escHtml(st.staffId) + '">';
+              html += '<span>' + escHtml(st.name) + '</span>';
+              if (st.subForm === 'pn') html += '<span class="nd-over3-pn-tag">PN</span>';
+              if (isEx) html += '<span class="nd-over3-ex-tag">✓ เสริมกำลัง (ไม่หัก)</span>';
+              html += '</button>';
+            });
+            html += '</div></div>';
+          });
+          html += '</div></div>';
+        }
+
         html += '<div class="nd-section"><div class="nd-section-head">';
         html += '<div class="nd-section-title">ขั้นที่ 2: ตารางพรีวิวการเลือกตัดเวรอัตโนมัติ (ปรับจำนวน K หรือคลิกสลับชิปเวรได้อิสระ)</div>';
         html += '<div class="nd-summary-pills"><span>ตัดทั้งหมด <strong>' + sumShiftsDed + '</strong> เวร (' + sumStaffDed + ' คน)</span><span>ก่อนตัด: <strong>' + auditFormatMoney(sumBefore) + '</strong> ฿</span><span class="nd-deduct-text">หักออก: <strong>-' + auditFormatMoney(sumDeduct) + '</strong> ฿</span><span class="nd-net-text">สุทธิ: <strong>' + auditFormatMoney(sumNet) + '</strong> ฿</span></div></div>';
@@ -6323,6 +6567,7 @@
         ndState.holidays = Array.isArray(refD && refD.header && refD.header.holidays) ? refD.header.holidays.slice() : [];
         ndState.nextMonthDay1Holiday = (m === 12);
         ndState.excludeNightOnHoliday = true;
+        ndState.exemptNightShifts = {};
         ndState.kOverrides = {};
         ndState.manualPickedMap = {};
         ndModalEl.classList.add('open');
@@ -6382,6 +6627,17 @@
           if (idx >= 0) ndState.holidays.splice(idx, 1);
           else { ndState.holidays.push(dNum); ndState.holidays.sort(function (a, b) { return a - b; }); }
           ndState.manualPickedMap = {};
+          renderNightDeductModal();
+          return;
+        }
+        var exBtn = e.target.closest('[data-nd-exempt-key]');
+        if (exBtn) {
+          var exKey = exBtn.getAttribute('data-nd-exempt-key');
+          var exSid = exBtn.getAttribute('data-nd-exempt-sid');
+          if (ndState.exemptNightShifts[exKey]) delete ndState.exemptNightShifts[exKey];
+          else ndState.exemptNightShifts[exKey] = true;
+          delete ndState.kOverrides[exSid];
+          delete ndState.manualPickedMap[exSid];
           renderNightDeductModal();
           return;
         }
