@@ -1416,6 +1416,20 @@
     .audit-over3-badge { display: inline-flex; align-items: center; margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
     .wli-over3-badge { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
     .wli-over3-warn-box { margin-top: 8px; padding: 9px 12px; border-radius: 8px; background: #fffbeb; border: 1.5px solid #f59e0b; color: #92400e; font-size: 12.5px; line-height: 1.5; }
+    .nd-rule-note { font-size: 12px; color: #0f766e; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 7px; padding: 6px 10px; margin-bottom: 8px; font-weight: 600; }
+    .nd-prev-section { background: #f8fafc; }
+    .nd-prev-holiday-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 12.5px; font-weight: 600; }
+    .nd-prev-badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: #e0f2fe; color: #0369a1; font-size: 12px; font-weight: 700; }
+    .nd-prev-over3-hint { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; font-size: 11.5px; font-weight: 700; }
+    .nd-prev-status { font-size: 12px; color: #475569; margin-bottom: 8px; }
+    .nd-prev-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .nd-prev-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .nd-prev-chip:hover { border-color: #0f766e; color: #0f766e; }
+    .nd-prev-chip.selected { background: #0f766e; border-color: #0f766e; color: #ffffff; }
+    .nd-prev-grp { font-size: 10px; font-weight: 700; padding: 0 4px; border-radius: 4px; }
+    .nd-prev-grp.rn { background: #e0f2fe; color: #0369a1; }
+    .nd-prev-grp.pn { background: #fef3c7; color: #92400e; }
+    .nd-prev-chip.selected .nd-prev-grp { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
   </style>
   <style id="dynamic-page-size">@page { size: legal landscape; margin: 7mm 8mm; }</style>
 </head>
@@ -6304,11 +6318,14 @@
       };
       var ND_SHIFT_SHORT = { morning: 'ช', afternoon: 'บ', night: 'ด' };
       var ND_SHIFT_FULL = { morning: 'เช้า', afternoon: 'บ่าย', night: 'ดึก' };
+      var ND_MONTH_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
       var ndState = {
         targetSubForm: 'rn',
         holidays: [],
         nextMonthDay1Holiday: false,
-        excludeNightOnHoliday: true,
+        prevMonthNightStaff: [],
+        prevLookupStatus: '',
+        isFetchingPrevCloud: false,
         exemptNightShifts: {},
         kOverrides: {},
         manualPickedMap: {},
@@ -6317,6 +6334,89 @@
 
       function ndGetWeekdayIndex(day, month, bYear) {
         return new Date(Number(bYear) - 543, Number(month) - 1, Number(day)).getDay();
+      }
+      function ndIsQualifyingNightDay(day, totalDays, month, bYear, holMap, nextMonthDay1Hol) {
+        var d = Number(day);
+        if (!(d >= 1 && d <= totalDays)) return false;
+        if (d < totalDays) {
+          var nextDay = d + 1;
+          var nextWd = ndGetWeekdayIndex(nextDay, month, bYear);
+          return nextWd >= 1 && nextWd <= 5 && !holMap[nextDay];
+        }
+        var nextDay1Wd = new Date(Number(bYear) - 543, Number(month), 1).getDay();
+        return nextDay1Wd >= 1 && nextDay1Wd <= 5 && !nextMonthDay1Hol;
+      }
+      function ndExtractNightWorkersOnDay(dObj, dayNum) {
+        var norms = [];
+        if (!dObj || !Array.isArray(dObj.staff)) return norms;
+        var dStr = String(dayNum);
+        dObj.staff.forEach(function (p) {
+          var cell = p && p.entries && p.entries.night && p.entries.night[dStr];
+          if (!cell) return;
+          if (auditToNum(cell.ot) + auditToNum(cell.work) > 0) {
+            var nm = normalizeStaffName(p.name);
+            if (nm) norms.push(nm);
+          }
+        });
+        return norms;
+      }
+      function ndLookupPrevMonthLocal(pMonth, pYear, pLastDay) {
+        try {
+          var allLocal = loadLocalDocs('scrub') || {};
+          var rnKey = getMonthKey(pMonth, pYear, 'scrub', 'rn');
+          var pnKey = getMonthKey(pMonth, pYear, 'scrub', 'pn');
+          var map = {};
+          var hasAny = false;
+          if (allLocal[rnKey]) {
+            hasAny = true;
+            ndExtractNightWorkersOnDay(allLocal[rnKey], pLastDay).forEach(function (n) { map[n] = true; });
+          }
+          if (allLocal[pnKey]) {
+            hasAny = true;
+            ndExtractNightWorkersOnDay(allLocal[pnKey], pLastDay).forEach(function (n) { map[n] = true; });
+          }
+          return { hasAnyDoc: hasAny, names: Object.keys(map) };
+        } catch (e) {
+          return { hasAnyDoc: false, names: [] };
+        }
+      }
+      function ndFetchPrevMonthCloud(pMonth, pYear, pLastDay) {
+        var url = state.syncConfig && state.syncConfig.scriptUrl;
+        if (!url) {
+          ndState.prevLookupStatus = 'ยังไม่ได้เชื่อมต่อ Google Sheets — กรุณาคลิกเลือกชื่อผู้ขึ้นเวรดึกคืนสิ้นเดือนด้วยตนเองด้านล่าง';
+          renderNightDeductModal();
+          return;
+        }
+        ndState.isFetchingPrevCloud = true;
+        ndState.prevLookupStatus = 'กำลังดึงข้อมูลคืนวันที่ ' + pLastDay + ' ' + getThaiMonthName(pMonth) + ' ' + pYear + ' จากคลาวด์...';
+        renderNightDeductModal();
+        var rnKey = getMonthKey(pMonth, pYear, 'scrub', 'rn');
+        var pnKey = getMonthKey(pMonth, pYear, 'scrub', 'pn');
+        Promise.all([
+          apiFetchRemote(url, rnKey, 'scrub').catch(function () { return null; }),
+          apiFetchRemote(url, pnKey, 'scrub').catch(function () { return null; })
+        ]).then(function (results) {
+          var map = {};
+          if (results[0] && results[0].ok && results[0].data) {
+            ndExtractNightWorkersOnDay(results[0].data, pLastDay).forEach(function (n) { map[n] = true; });
+          }
+          if (results[1] && results[1].ok && results[1].data) {
+            ndExtractNightWorkersOnDay(results[1].data, pLastDay).forEach(function (n) { map[n] = true; });
+          }
+          var arr = Object.keys(map);
+          if (arr.length > 0) {
+            ndState.prevMonthNightStaff = arr;
+            ndState.manualPickedMap = {};
+            ndState.prevLookupStatus = '✓ ดึงข้อมูลจากคลาวด์สำเร็จ พบผู้ขึ้นเวรดึกคืนวันที่ ' + pLastDay + ' ' + getThaiMonthName(pMonth) + ' จำนวน ' + arr.length + ' คน';
+          } else {
+            ndState.prevLookupStatus = 'ไม่พบข้อมูลเวรดึกคืนวันที่ ' + pLastDay + ' ' + getThaiMonthName(pMonth) + ' บนคลาวด์ — สามารถคลิกเลือกชื่อด้วยตนเองได้';
+          }
+        }).catch(function () {
+          ndState.prevLookupStatus = 'ไม่สามารถดึงข้อมูลเดือนก่อนหน้าจากคลาวด์ได้ — สามารถคลิกเลือกชื่อด้วยตนเองได้';
+        }).finally(function () {
+          ndState.isFetchingPrevCloud = false;
+          renderNightDeductModal();
+        });
       }
       function ndSelectAutoDeductKeys(candidates, kCount) {
         var k = Math.max(0, Math.min(kCount, candidates.length));
@@ -6358,7 +6458,17 @@
         var holMap = {};
         ndState.holidays.forEach(function (d) { holMap[Number(d)] = true; });
 
-        ndSubtitleEl.textContent = 'เดือน ' + monthName + ' พ.ศ. ' + year + ' • คำนวณเวรดึกคืน อา.–พฤ. ที่ต้องชดเชยวันทำการและเลือกตัดเวรที่หักเงินน้อยที่สุดอัตโนมัติ (ไฮไลต์สีแดงบนจอและซ่อนเมื่อพิมพ์)';
+        var prevMonth = month === 1 ? 12 : month - 1;
+        var prevYear = month === 1 ? year - 1 : year;
+        var prevLastDay = getDaysInMonth(prevMonth, prevYear).length;
+        var prevMonthName = getThaiMonthName(prevMonth);
+        var prevMonthShort = ND_MONTH_SHORT[prevMonth - 1];
+        var day1Wd = ndGetWeekdayIndex(1, month, year);
+        var isDay1Workday = day1Wd >= 1 && day1Wd <= 5 && !holMap[1];
+        var prevStaffMap = {};
+        ndState.prevMonthNightStaff.forEach(function (n) { prevStaffMap[n] = true; });
+
+        ndSubtitleEl.textContent = 'เดือน ' + monthName + ' พ.ศ. ' + year + ' • นับเวรดึกที่วันถัดไปเป็นวันทำการราชการและเลือกตัดเวรที่หักเงินน้อยที่สุดอัตโนมัติ (ไฮไลต์สีแดงบนจอและซ่อนเมื่อพิมพ์)';
 
         var staffList = (activeDoc && Array.isArray(activeDoc.staff)) ? activeDoc.staff : [];
         var rows = [];
@@ -6392,24 +6502,23 @@
               });
             });
           }
-          var qualifyingNights = [];
-          candidates.filter(function (c) { return c.shiftKey === 'night' && c.weekdayIndex >= 0 && c.weekdayIndex <= 4; })
+          var qualifyingLabels = [];
+          var pNorm = normalizeStaffName(person && person.name);
+          if (isDay1Workday && pNorm && prevStaffMap[pNorm]) {
+            qualifyingLabels.push(prevLastDay + ' ' + prevMonthShort);
+          }
+          candidates.filter(function (c) { return c.shiftKey === 'night'; })
             .sort(function (a, b) { return a.day - b.day; })
             .forEach(function (c) {
-              if (c.day < totalDays) {
-                if (holMap[c.day + 1]) return;
-              } else if (ndState.nextMonthDay1Holiday) {
-                return;
-              }
-              if (ndState.excludeNightOnHoliday && c.weekdayIndex >= 1 && c.weekdayIndex <= 4 && holMap[c.day]) {
+              if (!ndIsQualifyingNightDay(c.day, totalDays, month, year, holMap, ndState.nextMonthDay1Holiday)) {
                 return;
               }
               if (ndState.exemptNightShifts[ndState.targetSubForm + ':' + person.id + '|' + c.day]) {
                 return;
               }
-              qualifyingNights.push(c.day);
+              qualifyingLabels.push(String(c.day));
             });
-          var autoK = qualifyingNights.length;
+          var autoK = qualifyingLabels.length;
           var effK = ndState.kOverrides[person.id] !== undefined
             ? Math.max(0, Math.min(candidates.length, ndState.kOverrides[person.id]))
             : autoK;
@@ -6435,7 +6544,7 @@
           rows.push({
             person: person,
             candidates: candidates,
-            qualifyingNights: qualifyingNights,
+            qualifyingLabels: qualifyingLabels,
             effectiveK: effK,
             selectedMap: selectedMap,
             beforeTotal: beforeTotal,
@@ -6468,12 +6577,55 @@
         });
         html += '</div>';
 
+        html += '<div class="nd-rule-note">เกณฑ์ตัดดึก: นับทุกเวรดึกที่วันถัดไปเป็นวันทำการราชการ (จ.–ศ. ที่ไม่ใช่วันหยุดนักขัตฤกษ์) — เช่น ดึก 10 ธ.ค.→11 ทำการ = นับตัด, ดึก 9 ธ.ค.→10 หยุด = ไม่ตัด</div>';
+
         html += '<div class="nd-options-row">';
         html += '<label class="nd-checkbox-label"><input type="checkbox" id="nd-next-day1-cb"' + (ndState.nextMonthDay1Holiday ? ' checked' : '') + ' /><span>วันที่ 1 ของเดือนถัดไปเป็นวันหยุดนักขัตฤกษ์ (เช่น 1 ม.ค. วันปีใหม่ — ดึกคืนสิ้นเดือนไม่เสียวันทำการ)</span></label>';
-        html += '<label class="nd-checkbox-label"><input type="checkbox" id="nd-excl-hol-night-cb"' + (ndState.excludeNightOnHoliday ? ' checked' : '') + ' /><span>ไม่นับคืนวัน จ.–พฤ. ที่ตรงกับวันหยุดนักขัตฤกษ์</span></label>';
         html += '</div></div>';
 
-        // Scan ALL qualifying Sun-Thu night shifts across RN + PN combined for > 3 staff (reinforcement)
+        // Previous Month Last-Day Night Carry-Over Section
+        html += '<div class="nd-section nd-prev-section"><div class="nd-section-head">';
+        html += '<div class="nd-section-title">📆 เวรดึกคืนวันสิ้นเดือนก่อนหน้า (คืนวันที่ ' + prevLastDay + ' ' + escHtml(prevMonthName) + ' ' + prevYear + ' → เช้าวันที่ 1 ' + escHtml(monthName) + ')</div>';
+        if (isDay1Workday) {
+          html += '<div class="nd-holiday-actions">';
+          html += '<span class="nd-prev-badge">เลือกแล้ว ' + ndState.prevMonthNightStaff.length + ' คน (+1 เวรต่อคน)</span>';
+          if (ndState.prevMonthNightStaff.length > 3) {
+            html += '<span class="nd-prev-over3-hint">⚠ เกิน 3 คน — ตรวจสอบเวรเสริมกำลัง</span>';
+          }
+          html += '<button type="button" class="btn btn-secondary" style="height:26px;font-size:12px;padding:0 9px;" id="nd-fetch-prev-cloud-btn"' + (ndState.isFetchingPrevCloud ? ' disabled' : '') + '>' + (ndState.isFetchingPrevCloud ? 'กำลังดึง...' : ('☁ ดึงข้อมูลคืนวันที่ ' + prevLastDay + ' ' + escHtml(prevMonthName) + ' จากคลาวด์')) + '</button>';
+          html += '</div>';
+        }
+        html += '</div>';
+        if (!isDay1Workday) {
+          html += '<div class="nd-prev-holiday-pill">✓ วันที่ 1 ' + escHtml(monthName) + ' เป็นวันหยุด — ไม่ต้องนับเวรดึกคืนวันที่ ' + prevLastDay + ' ' + escHtml(prevMonthName) + '</div>';
+        } else {
+          if (ndState.prevLookupStatus) {
+            html += '<div class="nd-prev-status">' + escHtml(ndState.prevLookupStatus) + '</div>';
+          }
+          var seenPrevSel = {};
+          var combinedStaff = [];
+          function addSelDoc(dObj, sKey) {
+            if (!dObj || !Array.isArray(dObj.staff)) return;
+            dObj.staff.forEach(function (p) {
+              if (!p || !p.name) return;
+              var nm = normalizeStaffName(p.name);
+              if (!nm || seenPrevSel[nm]) return;
+              seenPrevSel[nm] = true;
+              combinedStaff.push({ norm: nm, name: p.name, subForm: sKey });
+            });
+          }
+          addSelDoc(rnDoc, 'rn');
+          addSelDoc(pnDoc, 'pn');
+          html += '<div class="nd-prev-chips">';
+          combinedStaff.forEach(function (st) {
+            var isSel = Boolean(prevStaffMap[st.norm]);
+            html += '<button type="button" class="nd-prev-chip ' + (isSel ? 'selected' : '') + '" data-nd-prev-norm="' + escHtml(st.norm) + '"><span>' + (isSel ? '✓ ' : '') + escHtml(st.name) + '</span><span class="nd-prev-grp ' + st.subForm + '">' + (st.subForm === 'pn' ? 'PN' : 'RN') + '</span></button>';
+          });
+          html += '</div>';
+        }
+        html += '</div>';
+
+        // Scan ALL qualifying night shifts (exact D+1 workday rule) across RN + PN combined for > 3 staff (reinforcement)
         var over3ByDay = {};
         function scanOver3Doc(dObj, subKey) {
           if (!dObj || !Array.isArray(dObj.staff)) return;
@@ -6484,14 +6636,7 @@
               if (!(dNum >= 1 && dNum <= totalDays)) return;
               var cell = p.entries.night[dStr];
               if (!cell || (auditToNum(cell.ot) + auditToNum(cell.work)) <= 0) return;
-              var wd = ndGetWeekdayIndex(dNum, month, year);
-              if (wd < 0 || wd > 4) return;
-              if (dNum < totalDays) {
-                if (holMap[dNum + 1]) return;
-              } else if (ndState.nextMonthDay1Holiday) {
-                return;
-              }
-              if (ndState.excludeNightOnHoliday && wd >= 1 && wd <= 4 && holMap[dNum]) return;
+              if (!ndIsQualifyingNightDay(dNum, totalDays, month, year, holMap, ndState.nextMonthDay1Holiday)) return;
               if (!over3ByDay[dNum]) over3ByDay[dNum] = [];
               var sKey = subKey + ':' + p.id;
               if (!over3ByDay[dNum].some(function (x) { return x.staffKey === sKey; })) {
@@ -6509,7 +6654,7 @@
         scanOver3Doc(pnDoc, 'pn');
         var over3Days = Object.keys(over3ByDay).map(Number).sort(function (a, b) { return a - b; }).filter(function (d) { return over3ByDay[d].length > 3; });
         if (over3Days.length > 0) {
-          html += '<div class="nd-over3-panel"><div class="nd-over3-title">⚠ พบเวรดึก (อา.–พฤ.) ที่มีเจ้าหน้าที่เกิน 3 คน (เวรเสริมกำลัง — คลิกชื่อคนที่มาขึ้นเช้าต่อเพื่อไม่นับตัดวันทำการ)</div><div class="nd-over3-list">';
+          html += '<div class="nd-over3-panel"><div class="nd-over3-title">⚠ พบเวรดึกที่เข้าเกณฑ์ตัดวันทำการและมีเจ้าหน้าที่เกิน 3 คน (เวรเสริมกำลัง — คลิกชื่อคนที่มาขึ้นเช้าต่อเพื่อไม่นับตัดวันทำการ)</div><div class="nd-over3-list">';
           over3Days.forEach(function (dNum) {
             var sList = over3ByDay[dNum];
             html += '<div class="nd-over3-row"><span class="nd-over3-date">คืนวันที่ ' + dNum + ' (' + sList.length + ' คน):</span><div class="nd-over3-chips">';
@@ -6531,14 +6676,14 @@
         html += '<div class="nd-section-title">ขั้นที่ 2: ตารางพรีวิวการเลือกตัดเวรอัตโนมัติ (ปรับจำนวน K หรือคลิกสลับชิปเวรได้อิสระ)</div>';
         html += '<div class="nd-summary-pills"><span>ตัดทั้งหมด <strong>' + sumShiftsDed + '</strong> เวร (' + sumStaffDed + ' คน)</span><span>ก่อนตัด: <strong>' + auditFormatMoney(sumBefore) + '</strong> ฿</span><span class="nd-deduct-text">หักออก: <strong>-' + auditFormatMoney(sumDeduct) + '</strong> ฿</span><span class="nd-net-text">สุทธิ: <strong>' + auditFormatMoney(sumNet) + '</strong> ฿</span></div></div>';
 
-        html += '<div class="audit-table-wrap nd-table-wrap"><table class="audit-table"><thead><tr><th style="width:175px;">ชื่อ - สกุล</th><th style="width:165px;">เวรดึก (อา.–พฤ.) ที่เข้าเกณฑ์</th><th>เวรที่ระบบเลือกตัด (คลิกสลับเวรได้)</th><th class="num" style="width:84px;">ยอดก่อนตัด</th><th class="num" style="width:80px;">ยอดที่หัก</th><th class="num" style="width:88px;">คงเหลือสุทธิ</th></tr></thead><tbody>';
+        html += '<div class="audit-table-wrap nd-table-wrap"><table class="audit-table"><thead><tr><th style="width:175px;">ชื่อ - สกุล</th><th style="width:175px;">เวรดึกที่เข้าเกณฑ์ (วันถัดไปทำการ)</th><th>เวรที่ระบบเลือกตัด (คลิกสลับเวรได้)</th><th class="num" style="width:84px;">ยอดก่อนตัด</th><th class="num" style="width:80px;">ยอดที่หัก</th><th class="num" style="width:88px;">คงเหลือสุทธิ</th></tr></thead><tbody>';
         rows.forEach(function (r) {
           html += '<tr><td><div class="nd-staff-name">' + escHtml(r.person.name || '(ไม่ระบุชื่อ)') + '</div><div class="nd-staff-pos">' + escHtml(r.person.position || '') + '</div></td>';
           html += '<td><div class="nd-k-row">';
           html += '<button type="button" class="nd-k-btn" data-nd-k-id="' + escHtml(r.person.id) + '" data-nd-k-delta="-1" data-nd-k-cur="' + r.effectiveK + '" data-nd-k-max="' + r.candidates.length + '"' + (r.effectiveK <= 0 ? ' disabled' : '') + '>-</button>';
           html += '<span class="nd-k-val">' + r.effectiveK + ' เวร</span>';
           html += '<button type="button" class="nd-k-btn" data-nd-k-id="' + escHtml(r.person.id) + '" data-nd-k-delta="1" data-nd-k-cur="' + r.effectiveK + '" data-nd-k-max="' + r.candidates.length + '"' + (r.effectiveK >= r.candidates.length ? ' disabled' : '') + '>+</button>';
-          html += '</div><div class="nd-night-dates">' + (r.qualifyingNights.length > 0 ? ('คืนวันที่: ' + r.qualifyingNights.join(', ')) : 'ไม่มีเวรดึก อา.–พฤ.') + '</div></td>';
+          html += '</div><div class="nd-night-dates">' + (r.qualifyingLabels.length > 0 ? ('คืนวันที่: ' + escHtml(r.qualifyingLabels.join(', '))) : 'ไม่มีเวรดึกที่เข้าเกณฑ์') + '</div></td>';
           html += '<td>';
           if (r.candidates.length === 0) {
             html += '<span class="nd-no-shifts">ไม่มีเวรที่มีรายได้</span>';
@@ -6564,12 +6709,42 @@
         var pair = getAuditPairDocs();
         var refD = ndState.targetSubForm === 'pn' ? pair.pnDoc : pair.rnDoc;
         var m = Number(refD && refD.header && refD.header.month) || 6;
+        var y = Number(refD && refD.header && refD.header.buddhistYear) || 2569;
+        var pM = m === 1 ? 12 : m - 1;
+        var pY = m === 1 ? y - 1 : y;
+        var pLast = getDaysInMonth(pM, pY).length;
+
         ndState.holidays = Array.isArray(refD && refD.header && refD.header.holidays) ? refD.header.holidays.slice() : [];
         ndState.nextMonthDay1Holiday = (m === 12);
-        ndState.excludeNightOnHoliday = true;
         ndState.exemptNightShifts = {};
         ndState.kOverrides = {};
         ndState.manualPickedMap = {};
+        ndState.prevLookupStatus = '';
+        ndState.isFetchingPrevCloud = false;
+
+        var savedPrev = (refD && refD.header && Array.isArray(refD.header.prevMonthNightStaff) && refD.header.prevMonthNightStaff.length > 0)
+          ? refD.header.prevMonthNightStaff
+          : ((pair.rnDoc && pair.rnDoc.header && Array.isArray(pair.rnDoc.header.prevMonthNightStaff) && pair.rnDoc.header.prevMonthNightStaff.length > 0) ? pair.rnDoc.header.prevMonthNightStaff : null);
+        if (savedPrev) {
+          ndState.prevMonthNightStaff = savedPrev.map(function (n) { return normalizeStaffName(n); }).filter(Boolean);
+          ndState.prevLookupStatus = 'โหลดรายชื่อที่บันทึกไว้แล้ว (' + ndState.prevMonthNightStaff.length + ' คน)';
+        } else {
+          var localRes = ndLookupPrevMonthLocal(pM, pY, pLast);
+          if (localRes.names.length > 0) {
+            ndState.prevMonthNightStaff = localRes.names;
+            ndState.prevLookupStatus = 'ตรวจพบอัตโนมัติจากข้อมูลในเครื่องคืนวันที่ ' + pLast + ' ' + getThaiMonthName(pM) + ' (' + localRes.names.length + ' คน)';
+          } else {
+            ndState.prevMonthNightStaff = [];
+            var d1Wd = ndGetWeekdayIndex(1, m, y);
+            var hMap = {};
+            ndState.holidays.forEach(function (d) { hMap[Number(d)] = true; });
+            if (!localRes.hasAnyDoc && state.syncConfig && state.syncConfig.scriptUrl && d1Wd >= 1 && d1Wd <= 5 && !hMap[1]) {
+              ndModalEl.classList.add('open');
+              ndFetchPrevMonthCloud(pM, pY, pLast);
+              return;
+            }
+          }
+        }
         ndModalEl.classList.add('open');
         renderNightDeductModal();
       }
@@ -6594,6 +6769,25 @@
             ndState.manualPickedMap = {};
             renderNightDeductModal();
           }
+          return;
+        }
+        if (e.target.closest('#nd-fetch-prev-cloud-btn')) {
+          var cm = Number(state.doc && state.doc.header && state.doc.header.month) || 6;
+          var cy = Number(state.doc && state.doc.header && state.doc.header.buddhistYear) || 2569;
+          var pm = cm === 1 ? 12 : cm - 1;
+          var py = cm === 1 ? cy - 1 : cy;
+          var pl = getDaysInMonth(pm, py).length;
+          ndFetchPrevMonthCloud(pm, py, pl);
+          return;
+        }
+        var prevChip = e.target.closest('[data-nd-prev-norm]');
+        if (prevChip) {
+          var pNm = prevChip.getAttribute('data-nd-prev-norm');
+          var pIdx = ndState.prevMonthNightStaff.indexOf(pNm);
+          if (pIdx >= 0) ndState.prevMonthNightStaff.splice(pIdx, 1);
+          else ndState.prevMonthNightStaff.push(pNm);
+          ndState.manualPickedMap = {};
+          renderNightDeductModal();
           return;
         }
         if (e.target.closest('#nd-fill-hol-btn')) {
@@ -6671,10 +6865,6 @@
           ndState.nextMonthDay1Holiday = Boolean(e.target.checked);
           ndState.manualPickedMap = {};
           renderNightDeductModal();
-        } else if (e.target && e.target.id === 'nd-excl-hol-night-cb') {
-          ndState.excludeNightOnHoliday = Boolean(e.target.checked);
-          ndState.manualPickedMap = {};
-          renderNightDeductModal();
         }
       });
       document.getElementById('nd-apply-btn').addEventListener('click', function () {
@@ -6692,6 +6882,7 @@
           var next = JSON.parse(JSON.stringify(dObj));
           next.updatedAt = new Date().toISOString();
           next.header.holidays = ndState.holidays.slice();
+          next.header.prevMonthNightStaff = ndState.prevMonthNightStaff.slice();
           next.staff = (next.staff || []).map(function (member) {
             member.excludedShifts = excludedByStaffId[member.id] || {};
             return member;
