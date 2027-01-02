@@ -1467,6 +1467,13 @@
     .audit-row-extra { background: #f0fdf4; }
     .audit-extra-pill { display: inline-flex; align-items: center; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #dcfce7; color: #15803d; border: 1px solid #86efac; white-space: nowrap; }
     .audit-strike-green { text-decoration: line-through; color: #15803d; }
+    .btn-auto-team2 { background: #fefce8; color: #854d0e; border: 1px solid #facc15; font-weight: 700; }
+    .btn-auto-team2:hover { background: #fef9c3; border-color: #eab308; }
+    .et-all-clear-banner { padding: 10px 14px; border-radius: 10px; background: #ecfdf5; border: 1.5px solid #34d399; color: #065f46; font-size: 13.5px; font-weight: 700; text-align: center; }
+    .et-section-a { display: flex; flex-direction: column; gap: 8px; }
+    .et-section-a-head { font-size: 13.5px; font-weight: 800; color: #b45309; background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 9px; padding: 7px 12px; }
+    .et-resolved-details { border: 1px solid #bbf7d0; background: #f0fdf4; border-radius: 10px; padding: 8px 12px; }
+    .et-resolved-summary { font-size: 13px; font-weight: 700; color: #166534; cursor: pointer; user-select: none; }
   </style>
   <style id="dynamic-page-size">@page { size: legal landscape; margin: 7mm 8mm; }</style>
 </head>
@@ -1974,6 +1981,10 @@
           <label id="wli-prune-zero-wrap" style="display:none;align-items:center;gap:6px;font-size:13.5px;cursor:pointer;">
             <input type="checkbox" id="wli-prune-zero-cb" checked />
             <span>ตัดรายชื่อเจ้าหน้าที่ที่ไม่มีรายรับ (0.00 บาท) ออกอัตโนมัติ</span>
+          </label>
+          <label id="wli-auto-extra-wrap" style="display:none;align-items:center;gap:6px;font-size:13.5px;cursor:pointer;color:#15803d;font-weight:600;">
+            <input type="checkbox" id="wli-auto-extra-cb" checked />
+            <span>🟢 แยกทีม 2, 3, 4 ไปฟอร์มทีมเสริมอัตโนมัติ (ไฮไลต์สีเขียวในฟอร์มหลัก)</span>
           </label>
         </div>
 
@@ -5422,6 +5433,7 @@
         var overwrite = !opts || opts.overwrite !== false;
         var addMissingStaff = !opts || opts.addMissingStaff !== false;
         var pruneZeroPay = !opts || opts.pruneZeroPay !== false;
+        var autoSplitTeam2Plus = !opts || opts.autoSplitTeam2Plus !== false;
         var defaultList = (opts && Array.isArray(opts.defaultStaffList)) ? opts.defaultStaffList : DEFAULT_STAFF_LIST;
 
         var nextRnDoc = JSON.parse(JSON.stringify(rnDoc || {}));
@@ -5584,6 +5596,18 @@
               }
               person.caseMeta[metaKey] = nextMeta;
             }
+            if (autoSplitTeam2Plus && (canOt || canWl)) {
+              var mKeyEx = shiftKey + '-' + dayStr;
+              var resolvedTeamNo = (person.caseMeta && person.caseMeta[mKeyEx] && person.caseMeta[mKeyEx].teamNo != null)
+                ? Number(person.caseMeta[mKeyEx].teamNo)
+                : (entry.teamNo != null ? Number(entry.teamNo) : null);
+              if (resolvedTeamNo != null && resolvedTeamNo >= 2) {
+                if (!person.extraTeamShifts || typeof person.extraTeamShifts !== 'object') person.extraTeamShifts = {};
+                person.extraTeamShifts[mKeyEx] = true;
+              } else if (resolvedTeamNo === 1 && person.extraTeamShifts && person.extraTeamShifts[mKeyEx]) {
+                delete person.extraTeamShifts[mKeyEx];
+              }
+            }
             tMap[bKey] = { ot: Number(cell.ot) || 0, wl: Number(cell.work) || 0 };
           });
           if (anyApplied) recordsApplied++;
@@ -5637,11 +5661,101 @@
           }
         });
 
+        // Build nextExtraDoc if autoSplitTeam2Plus is enabled, and compute mainOver3Count
+        var nextExtraDoc = null;
+        var autoExtraShiftCount = 0;
+        var extraStaffCount = 0;
+        if (autoSplitTeam2Plus) {
+          var mEx = Number(nextRnDoc.header && nextRnDoc.header.month) || 6;
+          var yEx = Number(nextRnDoc.header && nextRnDoc.header.buddhistYear) || 2569;
+          var extraId = getMonthKey(mEx, yEx, 'scrub', 'extra');
+          var baseExtra = (opts && opts.extraDoc)
+            ? JSON.parse(JSON.stringify(opts.extraDoc))
+            : createDefaultDocument(mEx, yEx, 'scrub', null, 'extra');
+          baseExtra.id = extraId;
+          baseExtra.dept = 'scrub';
+          baseExtra.scrubSubForm = 'extra';
+          baseExtra.updatedAt = new Date().toISOString();
+          baseExtra.header.month = mEx;
+          baseExtra.header.buddhistYear = yEx;
+          if (!baseExtra.header.roleGroup) baseExtra.header.roleGroup = 'พยาบาล / ทีมเสริม';
+          baseExtra.header.holidays = Array.isArray(nextRnDoc.header && nextRnDoc.header.holidays) ? nextRnDoc.header.holidays.slice() : [];
+
+          var extraStaffArr = [];
+          function collectAutoExtra(srcDoc) {
+            (srcDoc.staff || []).forEach(function (p) {
+              var exMap = p && p.extraTeamShifts;
+              if (!exMap) return;
+              var exKeys = Object.keys(exMap).filter(function (k) { return Boolean(exMap[k]); });
+              if (exKeys.length === 0) return;
+              var entries = { morning: {}, afternoon: {}, night: {} };
+              var cMeta = {};
+              var hasMoney = false;
+              exKeys.forEach(function (skDay) {
+                var dash = skDay.indexOf('-');
+                if (dash < 0) return;
+                var sk = skDay.slice(0, dash);
+                var dStr = skDay.slice(dash + 1);
+                var cell = p.entries && p.entries[sk] && p.entries[sk][dStr];
+                if (!cell) return;
+                var ot = Number(cell.ot) || 0;
+                var wl = Number(cell.work) || 0;
+                if (ot <= 0 && wl <= 0) return;
+                entries[sk][dStr] = { ot: ot > 0 ? ot : '', work: wl > 0 ? wl : '' };
+                if (p.caseMeta && p.caseMeta[skDay]) cMeta[skDay] = Object.assign({}, p.caseMeta[skDay]);
+                hasMoney = true;
+                autoExtraShiftCount++;
+              });
+              if (hasMoney) {
+                var obj = { id: 'extra-' + p.id, name: p.name, position: p.position || '', entries: entries, highlights: {} };
+                if (Object.keys(cMeta).length > 0) obj.caseMeta = cMeta;
+                extraStaffArr.push(obj);
+              }
+            });
+          }
+          collectAutoExtra(nextRnDoc);
+          collectAutoExtra(nextPnDoc);
+          extraStaffCount = extraStaffArr.length;
+          baseExtra.staff = extraStaffArr.length > 0
+            ? extraStaffArr
+            : [{ id: 'staff-extra-1', name: '', position: '', entries: { morning: {}, afternoon: {}, night: {} }, highlights: {} }];
+          nextExtraDoc = baseExtra;
+        }
+
+        // Count (day, shiftKey) slots where remaining non-extra Main-Team RN+PN is still > 3
+        var mainSlotCounts = {};
+        function countMainSlots(arr) {
+          (arr || []).forEach(function (p) {
+            if (!p || !p.entries) return;
+            var exMap = p.extraTeamShifts || {};
+            ['morning', 'afternoon', 'night'].forEach(function (sk) {
+              var sm = p.entries[sk] || {};
+              Object.keys(sm).forEach(function (dStr) {
+                var skDay = sk + '-' + dStr;
+                if (exMap[skDay]) return;
+                var cell = sm[dStr];
+                if (!cell) return;
+                if (wliParseMoney(cell.ot) <= 0 && wliParseMoney(cell.work) <= 0) return;
+                if (!mainSlotCounts[skDay]) mainSlotCounts[skDay] = {};
+                var nk = normalizeStaffName(p.name) || wliCleanExactName(p.name);
+                mainSlotCounts[skDay][nk] = true;
+              });
+            });
+          });
+        }
+        countMainSlots(nextRnDoc.staff);
+        countMainSlots(nextPnDoc.staff);
+        var mainOver3Count = 0;
+        Object.keys(mainSlotCounts).forEach(function (skDay) {
+          if (Object.keys(mainSlotCounts[skDay]).length > 3) mainOver3Count++;
+        });
+
         var rnUpdated = Object.keys(touchedRn).length;
         var pnUpdated = Object.keys(touchedPn).length;
         return {
           nextRnDoc: nextRnDoc,
           nextPnDoc: nextPnDoc,
+          nextExtraDoc: nextExtraDoc,
           stats: {
             recordsApplied: recordsApplied,
             rnCellsUpdated: rnUpdated,
@@ -5652,7 +5766,10 @@
             prunedRnCount: prunedRnCount,
             prunedPnCount: prunedPnCount,
             unmatchedNames: Object.keys(unmatchedMap),
-            nightOver3Alerts: nightOver3Alerts
+            nightOver3Alerts: nightOver3Alerts,
+            autoExtraShiftCount: autoExtraShiftCount,
+            extraStaffCount: extraStaffCount,
+            mainOver3Count: mainOver3Count
           }
         };
       }
@@ -5745,6 +5862,8 @@
         document.getElementById('wli-scrub-split-note').style.display = isScrub ? 'block' : 'none';
         document.getElementById('wli-prune-zero-wrap').style.display = isScrub ? 'inline-flex' : 'none';
         document.getElementById('wli-prune-zero-cb').checked = true;
+        document.getElementById('wli-auto-extra-wrap').style.display = isScrub ? 'inline-flex' : 'none';
+        document.getElementById('wli-auto-extra-cb').checked = true;
         document.getElementById('wli-add-missing-cb').checked = isScrub;
         var mLbl = state.doc && state.doc.header
           ? (getThaiMonthName(state.doc.header.month) + ' ' + state.doc.header.buddhistYear)
@@ -5829,22 +5948,29 @@
           var overwrite = document.getElementById('wli-overwrite-cb').checked;
           var addMissing = document.getElementById('wli-add-missing-cb').checked;
           var pruneZero = document.getElementById('wli-prune-zero-cb').checked;
+          var autoExtra = document.getElementById('wli-auto-extra-cb').checked;
           if (state.unlockedDept === 'scrub') {
             var curM = state.doc.header.month;
             var curY = state.doc.header.buddhistYear;
             var allScrub = loadLocalDocs('scrub') || {};
             var rnKey = getMonthKey(curM, curY, 'scrub', 'rn');
             var pnKey = getMonthKey(curM, curY, 'scrub', 'pn');
+            var exKey = getMonthKey(curM, curY, 'scrub', 'extra');
             var curRnDoc = state.scrubSubForm === 'rn'
               ? state.doc
               : (allScrub[rnKey] ? migrateDocumentPositions(allScrub[rnKey]) : createDefaultDocument(curM, curY, 'scrub', null, 'rn'));
             var curPnDoc = state.scrubSubForm === 'pn'
               ? state.doc
               : (allScrub[pnKey] ? migrateDocumentPositions(allScrub[pnKey]) : createDefaultDocument(curM, curY, 'scrub', null, 'pn'));
+            var curExDoc = state.scrubSubForm === 'extra'
+              ? state.doc
+              : (allScrub[exKey] ? migrateDocumentPositions(allScrub[exKey]) : createDefaultDocument(curM, curY, 'scrub', null, 'extra'));
             var split = mergeWorkloadRecordsIntoScrubDocs(curRnDoc, curPnDoc, fetched, {
               overwrite: overwrite,
               addMissingStaff: addMissing,
               pruneZeroPay: pruneZero,
+              autoSplitTeam2Plus: autoExtra,
+              extraDoc: curExDoc,
               defaultStaffList: DEFAULT_STAFF_LIST
             });
             var ts = new Date().toISOString();
@@ -5856,15 +5982,32 @@
             split.nextPnDoc.updatedAt = ts;
             saveLocalDoc(split.nextRnDoc, 'scrub');
             saveLocalDoc(split.nextPnDoc, 'scrub');
+            if (split.nextExtraDoc) {
+              split.nextExtraDoc.dept = 'scrub';
+              split.nextExtraDoc.scrubSubForm = 'extra';
+              split.nextExtraDoc.updatedAt = ts;
+              saveLocalDoc(split.nextExtraDoc, 'scrub');
+            }
             if (state.syncConfig.scriptUrl) {
               apiSaveRemote(state.syncConfig.scriptUrl, split.nextRnDoc, {}, 'scrub').catch(function () {});
               apiSaveRemote(state.syncConfig.scriptUrl, split.nextPnDoc, {}, 'scrub').catch(function () {});
+              if (split.nextExtraDoc) {
+                apiSaveRemote(state.syncConfig.scriptUrl, split.nextExtraDoc, {}, 'scrub').catch(function () {});
+              }
             }
-            state.doc = state.scrubSubForm === 'pn' ? split.nextPnDoc : split.nextRnDoc;
+            state.doc = state.scrubSubForm === 'pn'
+              ? split.nextPnDoc
+              : ((state.scrubSubForm === 'extra' && split.nextExtraDoc) ? split.nextExtraDoc : split.nextRnDoc);
             renderAll();
             var st2 = split.stats;
             var prunedTotal = (st2.prunedRnCount || 0) + (st2.prunedPnCount || 0);
             var msg2 = '✓ นำเข้าสำเร็จ: พยาบาล ' + st2.rnStaffCount + ' คน (' + st2.rnCellsUpdated + ' ช่อง) | ผู้ช่วยพยาบาล ' + st2.pnStaffCount + ' คน (' + st2.pnCellsUpdated + ' ช่อง)' + (prunedTotal > 0 ? (' | ตัดผู้ไม่มีรายรับออก ' + prunedTotal + ' คน') : '');
+            if (st2.autoExtraShiftCount > 0) {
+              msg2 += '\n🟢 แยกทีม 2–4 ไปฟอร์มทีมเสริมอัตโนมัติ ' + st2.autoExtraShiftCount + ' เวร (' + (st2.extraStaffCount || 0) + ' คน)';
+            }
+            if (st2.mainOver3Count > 0) {
+              msg2 += '\n⚠️ มี ' + st2.mainOver3Count + ' เวรที่ทีมหลักยังมีคนเกิน 3 คน — กดปุ่ม "🟢 ทีมเสริม" เพื่อเลือกคนเสริมเพิ่ม';
+            }
             if (st2.unmatchedNames && st2.unmatchedNames.length > 0) {
               msg2 += '\n⚠️ รายชื่อที่ไม่พบในตาราง (' + st2.unmatchedNames.length + ' คน): ' + st2.unmatchedNames.join(', ');
             }
@@ -7124,55 +7267,73 @@
 
         var allBuckets = buildEtBuckets(rnDoc, pnDoc, totalDays);
         etState.allBuckets = allBuckets;
-        var visibleBuckets = etState.showSmallShifts
-          ? allBuckets
-          : allBuckets.filter(function (b) { return b.members.length > 3; });
+        var needsActionBuckets = [];
+        var resolvedBuckets = [];
+        var team2PlusCount = 0;
 
         var shiftCount = 0, totalBaht = 0, staffSet = {};
         allBuckets.forEach(function (b) {
+          var extraCnt = 0;
           b.members.forEach(function (m) {
+            if (m.teamNo != null && m.teamNo >= 2) team2PlusCount++;
             if (etState.selectedExtraMap[m.selKey]) {
+              extraCnt++;
               shiftCount++;
               totalBaht += m.total;
               staffSet[m.subForm + ':' + m.staffId] = true;
             }
           });
+          var mainCnt = b.members.length - extraCnt;
+          if (mainCnt > 3) needsActionBuckets.push(b);
+          else if (b.members.length > 3 || extraCnt > 0 || etState.showSmallShifts) resolvedBuckets.push(b);
         });
         totalBaht = Math.round(totalBaht * 100) / 100;
         var staffCount = Object.keys(staffSet).length;
+
+        function renderBucketCardHtml(b) {
+          var extraCnt = b.members.filter(function (m) { return Boolean(etState.selectedExtraMap[m.selKey]); }).length;
+          var mainCnt = b.members.length - extraCnt;
+          var warn = mainCnt > 3;
+          var cHtml = '<div class="et-bucket-card' + (warn ? ' et-bucket-warn' : '') + '"><div class="et-bucket-head">';
+          cHtml += '<div class="et-bucket-title"><strong>วันที่ ' + b.day + ' • ' + escHtml(b.shiftLabel) + '</strong><span class="et-bucket-total">(' + b.members.length + ' คน' + (b.members.length > 3 ? ' — เกิน 3 คน' : '') + ')</span></div>';
+          cHtml += '<div class="et-bucket-counters"><span class="et-counter-main' + (warn ? ' warn' : '') + '">' + (warn ? '⚠ ' : '') + 'ทีมหลัก: ' + mainCnt + ' คน</span><span class="et-counter-extra">🟢 ทีมเสริม: ' + extraCnt + ' คน</span></div>';
+          cHtml += '</div><div class="et-chips-row">';
+          b.members.forEach(function (m) {
+            var isEx = Boolean(etState.selectedExtraMap[m.selKey]);
+            cHtml += '<button type="button" class="et-member-chip' + (isEx ? ' extra' : '') + '" data-et-sel="' + escHtml(m.selKey) + '" title="คลิกเพื่อ' + (isEx ? 'ย้ายกลับทีมหลัก' : 'แยกเป็นทีมเสริม') + ' — OT ' + auditFormatMoney(m.ot) + ', WL ' + auditFormatMoney(m.work) + '">';
+            cHtml += '<span class="et-chip-name">' + (isEx ? '🟢 ' : '') + escHtml(m.name) + '</span>';
+            cHtml += '<span class="nd-prev-grp ' + m.subForm + '">' + (m.subForm === 'pn' ? 'PN' : 'RN') + '</span>';
+            if (m.teamNo != null && m.teamNo >= 2) cHtml += '<span class="et-team-badge">ทีม ' + m.teamNo + '</span>';
+            cHtml += '<span class="et-chip-money">' + auditFormatMoney(m.total) + ' บ.</span></button>';
+          });
+          cHtml += '</div></div>';
+          return cHtml;
+        }
 
         var html = '';
         if (!(month === 12 && year === 2569)) {
           html += '<div class="et-month-note">ℹ️ ขณะนี้เปิดเดือน ' + escHtml(monthName) + ' พ.ศ. ' + year + ' (รองรับการแยกทีมเสริมสำหรับทุกเดือน — สามารถคลิกเลือกเจ้าหน้าที่ที่จะแยกเข้าใบเบิก "ทีมเสริม" ได้ทันที)</div>';
         }
         html += '<div class="et-top-controls">';
+        html += '<div style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;">';
+        html += '<button type="button" id="et-auto-team2-btn" class="btn btn-auto-team2" style="height:26px;font-size:12px;padding:0 9px;" title="เลือกเจ้าหน้าที่ทุกคนที่มาจากทีม 2, 3, 4 เป็นทีมเสริมในคลิกเดียว">⚡ แยกทีม 2, 3, 4 อัตโนมัติ' + (team2PlusCount > 0 ? (' (' + team2PlusCount + ')') : '') + '</button>';
         html += '<label class="nd-checkbox-label"><input type="checkbox" id="et-show-small-cb"' + (etState.showSmallShifts ? ' checked' : '') + ' /><span>แสดงเวรที่มีคนขึ้น ≤ 3 คนด้วย (' + allBuckets.length + ' เวรทั้งหมด)</span></label>';
+        html += '</div>';
         html += '<div class="et-summary-pills"><span>เลือกทีมเสริม: <strong>' + shiftCount + '</strong> เวร</span><span>เจ้าหน้าที่: <strong>' + staffCount + '</strong> คน</span><span class="et-summary-baht">ยอดแยกเข้าทีมเสริม: <strong>' + auditFormatMoney(totalBaht) + '</strong> ฿</span></div>';
         html += '</div>';
 
-        if (visibleBuckets.length === 0) {
-          html += '<div class="audit-empty">ไม่พบเวรที่มีเจ้าหน้าที่ขึ้นพร้อมกันเกิน 3 คนในเดือน ' + escHtml(monthName) + ' พ.ศ. ' + year + '<br />(สามารถติ๊ก "แสดงเวรที่มีคนขึ้น ≤ 3 คนด้วย" ด้านบนเพื่อเลือกแยกทีมเสริมด้วยตนเองได้)</div>';
+        if (needsActionBuckets.length === 0) {
+          html += '<div class="et-all-clear-banner">✅ ทุกเวรมีทีมหลัก ≤ 3 คนเรียบร้อยแล้ว!</div>';
         } else {
-          html += '<div class="et-buckets-list">';
-          visibleBuckets.forEach(function (b) {
-            var extraCnt = b.members.filter(function (m) { return Boolean(etState.selectedExtraMap[m.selKey]); }).length;
-            var mainCnt = b.members.length - extraCnt;
-            var warn = mainCnt > 3;
-            html += '<div class="et-bucket-card' + (warn ? ' et-bucket-warn' : '') + '"><div class="et-bucket-head">';
-            html += '<div class="et-bucket-title"><strong>วันที่ ' + b.day + ' • ' + escHtml(b.shiftLabel) + '</strong><span class="et-bucket-total">(' + b.members.length + ' คน' + (b.members.length > 3 ? ' — เกิน 3 คน' : '') + ')</span></div>';
-            html += '<div class="et-bucket-counters"><span class="et-counter-main' + (warn ? ' warn' : '') + '">' + (warn ? '⚠ ' : '') + 'ทีมหลัก: ' + mainCnt + ' คน</span><span class="et-counter-extra">🟢 ทีมเสริม: ' + extraCnt + ' คน</span></div>';
-            html += '</div><div class="et-chips-row">';
-            b.members.forEach(function (m) {
-              var isEx = Boolean(etState.selectedExtraMap[m.selKey]);
-              html += '<button type="button" class="et-member-chip' + (isEx ? ' extra' : '') + '" data-et-sel="' + escHtml(m.selKey) + '" title="คลิกเพื่อ' + (isEx ? 'ย้ายกลับทีมหลัก' : 'แยกเป็นทีมเสริม') + ' — OT ' + auditFormatMoney(m.ot) + ', WL ' + auditFormatMoney(m.work) + '">';
-              html += '<span class="et-chip-name">' + (isEx ? '🟢 ' : '') + escHtml(m.name) + '</span>';
-              html += '<span class="nd-prev-grp ' + m.subForm + '">' + (m.subForm === 'pn' ? 'PN' : 'RN') + '</span>';
-              if (m.teamNo != null && m.teamNo >= 2) html += '<span class="et-team-badge">ทีม ' + m.teamNo + '</span>';
-              html += '<span class="et-chip-money">' + auditFormatMoney(m.total) + ' บ.</span></button>';
-            });
-            html += '</div></div>';
-          });
-          html += '</div>';
+          html += '<div class="et-section-a"><div class="et-section-a-head">⚠ เวรที่ทีมหลักยังเกิน 3 คน — คลิกเลือกคนเสริม (' + needsActionBuckets.length + ' เวร)</div><div class="et-buckets-list">';
+          needsActionBuckets.forEach(function (b) { html += renderBucketCardHtml(b); });
+          html += '</div></div>';
+        }
+
+        if (resolvedBuckets.length > 0) {
+          html += '<details class="et-resolved-details"' + (etState.showSmallShifts ? ' open' : '') + '><summary class="et-resolved-summary">🟢 เวรที่แยกทีม 2–4 เรียบร้อยแล้ว — ทีมหลัก ≤ 3 คน (' + resolvedBuckets.length + ' เวร) — คลิกเพื่อดู/ปรับแก้</summary><div class="et-buckets-list" style="margin-top:10px;">';
+          resolvedBuckets.forEach(function (b) { html += renderBucketCardHtml(b); });
+          html += '</div></details>';
         }
         etBodyEl.innerHTML = html;
       }
@@ -7207,6 +7368,15 @@
       document.getElementById('et-cancel-btn').addEventListener('click', closeExtraTeamModal);
       etModalEl.addEventListener('click', closeExtraTeamModal);
       etBodyEl.addEventListener('click', function (e) {
+        if (e.target.closest('#et-auto-team2-btn')) {
+          (etState.allBuckets || []).forEach(function (b) {
+            b.members.forEach(function (m) {
+              if (m.teamNo != null && m.teamNo >= 2) etState.selectedExtraMap[m.selKey] = true;
+            });
+          });
+          renderExtraTeamModal();
+          return;
+        }
         var chip = e.target.closest('[data-et-sel]');
         if (chip) {
           var sk = chip.getAttribute('data-et-sel');
