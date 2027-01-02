@@ -1042,8 +1042,36 @@
     .pp-sheet-footer,
     .pp-sheet .signature-footer,
     .pp-sheet .signature-footer-readonly {
-      margin-top: auto !important;
-      padding-top: 8px !important;
+      margin-top: 6px;
+    }
+    .wt-spacer-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      border: none !important;
+      background: transparent !important;
+      pointer-events: none;
+      user-select: none;
+    }
+    .wt-spacer-table td {
+      border-left: none !important;
+      border-right: none !important;
+      background: transparent !important;
+      color: transparent !important;
+      padding: 0 !important;
+    }
+    @media screen {
+      .wt-spacer-table--print-only { display: none !important; }
+      .pp-sheet .wt-spacer-row,
+      .pp-sheet .wt-spacer-row td { height: 14px !important; line-height: 14px !important; font-size: 9px !important; }
+      .pp-sheet .wt-spacer-first td,
+      .pp-sheet .wt-spacer-mid td,
+      .pp-sheet .wt-spacer-last td { border-top: 0.6px solid transparent !important; }
+      .pp-sheet .wt-spacer-last td { border-bottom: 1px solid transparent !important; }
+      .pp-sheet .wt-spacer-gt-row,
+      .pp-sheet .wt-spacer-gt-row td { height: 16px !important; line-height: 16px !important; border-bottom: 1px solid transparent !important; }
+      .pp-sheet--dense .wt-spacer-row,
+      .pp-sheet--dense .wt-spacer-row td { height: 11px !important; line-height: 11px !important; }
     }
 
     /* ================= @media print (Exact Single-Sheet Fit <= 174mm for 15 Staff) ================= */
@@ -1088,9 +1116,8 @@
         page-break-inside: avoid;
       }
       body:not(.print-preview-open) .document-canvas {
-        display: flex !important;
-        flex-direction: column !important;
-        min-height: 186mm !important;
+        display: block !important;
+        min-height: 0 !important;
       }
       body.print-preview-open .workspace-main { display: none !important; }
       body.print-preview-open .pp-overlay {
@@ -1104,11 +1131,11 @@
       }
       .pp-stage { display: block !important; overflow: visible !important; padding: 0 !important; margin: 0 !important; gap: 0 !important; }
       .pp-sheet {
-        display: flex !important;
-        flex-direction: column !important;
+        display: block !important;
         width: 100% !important;
         max-width: 100% !important;
         min-width: 0 !important;
+        min-height: 0 !important;
         height: auto !important;
         margin: 0 !important;
         padding: 0 !important;
@@ -1120,9 +1147,9 @@
         break-inside: avoid;
         page-break-inside: avoid;
       }
-      .pp-sheet--legal { min-height: 186mm !important; }
-      .pp-sheet--a4 { min-height: 180mm !important; }
-      .pp-sheet-body { flex: 1 1 auto !important; }
+      .pp-sheet--legal,
+      .pp-sheet--a4 { min-height: 0 !important; }
+      .pp-sheet-body { display: block !important; flex: none !important; }
       .pp-sheet:last-child { break-after: auto; page-break-after: auto; }
 
       /* Universal Zero-Overflow Print Fit (<= 156mm for 11 Staff, Safe 7mm 8mm Margins, A-/A+ Resizable) */
@@ -1191,15 +1218,28 @@
       .wt-table td.wt-cell-extra input.wt-cell-input,
       .wt-table td.wt-cell-extra .wt-cell-value { color: transparent !important; -webkit-text-fill-color: transparent !important; opacity: 0 !important; text-decoration: none !important; }
 
-      /* Larger Balanced 5-Column SignatureFooter Pinned to Bottom of Every Page (A-/A+ & Scale Resizable) */
+      .wt-spacer-table--print-only { display: table !important; }
+      .wt-spacer-table { width: 100% !important; border-collapse: collapse !important; border: none !important; background: transparent !important; }
+      .wt-spacer-row,
+      .wt-spacer-row td { height: 12px !important; line-height: 11.5px !important; padding: 0 !important; font-size: 7.5pt !important; color: transparent !important; border-left: none !important; border-right: none !important; background: transparent !important; }
+      .wt-spacer-first td,
+      .wt-spacer-mid td,
+      .wt-spacer-last td { border-top: 0.5px solid transparent !important; }
+      .wt-spacer-last td { border-bottom: 1px solid transparent !important; }
+      .wt-spacer-gt-row,
+      .wt-spacer-gt-row td { height: 14px !important; line-height: 13px !important; padding: 0 !important; font-size: 7.5pt !important; color: transparent !important; border-left: none !important; border-right: none !important; border-bottom: 1px solid transparent !important; background: transparent !important; }
+      .pp-sheet--dense .wt-spacer-row,
+      .pp-sheet--dense .wt-spacer-row td { height: 8.2px !important; line-height: 8.2px !important; }
+
+      /* Larger Balanced 5-Column SignatureFooter in Print (Aligned via Exact 11-Staff Spacer Table) */
       .signature-footer,
       .signature-footer-readonly,
       .pp-sheet-footer,
       .pp-sheet .signature-footer,
       .pp-sheet .signature-footer-readonly,
       .document-canvas .signature-footer {
-        margin-top: auto !important;
-        padding: 6px 4px 0 !important;
+        margin-top: 6px !important;
+        padding: 0 4px !important;
         width: 100% !important;
         max-width: 100% !important;
         box-sizing: border-box !important;
@@ -3489,7 +3529,24 @@
           html += '<td class="wt-sticky-sig"></td>';
           html += '</tr></tfoot>';
         }
-        html += '</table></div>';
+        html += '</table>';
+
+        var padTo = opts.padToStaffCount !== undefined ? Number(opts.padToStaffCount) : 11;
+        var missingStaff = padTo > 0 ? Math.max(0, padTo - staffList.length) : 0;
+        var missingGt = (padTo > 0 && !showGrandTotal) ? 1 : 0;
+        if (padTo > 0 && (missingStaff > 0 || missingGt > 0)) {
+          html += '<table class="wt-spacer-table' + (!readOnly ? ' wt-spacer-table--print-only' : '') + '" aria-hidden="true"><tbody>';
+          for (var ms = 0; ms < missingStaff; ms++) {
+            html += '<tr class="wt-spacer-row wt-spacer-first"><td>&nbsp;</td></tr>';
+            html += '<tr class="wt-spacer-row wt-spacer-mid"><td>&nbsp;</td></tr>';
+            html += '<tr class="wt-spacer-row wt-spacer-last"><td>&nbsp;</td></tr>';
+          }
+          if (missingGt === 1) {
+            html += '<tr class="wt-spacer-gt-row"><td>&nbsp;</td></tr>';
+          }
+          html += '</tbody></table>';
+        }
+        html += '</div>';
 
         return html;
       }
@@ -4605,7 +4662,8 @@
             staffSlice: pg.staffChunk.items,
             startIndex: pg.staffChunk.startIndex,
             showGrandTotal: isLastPage,
-            grandTotalOverride: grandTotalOverride
+            grandTotalOverride: grandTotalOverride,
+            padToStaffCount: staffPerPageRaw === 'all' ? 0 : (Number(staffPerPageRaw) || 11)
           });
           html += '</div>';
           if (sigAll || isLastPage) {
