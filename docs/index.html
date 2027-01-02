@@ -531,9 +531,15 @@
     .wt-table td.wt-cell-excluded { background: #fee2e2 !important; background-color: #fee2e2 !important; box-shadow: inset 0 0 0 1px #ef4444 !important; }
     .wt-table td.wt-cell-excluded .wt-cell-input,
     .wt-table td.wt-cell-excluded .wt-cell-value { color: #b91c1c !important; font-weight: 700 !important; text-decoration: line-through !important; }
-    .pp-sheet .wt-table td.wt-cell-excluded { background: #ffffff !important; background-color: #ffffff !important; box-shadow: none !important; }
+    .wt-table td.wt-cell-extra { background: #dcfce7 !important; background-color: #dcfce7 !important; box-shadow: inset 0 0 0 1px #22c55e !important; }
+    .wt-table td.wt-cell-extra .wt-cell-input,
+    .wt-table td.wt-cell-extra .wt-cell-value { color: #15803d !important; font-weight: 700 !important; }
+    .pp-sheet .wt-table td.wt-cell-excluded,
+    .pp-sheet .wt-table td.wt-cell-extra { background: #ffffff !important; background-color: #ffffff !important; box-shadow: none !important; }
     .pp-sheet .wt-table td.wt-cell-excluded .wt-cell-input,
-    .pp-sheet .wt-table td.wt-cell-excluded .wt-cell-value { color: transparent !important; -webkit-text-fill-color: transparent !important; opacity: 0 !important; text-decoration: none !important; }
+    .pp-sheet .wt-table td.wt-cell-excluded .wt-cell-value,
+    .pp-sheet .wt-table td.wt-cell-extra .wt-cell-input,
+    .pp-sheet .wt-table td.wt-cell-extra .wt-cell-value { color: transparent !important; -webkit-text-fill-color: transparent !important; opacity: 0 !important; text-decoration: none !important; }
 
     .wt-table input.wt-cell-input {
       width: 100% !important;
@@ -1164,9 +1170,12 @@
       .wt-grand-total-row td { height: 14px !important; font-size: calc(var(--part-grand-total-fs, 9.5pt) * var(--print-scale, 1)) !important; line-height: 13px !important; padding: 0 3px !important; background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
       .wt-grand-total-amount { font-size: calc(var(--part-grand-total-fs, 9.5pt) * var(--print-scale, 1)) !important; background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
       .wt-table .wt-holiday-cell { background: #ffffff !important; background-color: #ffffff !important; color: #000000 !important; }
-      .wt-table td.wt-cell-excluded { background: #ffffff !important; background-color: #ffffff !important; box-shadow: none !important; }
+      .wt-table td.wt-cell-excluded,
+      .wt-table td.wt-cell-extra { background: #ffffff !important; background-color: #ffffff !important; box-shadow: none !important; }
       .wt-table td.wt-cell-excluded input.wt-cell-input,
-      .wt-table td.wt-cell-excluded .wt-cell-value { color: transparent !important; -webkit-text-fill-color: transparent !important; opacity: 0 !important; text-decoration: none !important; }
+      .wt-table td.wt-cell-excluded .wt-cell-value,
+      .wt-table td.wt-cell-extra input.wt-cell-input,
+      .wt-table td.wt-cell-extra .wt-cell-value { color: transparent !important; -webkit-text-fill-color: transparent !important; opacity: 0 !important; text-decoration: none !important; }
 
       /* Larger Balanced 5-Column SignatureFooter in Print (A-/A+ & Scale Resizable) */
       .signature-footer, .pp-sheet-footer { margin-top: 6px !important; padding: 0 4px !important; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; font-size: calc(var(--part-signature-fs, 11pt) * var(--print-scale, 1)) !important; line-height: 1.2 !important; color: #000000 !important; }
@@ -1430,6 +1439,34 @@
     .nd-prev-grp.rn { background: #e0f2fe; color: #0369a1; }
     .nd-prev-grp.pn { background: #fef3c7; color: #92400e; }
     .nd-prev-chip.selected .nd-prev-grp { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+    .btn-extra-team { background: #f0fdf4; color: #15803d; border: 1px solid #86efac; }
+    .btn-extra-team:hover { background: #dcfce7; border-color: #22c55e; color: #166534; }
+    .modal-extra-team { max-width: 1020px; width: 96vw; max-height: 92vh; display: flex; flex-direction: column; }
+    .et-body { padding: 14px 18px; overflow-y: auto; flex: 1 1 auto; display: flex; flex-direction: column; gap: 12px; }
+    .et-month-note { font-size: 12.5px; color: #0369a1; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 7px 10px; }
+    .et-top-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; }
+    .et-summary-pills { display: inline-flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: #334155; }
+    .et-summary-baht { color: #15803d; }
+    .et-buckets-list { display: flex; flex-direction: column; gap: 10px; }
+    .et-bucket-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; background: #ffffff; }
+    .et-bucket-card.et-bucket-warn { border-color: #f59e0b; background: #fffdf5; }
+    .et-bucket-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .et-bucket-title { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: #0f172a; }
+    .et-bucket-total { font-size: 12px; color: #64748b; font-weight: 600; }
+    .et-bucket-counters { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
+    .et-counter-main { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; color: #334155; }
+    .et-counter-main.warn { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+    .et-counter-extra { padding: 2px 8px; border-radius: 999px; background: #dcfce7; color: #15803d; }
+    .et-chips-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .et-member-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b; font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .et-member-chip:hover { border-color: #22c55e; background: #f0fdf4; }
+    .et-member-chip.extra { background: #dcfce7; border-color: #22c55e; color: #166534; font-weight: 700; box-shadow: 0 0 0 1px #22c55e; }
+    .et-team-badge { font-size: 10.5px; font-weight: 700; padding: 0 5px; border-radius: 4px; background: #ede9fe; color: #6d28d9; }
+    .et-chip-money { font-size: 11.5px; color: #475569; font-weight: 500; }
+    .et-member-chip.extra .et-chip-money { color: #15803d; font-weight: 700; }
+    .audit-row-extra { background: #f0fdf4; }
+    .audit-extra-pill { display: inline-flex; align-items: center; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #dcfce7; color: #15803d; border: 1px solid #86efac; white-space: nowrap; }
+    .audit-strike-green { text-decoration: line-through; color: #15803d; }
   </style>
   <style id="dynamic-page-size">@page { size: legal landscape; margin: 7mm 8mm; }</style>
 </head>
@@ -1502,6 +1539,7 @@
           <div id="scrub-subform-toggle" class="subform-toggle" role="group" aria-label="เลือกกลุ่มแบบฟอร์ม Scrub Nurse">
             <button type="button" class="subform-btn active" data-scrub-subform="rn">พยาบาล (RN)</button>
             <button type="button" class="subform-btn" data-scrub-subform="pn">ผู้ช่วย (PN)</button>
+            <button type="button" class="subform-btn" data-scrub-subform="extra">ทีมเสริม</button>
           </div>
           <button type="button" id="btn-lock-dept" class="btn btn-lock-dept" title="ล็อกหน้าจอหรือสลับแผนก (ต้องกรอกรหัสผ่านใหม่)">🔒 สลับแผนก</button>
 
@@ -1535,6 +1573,7 @@
           <button type="button" id="btn-workload-import-modal" class="btn btn-import-workload" title="ดึงข้อมูลใบบันทึก Work load 2 (Form 5) จากคลาวด์มาคำนวณลงตาราง OT / WL อัตโนมัติ">📥 ดึง Form 5</button>
           <button type="button" id="btn-audit-modal" class="btn btn-audit-check" title="ตรวจสอบความถูกต้องของเวร OT / WL และจำนวนเคสแยกตามรายคนและรายวัน">🔍 ตรวจสอบ</button>
           <button type="button" id="btn-night-deduct-modal" class="btn btn-night-deduct" title="คำนวณและไฮไลต์สีแดงตัดเวรดึกชดเชยวันทำการ (หักออกจากยอดรวม & ซ่อนเมื่อพิมพ์)">🌙 ตัดเวรดึกชดเชย</button>
+          <button type="button" id="btn-extra-team-modal" class="btn btn-extra-team" title="แยกเวรทีมเสริม (>3 คน) ออกจากฟอร์มหลักเป็นไฮไลต์สีเขียวและสร้างใบเบิกแท็บ ทีมเสริม">🟢 ทีมเสริม</button>
           <button type="button" id="btn-staff-modal" class="btn btn-secondary">👥 รายชื่อ (<span id="staff-count-badge">48</span>)</button>
           <button type="button" id="btn-highlight-mode" class="btn btn-secondary" title="เปิดโหมดแต้มสีเหลืองลงช่องตาราง (คลิกขวา: เหลือง / Alt+คลิก: ตัดเวรสีแดง)">🖍️ ไฮไลต์</button>
         </div>
@@ -1802,6 +1841,27 @@
       <div class="modal-footer">
         <span style="font-size:12.5px;color:#64748b;">ข้อมูลในเครื่องนี้จะถูกบันทึกอัตโนมัติใน LocalStorage ทุกครั้งที่พิมพ์</span>
         <button type="button" id="sync-done-btn" class="btn btn-primary">เสร็จสิ้น</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scrub Nurse Extra Team (ทีมเสริม) Modal -->
+  <div id="extra-team-modal" class="modal-backdrop no-print">
+    <div class="modal-panel modal-extra-team" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2 style="margin:0;font-size:16.5px;">🟢 แยกทีมเสริม (Extra Team) — Scrub Nurse</h2>
+          <div id="et-subtitle" style="font-size:12.5px;color:#64748b;margin-top:2px;"></div>
+        </div>
+        <button type="button" class="icon-btn" id="et-close-btn" aria-label="ปิด">✕</button>
+      </div>
+      <div id="et-modal-body" class="et-body"></div>
+      <div class="modal-footer" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <button type="button" id="et-reset-all-btn" class="btn btn-danger-outline">🧹 ล้างการแยกทีมเสริมสีเขียวทั้งหมด (คืนยอดกลับฟอร์มหลัก)</button>
+        <div style="display:inline-flex;gap:8px;align-items:center;">
+          <button type="button" id="et-cancel-btn" class="btn btn-ghost">ยกเลิก</button>
+          <button type="button" id="et-apply-btn" class="btn btn-primary">✅ ยืนยันแยกทีมเสริม (ไฮไลต์สีเขียวในฟอร์มหลัก + อัปเดตฟอร์มทีมเสริม)</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2125,7 +2185,7 @@
       ];
 
       // Exact verbatim Code.gs for 1-click copy
-      var APPS_SCRIPT_CODE = "/**\n * ============================================================================\n * OR Workload Compensation Claim - Zero-Cost Google Sheets Cloud Backend (v6)\n * ============================================================================\n * วิธีติดตั้ง / อัปเดต (ใช้เวลา 3 นาที ฟรี 100%):\n * 1. สร้าง Google Sheet ใหม่ที่ https://sheets.new (หรือเปิดไฟล์เดิม)\n * 2. ไปที่เมนู ส่วนขยาย (Extensions) -\u003e Apps Script\n * 3. ลบโค้ดเดิมทั้งหมด แล้ววางโค้ดนี้ลงไป กดบันทึก (Ctrl+S)\n * 4. กดปุ่ม \"ทำให้ใช้งานได้\" (Deploy) -\u003e \"การทำให้ใช้งานได้รายการใหม่\" (New deployment)\n *    (หรือ Manage deployments -\u003e แก้ไข -\u003e เวอร์ชันใหม่ เพื่อคง URL เดิมไว้!)\n * 5. เลือกประเภทเป็น \"เว็บแอป\" (Web app)\n *    - ดำเนินการในฐานะ (Execute as): ฉัน (Me)\n *    - ผู้มีสิทธิ์เข้าถึง (Who has access): ทุกคน (Anyone)\n * 6. กด \"ทำให้ใช้งานได้\" (Deploy) และอนุญาตสิทธิ์ แล้วคัดลอก Web App URL ไปวางในแอป\n * ============================================================================\n */\n\nvar DB_SHEET_NAME = \u0027OR_Workload_DB\u0027;\nvar SUMMARY_SHEET_NAME = \u0027Summary_Log\u0027;\nvar CHUNK_SIZE = 45000; // แบ่งคอลัมน์อัตโนมัติเมื่อข้อมูลเกิน 45,000 ตัวอักษร (ขีดจำกัดเซลล์ Google Sheets คือ 50,000)\n\nvar THAI_MONTHS_MAP = [\n  \u0027\u0027,\n  \u0027มกราคม\u0027,\n  \u0027กุมภาพันธ์\u0027,\n  \u0027มีนาคม\u0027,\n  \u0027เมษายน\u0027,\n  \u0027พฤษภาคม\u0027,\n  \u0027มิถุนายน\u0027,\n  \u0027กรกฎาคม\u0027,\n  \u0027สิงหาคม\u0027,\n  \u0027กันยายน\u0027,\n  \u0027ตุลาคม\u0027,\n  \u0027พฤศจิกายน\u0027,\n  \u0027ธันวาคม\u0027\n];\n\nvar ENG_MONTHS_MAP = {\n  jan: \u002701\u0027,\n  feb: \u002702\u0027,\n  mar: \u002703\u0027,\n  apr: \u002704\u0027,\n  may: \u002705\u0027,\n  jun: \u002706\u0027,\n  jul: \u002707\u0027,\n  aug: \u002708\u0027,\n  sep: \u002709\u0027,\n  oct: \u002710\u0027,\n  nov: \u002711\u0027,\n  dec: \u002712\u0027\n};\n\nfunction pad2_(n) {\n  var num = Number(n);\n  return num \u003c 10 ? (\u00270\u0027 + num) : String(num);\n}\n\n/**\n * แปลงค่า id ทุกรูปแบบ (Date object, \"ANES_STAFF_DIR\", \"ANES_2569_12\", \"DOC2_2569_12\", \"DOC_2569_12\", \"2569-12\", \"2569-12-no-oncall\", \"Fri Dec 01 2569...\")\n * ให้เป็นรูปแบบมาตรฐานเพื่อใช้เปรียบเทียบและป้องกันแถวซ้ำ โดยแยกแผนก Scrub Nurse และ ดมยา (Anesthesia) ออกจากกันอย่างสมบูรณ์\n */\nfunction normalizeId_(val) {\n  if (val === null || val === undefined) return \u0027\u0027;\n  if (Object.prototype.toString.call(val) === \u0027[object Date]\u0027 \u0026\u0026 !isNaN(val.getTime())) {\n    var tz = Session.getScriptTimeZone() || \u0027Asia/Bangkok\u0027;\n    return Utilities.formatDate(val, tz, \u0027yyyy-MM\u0027);\n  }\n  var s = String(val).trim();\n  if (!s) return \u0027\u0027;\n\n  if (/^ANES_STAFF_DIR$/i.test(s)) {\n    return \u0027ANES_STAFF_DIR\u0027;\n  }\n  var anesMatch = s.match(/^ANES[_-](\\d{4})[_-](\\d{1,2})$/i);\n  if (anesMatch) {\n    return \u0027ANES_\u0027 + anesMatch[1] + \u0027_\u0027 + pad2_(anesMatch[2]);\n  }\n  var pnMatch = s.match(/^PN[_-](\\d{4})[_-](\\d{1,2})$/i);\n  if (pnMatch) {\n    return \u0027PN_\u0027 + pnMatch[1] + \u0027_\u0027 + pad2_(pnMatch[2]);\n  }\n  var doc2Match = s.match(/^DOC2_(\\d{4})_(\\d{1,2})$/i);\n  if (doc2Match) {\n    return doc2Match[1] + \u0027-\u0027 + pad2_(doc2Match[2]) + \u0027-no-oncall\u0027;\n  }\n  var ym2Match = s.match(/^(\\d{4})-(\\d{1,2})-no-oncall$/i);\n  if (ym2Match) {\n    return ym2Match[1] + \u0027-\u0027 + pad2_(ym2Match[2]) + \u0027-no-oncall\u0027;\n  }\n  var docMatch = s.match(/^DOC_(\\d{4})_(\\d{1,2})$/i);\n  if (docMatch) {\n    return docMatch[1] + \u0027-\u0027 + pad2_(docMatch[2]);\n  }\n  var ymMatch = s.match(/^(\\d{4})-(\\d{1,2})$/);\n  if (ymMatch) {\n    return ymMatch[1] + \u0027-\u0027 + pad2_(ymMatch[2]);\n  }\n  var isoMatch = s.match(/^(\\d{4})-(\\d{2})-\\d{2}/);\n  if (isoMatch) {\n    return isoMatch[1] + \u0027-\u0027 + isoMatch[2];\n  }\n  var engMatch = s.match(/\\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\s+\\d{1,2}\\s+(\\d{4})\\b/i);\n  if (engMatch) {\n    var mm = ENG_MONTHS_MAP[engMatch[1].toLowerCase()];\n    if (mm) return engMatch[2] + \u0027-\u0027 + mm;\n  }\n  return s;\n}\n\n/**\n * แปลง id เป็นคีย์ข้อความปลอดภัยสำหรับ Google Sheets (\"DOC2_2569_12\", \"ANES_2569_12\", \"ANES_STAFF_DIR\")\n */\nfunction toSafeCloudId_(val) {\n  var s = String(val || \u0027\u0027).trim();\n  if (!s) return \u0027\u0027;\n  if (/^ANES_STAFF_DIR$/i.test(s)) return \u0027ANES_STAFF_DIR\u0027;\n  var anesMatch = s.match(/^ANES[_-](\\d{4})[_-](\\d{1,2})$/i);\n  if (anesMatch) {\n    return \u0027ANES_\u0027 + anesMatch[1] + \u0027_\u0027 + pad2_(anesMatch[2]);\n  }\n  var pnMatch = s.match(/^PN[_-](\\d{4})[_-](\\d{1,2})$/i);\n  if (pnMatch) {\n    return \u0027PN_\u0027 + pnMatch[1] + \u0027_\u0027 + pad2_(pnMatch[2]);\n  }\n  if (/^DOC2?_/i.test(s)) return s;\n  var norm = normalizeId_(s);\n  var ym2Match = norm.match(/^(\\d{4})-(\\d{1,2})-no-oncall$/i);\n  if (ym2Match) {\n    return \u0027DOC2_\u0027 + ym2Match[1] + \u0027_\u0027 + pad2_(ym2Match[2]);\n  }\n  var ymMatch = norm.match(/^(\\d{4})-(\\d{1,2})$/);\n  if (ymMatch) {\n    return \u0027DOC_\u0027 + ymMatch[1] + \u0027_\u0027 + pad2_(ymMatch[2]);\n  }\n  return s;\n}\n\n/**\n * สร้างหรือดึงชีตฐานข้อมูลหลัก (OR_Workload_DB)\n */\nfunction getOrCreateDbSheet_() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sheet = ss.getSheetByName(DB_SHEET_NAME);\n  if (!sheet) {\n    sheet = ss.insertSheet(DB_SHEET_NAME);\n    sheet.getRange(1, 1, 1, 4).setValues([[\u0027id\u0027, \u0027updatedAt\u0027, \u0027staffCount\u0027, \u0027jsonPayload\u0027]]);\n    sheet.getRange(1, 1, 1, 4).setFontWeight(\u0027bold\u0027).setBackground(\u0027#e2e8f0\u0027);\n    sheet.setFrozenRows(1);\n  }\n  // บังคับคอลัมน์ A เป็นข้อความล้วนเสมอ ป้องกัน Google Sheets แปลงเป็นวันที่\n  sheet.getRange(\u0027A:A\u0027).setNumberFormat(\u0027@\u0027);\n  return sheet;\n}\n\n/**\n * สร้างหรือดึงชีตสรุปรายการสำหรับอ่านง่าย (Summary_Log)\n */\nfunction getOrCreateSummarySheet_() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sheet = ss.getSheetByName(SUMMARY_SHEET_NAME);\n  if (!sheet) {\n    sheet = ss.insertSheet(SUMMARY_SHEET_NAME);\n    var headers = [\n      \u0027รหัสเดือน (ID)\u0027,\n      \u0027เดือน / ปี (พ.ศ.)\u0027,\n      \u0027หน่วยงาน\u0027,\n      \u0027จำนวนเจ้าหน้าที่ (คน)\u0027,\n      \u0027ยอดเบิกรวมทั้งสิ้น (บาท)\u0027,\n      \u0027อัปเดตล่าสุด\u0027\n    ];\n    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);\n    sheet.getRange(1, 1, 1, headers.length).setFontWeight(\u0027bold\u0027).setBackground(\u0027#dbeafe\u0027);\n    sheet.setFrozenRows(1);\n    sheet.setColumnWidth(1, 130);\n    sheet.setColumnWidth(2, 160);\n    sheet.setColumnWidth(3, 280);\n    sheet.setColumnWidth(4, 150);\n    sheet.setColumnWidth(5, 180);\n    sheet.setColumnWidth(6, 200);\n  }\n  sheet.getRange(\u0027A:A\u0027).setNumberFormat(\u0027@\u0027);\n  return sheet;\n}\n\n/**\n * ส่งผลลัพธ์กลับเป็น JSON\n */\nfunction jsonResponse_(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\n/**\n * คำนวณยอดเงินรวมทั้งสิ้น (บาท) จากข้อมูล doc\n */\nfunction computeTotalBaht_(doc) {\n  var total = 0;\n  if (!doc || !Array.isArray(doc.staff)) return 0;\n  var shifts = [\u0027morning\u0027, \u0027afternoon\u0027, \u0027night\u0027];\n  for (var i = 0; i \u003c doc.staff.length; i++) {\n    var person = doc.staff[i];\n    if (!person || !person.entries) continue;\n    var excluded = person.excludedShifts || {};\n    for (var s = 0; s \u003c shifts.length; s++) {\n      var shiftEntries = person.entries[shifts[s]];\n      if (!shiftEntries) continue;\n      var days = Object.keys(shiftEntries);\n      for (var d = 0; d \u003c days.length; d++) {\n        if (excluded[shifts[s] + \u0027-\u0027 + days[d]]) continue;\n        var cell = shiftEntries[days[d]];\n        if (!cell) continue;\n        total += (Number(cell.ot) || 0) + (Number(cell.work) || 0);\n      }\n    }\n  }\n  return Math.round(total * 100) / 100;\n}\n\n/**\n * อัปเดตตารางสรุป Summary_Log (ป้องกันแถวซ้ำด้วย normalizeId_)\n */\nfunction updateSummaryLog_(id, updatedAt, staffCount, payload) {\n  try {\n    var normId = normalizeId_(id);\n    if (normId === \u0027ANES_STAFF_DIR\u0027) return;\n\n    var sheet = getOrCreateSummarySheet_();\n    var header = (payload \u0026\u0026 payload.header) ? payload.header : {};\n    var isAnes = /^ANES_\\d{4}_\\d{2}$/i.test(normId) || (payload \u0026\u0026 payload.department === \u0027anesthesia\u0027);\n    var isPn = !isAnes \u0026\u0026 (/^PN_\\d{4}_\\d{2}$/i.test(normId) || (payload \u0026\u0026 payload.scrubSubForm === \u0027pn\u0027));\n    var monthNum = Number(header.month) || 0;\n    var yearStr = header.buddhistYear ? String(header.buddhistYear) : \u0027\u0027;\n    if ((!monthNum || !yearStr) \u0026\u0026 isAnes) {\n      var anesParts = normId.match(/^ANES_(\\d{4})_(\\d{2})$/i);\n      if (anesParts) {\n        yearStr = yearStr || anesParts[1];\n        monthNum = monthNum || Number(anesParts[2]);\n      }\n    }\n    if ((!monthNum || !yearStr) \u0026\u0026 isPn) {\n      var pnParts = normId.match(/^PN_(\\d{4})_(\\d{2})$/i);\n      if (pnParts) {\n        yearStr = yearStr || pnParts[1];\n        monthNum = monthNum || Number(pnParts[2]);\n      }\n    }\n    var monthName = THAI_MONTHS_MAP[monthNum] || \u0027\u0027;\n    var suffix = isAnes ? \u0027 (ดมยา)\u0027 : (isPn ? \u0027 (ผู้ช่วยพยาบาล)\u0027 : \u0027 (พยาบาล)\u0027);\n    var monthYearLabel = (monthName \u0026\u0026 yearStr)\n      ? (monthName + \u0027 \u0027 + yearStr + suffix)\n      : normId;\n    var dept = header.department || header.unit || (isAnes ? \u0027งานวิสัญญี (ดมยา)\u0027 : \u0027งานห้องผ่าตัด\u0027);\n    var totalBaht = computeTotalBaht_(payload);\n\n    var lastRow = sheet.getLastRow();\n    var matchingRows = [];\n    if (lastRow \u003e= 2) {\n      var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n      for (var i = 0; i \u003c ids.length; i++) {\n        if (normalizeId_(ids[i][0]) === normId) {\n          matchingRows.push(i + 2);\n        }\n      }\n    }\n\n    var targetRow = matchingRows.length \u003e 0 ? matchingRows[0] : (lastRow + 1);\n    var rowData = [toSafeCloudId_(normId), monthYearLabel, dept, Number(staffCount) || 0, totalBaht, updatedAt];\n    sheet.getRange(targetRow, 1).setNumberFormat(\u0027@\u0027);\n    sheet.getRange(targetRow, 1, 1, rowData.length).setValues([rowData]);\n    sheet.getRange(targetRow, 5).setNumberFormat(\u0027#,##0.00\u0027);\n\n    // ลบแถวซ้ำใน Summary_Log (ถ้ามี)\n    for (var dup = matchingRows.length - 1; dup \u003e= 1; dup--) {\n      sheet.deleteRow(matchingRows[dup]);\n    }\n  } catch (err) {\n    Logger.log(\u0027Summary_Log update skipped: \u0027 + err);\n  }\n}\n\n/**\n * ลบรายการออกจาก Summary_Log หากไม่มีข้อมูลเดือนนั้นเหลืออยู่ใน OR_Workload_DB แล้ว\n */\nfunction cleanupSummaryLogIfRemoved_(dbSheet, normId) {\n  try {\n    if (!normId) return;\n    var dbLastRow = dbSheet.getLastRow();\n    if (dbLastRow \u003e= 2) {\n      var dbIds = dbSheet.getRange(2, 1, dbLastRow - 1, 1).getValues();\n      for (var i = 0; i \u003c dbIds.length; i++) {\n        if (normalizeId_(dbIds[i][0]) === normId) {\n          return; // ยังมีแถวของเดือนนี้เหลืออยู่\n        }\n      }\n    }\n    var summarySheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SUMMARY_SHEET_NAME);\n    if (!summarySheet) return;\n    var sLastRow = summarySheet.getLastRow();\n    if (sLastRow \u003c 2) return;\n    var sIds = summarySheet.getRange(2, 1, sLastRow - 1, 1).getValues();\n    for (var r = sIds.length - 1; r \u003e= 0; r--) {\n      if (normalizeId_(sIds[r][0]) === normId) {\n        summarySheet.deleteRow(r + 2);\n      }\n    }\n  } catch (err) {\n    Logger.log(\u0027Summary_Log cleanup skipped: \u0027 + err);\n  }\n}\n\n/**\n * แบ่งข้อความยาวเป็นชิ้นย่อยไม่เกิน CHUNK_SIZE ตัวอักษร\n */\nfunction splitIntoChunks_(str) {\n  var chunks = [];\n  if (!str) return [\u0027\u0027];\n  for (var i = 0; i \u003c str.length; i += CHUNK_SIZE) {\n    chunks.push(str.substring(i, i + CHUNK_SIZE));\n  }\n  return chunks;\n}\n\n/**\n * รองรับคำขอ GET:\n * - ?action=ping\n * - ?action=list\n * - ?action=get\u0026id=DOC_2569_12 (หรือ 2569-12)\n */\nfunction doGet(e) {\n  try {\n    var params = (e \u0026\u0026 e.parameter) ? e.parameter : {};\n    var action = String(params.action || \u0027ping\u0027).toLowerCase();\n\n    if (action === \u0027ping\u0027) {\n      var ss = SpreadsheetApp.getActiveSpreadsheet();\n      return jsonResponse_({\n        ok: true,\n        message: \u0027เชื่อมต่อ Google Sheets สำเร็จ\u0027,\n        spreadsheetName: ss ? ss.getName() : \u0027\u0027,\n        timestamp: new Date().toISOString()\n      });\n    }\n\n    var sheet = getOrCreateDbSheet_();\n    var lastRow = sheet.getLastRow();\n\n    if (action === \u0027list\u0027) {\n      var months = [];\n      if (lastRow \u003e= 2) {\n        var metaRows = sheet.getRange(2, 1, lastRow - 1, 3).getValues();\n        for (var i = 0; i \u003c metaRows.length; i++) {\n          var rawCell = metaRows[i][0];\n          var rowId = (Object.prototype.toString.call(rawCell) === \u0027[object Date]\u0027)\n            ? String(rawCell)\n            : String(rawCell || \u0027\u0027).trim();\n          if (!rowId) continue;\n          months.push({\n            id: rowId,\n            normalizedId: normalizeId_(rawCell),\n            updatedAt: String(metaRows[i][1] || \u0027\u0027),\n            staffCount: Number(metaRows[i][2]) || 0,\n            rowIndex: i + 2\n          });\n        }\n      }\n      months.sort(function (a, b) {\n        var cmp = String(b.normalizedId || b.id).localeCompare(String(a.normalizedId || a.id));\n        if (cmp !== 0) return cmp;\n        return String(b.updatedAt || \u0027\u0027).localeCompare(String(a.updatedAt || \u0027\u0027));\n      });\n      return jsonResponse_({\n        ok: true,\n        months: months,\n        message: \u0027โหลดรายการเดือนสำเร็จ\u0027\n      });\n    }\n\n    if (action === \u0027get\u0027) {\n      var targetId = String(params.id || \u0027\u0027).trim();\n      var targetNorm = normalizeId_(targetId);\n      if (!targetId) {\n        return jsonResponse_({ ok: false, data: null, message: \u0027กรุณาระบุพารามิเตอร์ id\u0027 });\n      }\n      if (lastRow \u003c 2) {\n        return jsonResponse_({ ok: true, data: null, message: \u0027ยังไม่มีข้อมูลเดือนนี้บนคลาวด์\u0027 });\n      }\n\n      var lastCol = Math.max(sheet.getLastColumn(), 4);\n      var idCol = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n      var foundRow = -1;\n      // ค้นหาจากล่างขึ้นบน เพื่อให้ได้ข้อมูลล่าสุดหากมีแถวเก่าซ้ำอยู่\n      for (var r = idCol.length - 1; r \u003e= 0; r--) {\n        var cellVal = idCol[r][0];\n        if (String(cellVal).trim() === targetId || (targetNorm \u0026\u0026 normalizeId_(cellVal) === targetNorm)) {\n          foundRow = r + 2;\n          break;\n        }\n      }\n\n      if (foundRow === -1) {\n        return jsonResponse_({ ok: true, data: null, message: \u0027ยังไม่มีข้อมูลเดือนนี้บนคลาวด์\u0027 });\n      }\n\n      var rowVals = sheet.getRange(foundRow, 4, 1, lastCol - 3).getValues()[0];\n      var jsonStr = \u0027\u0027;\n      for (var c = 0; c \u003c rowVals.length; c++) {\n        if (rowVals[c] !== null \u0026\u0026 rowVals[c] !== undefined \u0026\u0026 rowVals[c] !== \u0027\u0027) {\n          jsonStr += String(rowVals[c]);\n        }\n      }\n\n      var parsedDoc = jsonStr ? JSON.parse(jsonStr) : null;\n      return jsonResponse_({\n        ok: true,\n        data: parsedDoc,\n        message: \u0027โหลดข้อมูลสำเร็จ\u0027\n      });\n    }\n\n    return jsonResponse_({ ok: false, message: \u0027ไม่รู้จัก action: \u0027 + action });\n  } catch (err) {\n    return jsonResponse_({\n      ok: false,\n      message: \u0027เกิดข้อผิดพลาดฝั่งเซิร์ฟเวอร์: \u0027 + (err \u0026\u0026 err.message ? err.message : String(err))\n    });\n  }\n}\n\n/**\n * รองรับคำขอ POST:\n * - { action: \u0027save\u0027, id: \u0027DOC_2569_12\u0027, payload: { ... } }\n * - { action: \u0027delete\u0027, id: \u0027...\u0027, rowIndex: 3 }\n * - { action: \u0027delete_many\u0027, items: [{ id: \u0027...\u0027, rowIndex: 3 }, ...] }\n */\nfunction doPost(e) {\n  var lock = LockService.getScriptLock();\n  var hasLock = false;\n  try {\n    hasLock = lock.tryLock(25000);\n    if (!hasLock) {\n      return jsonResponse_({\n        ok: false,\n        message: \u0027มีเครื่องอื่นกำลังบันทึกข้อมูลอยู่ กรุณาลองใหม่อีกครั้งในอีกสักครู่\u0027\n      });\n    }\n\n    var rawBody = (e \u0026\u0026 e.postData \u0026\u0026 e.postData.contents) ? e.postData.contents : \u0027\u0027;\n    if (!rawBody) {\n      return jsonResponse_({ ok: false, message: \u0027ไม่พบข้อมูลที่ส่งมาในคำขอ\u0027 });\n    }\n\n    var body = JSON.parse(rawBody);\n    var action = String(body.action || \u0027save\u0027).toLowerCase();\n    var sheet = getOrCreateDbSheet_();\n    var lastRow = sheet.getLastRow();\n\n    if (action === \u0027delete_many\u0027) {\n      var items = Array.isArray(body.items) ? body.items : [];\n      if (items.length === 0) {\n        return jsonResponse_({ ok: false, deletedCount: 0, message: \u0027ไม่ได้เลือกรายการที่ต้องการลบ\u0027 });\n      }\n\n      var rowSet = {};\n      var rowIndices = [];\n      var fallbackIds = [];\n      var affectedNorms = {};\n\n      for (var m = 0; m \u003c items.length; m++) {\n        var it = items[m] || {};\n        var rIdx = (it.rowIndex !== null \u0026\u0026 it.rowIndex !== undefined) ? Number(it.rowIndex) : -1;\n        var itId = String(it.id || \u0027\u0027).trim();\n        if (rIdx \u003e= 2 \u0026\u0026 rIdx \u003c= lastRow) {\n          if (!rowSet[rIdx]) {\n            rowSet[rIdx] = itId;\n            rowIndices.push(rIdx);\n          }\n        } else if (itId) {\n          fallbackIds.push(itId);\n        }\n      }\n\n      // เรียง rowIndex จากมากไปน้อย เพื่อลบจากล่างขึ้นบนโดยลำดับแถวไม่เลื่อน\n      rowIndices.sort(function (a, b) { return b - a; });\n      var bulkDeleted = 0;\n\n      for (var ri = 0; ri \u003c rowIndices.length; ri++) {\n        var rowNum = rowIndices[ri];\n        if (rowNum \u003c 2 || rowNum \u003e sheet.getLastRow()) continue;\n        var expectedId = rowSet[rowNum];\n        var expectedNorm = normalizeId_(expectedId);\n        var actualVal = sheet.getRange(rowNum, 1).getValue();\n        var actualNorm = normalizeId_(actualVal);\n        if (!expectedId || String(actualVal).trim() === expectedId || (expectedNorm \u0026\u0026 actualNorm === expectedNorm)) {\n          sheet.deleteRow(rowNum);\n          bulkDeleted++;\n          if (actualNorm) affectedNorms[actualNorm] = true;\n          else if (expectedNorm) affectedNorms[expectedNorm] = true;\n        } else if (expectedId) {\n          fallbackIds.push(expectedId);\n        }\n      }\n\n      // สำหรับรายการที่ไม่มี rowIndex หรือตำแหน่งเลื่อน ให้ค้นหาและลบตาม id จากล่างขึ้นบน\n      if (fallbackIds.length \u003e 0 \u0026\u0026 sheet.getLastRow() \u003e= 2) {\n        var remainLast = sheet.getLastRow();\n        var remainIds = sheet.getRange(2, 1, remainLast - 1, 1).getValues();\n        for (var rr = remainIds.length - 1; rr \u003e= 0; rr--) {\n          var rv = remainIds[rr][0];\n          var rvStr = String(rv).trim();\n          var rvNorm = normalizeId_(rv);\n          var matched = false;\n          for (var f = 0; f \u003c fallbackIds.length; f++) {\n            var fid = fallbackIds[f];\n            var fNorm = normalizeId_(fid);\n            if (rvStr === fid || (fNorm \u0026\u0026 rvNorm === fNorm)) {\n              matched = true;\n              break;\n            }\n          }\n          if (matched) {\n            sheet.deleteRow(rr + 2);\n            bulkDeleted++;\n            if (rvNorm) affectedNorms[rvNorm] = true;\n          }\n        }\n      }\n\n      var normKeys = Object.keys(affectedNorms);\n      for (var nk = 0; nk \u003c normKeys.length; nk++) {\n        cleanupSummaryLogIfRemoved_(sheet, normKeys[nk]);\n      }\n\n      if (bulkDeleted \u003e 0) {\n        return jsonResponse_({\n          ok: true,\n          deletedCount: bulkDeleted,\n          message: \u0027ลบรายการที่เลือกเรียบร้อย (\u0027 + bulkDeleted + \u0027 รายการ)\u0027\n        });\n      }\n      return jsonResponse_({\n        ok: false,\n        deletedCount: 0,\n        message: \u0027ไม่พบรายการที่ต้องการลบบน Google Sheets\u0027\n      });\n    }\n\n    if (action === \u0027delete\u0027) {\n      var delId = String(body.id || \u0027\u0027).trim();\n      var delNorm = normalizeId_(delId);\n      var reqRowIndex = body.rowIndex !== null \u0026\u0026 body.rowIndex !== undefined ? Number(body.rowIndex) : -1;\n      var deletedCount = 0;\n\n      if (reqRowIndex \u003e= 2 \u0026\u0026 reqRowIndex \u003c= lastRow) {\n        var rowCellVal = sheet.getRange(reqRowIndex, 1).getValue();\n        var rowMatches = !delId || String(rowCellVal).trim() === delId || (delNorm \u0026\u0026 normalizeId_(rowCellVal) === delNorm);\n        if (rowMatches) {\n          var removedNorm = normalizeId_(rowCellVal) || delNorm;\n          sheet.deleteRow(reqRowIndex);\n          deletedCount = 1;\n          cleanupSummaryLogIfRemoved_(sheet, removedNorm);\n          return jsonResponse_({\n            ok: true,\n            deletedCount: deletedCount,\n            message: \u0027ลบรายการเรียบร้อย\u0027\n          });\n        }\n      }\n\n      if (delId \u0026\u0026 lastRow \u003e= 2) {\n        var allIds = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n        for (var dIdx = allIds.length - 1; dIdx \u003e= 0; dIdx--) {\n          var v = allIds[dIdx][0];\n          if (String(v).trim() === delId || (delNorm \u0026\u0026 normalizeId_(v) === delNorm)) {\n            sheet.deleteRow(dIdx + 2);\n            deletedCount++;\n          }\n        }\n        if (deletedCount \u003e 0) {\n          cleanupSummaryLogIfRemoved_(sheet, delNorm);\n          return jsonResponse_({\n            ok: true,\n            deletedCount: deletedCount,\n            message: \u0027ลบรายการเรียบร้อย\u0027\n          });\n        }\n      }\n\n      return jsonResponse_({\n        ok: false,\n        deletedCount: 0,\n        message: \u0027ไม่พบรายการที่ต้องการลบบน Google Sheets\u0027\n      });\n    }\n\n    if (action !== \u0027save\u0027) {\n      return jsonResponse_({ ok: false, message: \u0027ไม่รองรับ POST action: \u0027 + action });\n    }\n\n    var rawId = String(body.id || (body.payload \u0026\u0026 body.payload.id) || \u0027\u0027).trim();\n    var payload = body.payload;\n    if (!rawId || !payload || typeof payload !== \u0027object\u0027) {\n      return jsonResponse_({ ok: false, message: \u0027ข้อมูลเอกสาร (id หรือ payload) ไม่ครบถ้วน\u0027 });\n    }\n\n    var normId = normalizeId_(rawId);\n    var safeId = toSafeCloudId_(normId);\n    var updatedAt = payload.updatedAt || new Date().toISOString();\n    payload.id = normId;\n    payload.updatedAt = updatedAt;\n    var staffCount = Array.isArray(payload.staff) ? payload.staff.length : 0;\n\n    var jsonStr = JSON.stringify(payload);\n    var chunks = splitIntoChunks_(jsonStr);\n\n    var matchingRows = [];\n    if (lastRow \u003e= 2) {\n      var idValues = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n      for (var i = 0; i \u003c idValues.length; i++) {\n        var existingVal = idValues[i][0];\n        if (String(existingVal).trim() === safeId || String(existingVal).trim() === rawId || (normId \u0026\u0026 normalizeId_(existingVal) === normId)) {\n          matchingRows.push(i + 2);\n        }\n      }\n    }\n\n    var targetRow = matchingRows.length \u003e 0 ? matchingRows[0] : (lastRow + 1);\n\n    // ตรวจสอบจำนวนคอลัมน์เดิม เพื่อเคลียร์คอลัมน์ chunk ส่วนเกินหากข้อมูลใหม่สั้นลง\n    var existingCols = Math.max(sheet.getLastColumn(), 4);\n    var neededCols = 3 + chunks.length;\n    var totalWriteCols = Math.max(existingCols, neededCols);\n\n    // เพิ่มหัวคอลัมน์ chunk ใหม่หากจำเป็น\n    if (neededCols \u003e existingCols) {\n      var extraHeaders = [];\n      for (var col = existingCols + 1; col \u003c= neededCols; col++) {\n        extraHeaders.push(\u0027jsonPayload_part\u0027 + (col - 3));\n      }\n      sheet.getRange(1, existingCols + 1, 1, extraHeaders.length)\n        .setValues([extraHeaders])\n        .setFontWeight(\u0027bold\u0027)\n        .setBackground(\u0027#e2e8f0\u0027);\n    }\n\n    var rowValues = [safeId, updatedAt, staffCount];\n    for (var k = 0; k \u003c chunks.length; k++) {\n      rowValues.push(chunks[k]);\n    }\n    while (rowValues.length \u003c totalWriteCols) {\n      rowValues.push(\u0027\u0027);\n    }\n\n    // บังคับเซลล์คอลัมน์ A เป็นข้อความล้วนก่อนเขียนค่า\n    sheet.getRange(targetRow, 1).setNumberFormat(\u0027@\u0027);\n    sheet.getRange(targetRow, 1, 1, rowValues.length).setValues([rowValues]);\n\n    // ลบแถวซ้ำเดิมของเดือนเดียวกัน (ถ้ามีจากเวอร์ชันก่อน)\n    for (var dupIdx = matchingRows.length - 1; dupIdx \u003e= 1; dupIdx--) {\n      sheet.deleteRow(matchingRows[dupIdx]);\n    }\n\n    // อัปเดตชีตสรุป Summary_Log\n    updateSummaryLog_(normId, updatedAt, staffCount, payload);\n\n    return jsonResponse_({\n      ok: true,\n      id: safeId,\n      normalizedId: normId,\n      updatedAt: updatedAt,\n      staffCount: staffCount,\n      chunks: chunks.length,\n      message: \u0027บันทึกข้อมูลขึ้น Google Sheets สำเร็จ\u0027\n    });\n  } catch (err) {\n    return jsonResponse_({\n      ok: false,\n      message: \u0027บันทึกข้อมูลไม่สำเร็จ: \u0027 + (err \u0026\u0026 err.message ? err.message : String(err))\n    });\n  } finally {\n    if (hasLock) {\n      lock.releaseLock();\n    }\n  }\n}\n";
+      var APPS_SCRIPT_CODE = "/**\n * ============================================================================\n * OR Workload Compensation Claim - Zero-Cost Google Sheets Cloud Backend (v7)\n * ============================================================================\n * วิธีติดตั้ง / อัปเดต (ใช้เวลา 3 นาที ฟรี 100%):\n * 1. สร้าง Google Sheet ใหม่ที่ https://sheets.new (หรือเปิดไฟล์เดิม)\n * 2. ไปที่เมนู ส่วนขยาย (Extensions) -\u003e Apps Script\n * 3. ลบโค้ดเดิมทั้งหมด แล้ววางโค้ดนี้ลงไป กดบันทึก (Ctrl+S)\n * 4. กดปุ่ม \"ทำให้ใช้งานได้\" (Deploy) -\u003e \"การทำให้ใช้งานได้รายการใหม่\" (New deployment)\n *    (หรือ Manage deployments -\u003e แก้ไข -\u003e เวอร์ชันใหม่ เพื่อคง URL เดิมไว้!)\n * 5. เลือกประเภทเป็น \"เว็บแอป\" (Web app)\n *    - ดำเนินการในฐานะ (Execute as): ฉัน (Me)\n *    - ผู้มีสิทธิ์เข้าถึง (Who has access): ทุกคน (Anyone)\n * 6. กด \"ทำให้ใช้งานได้\" (Deploy) และอนุญาตสิทธิ์ แล้วคัดลอก Web App URL ไปวางในแอป\n * ============================================================================\n */\n\nvar DB_SHEET_NAME = \u0027OR_Workload_DB\u0027;\nvar SUMMARY_SHEET_NAME = \u0027Summary_Log\u0027;\nvar CHUNK_SIZE = 45000; // แบ่งคอลัมน์อัตโนมัติเมื่อข้อมูลเกิน 45,000 ตัวอักษร (ขีดจำกัดเซลล์ Google Sheets คือ 50,000)\n\nvar THAI_MONTHS_MAP = [\n  \u0027\u0027,\n  \u0027มกราคม\u0027,\n  \u0027กุมภาพันธ์\u0027,\n  \u0027มีนาคม\u0027,\n  \u0027เมษายน\u0027,\n  \u0027พฤษภาคม\u0027,\n  \u0027มิถุนายน\u0027,\n  \u0027กรกฎาคม\u0027,\n  \u0027สิงหาคม\u0027,\n  \u0027กันยายน\u0027,\n  \u0027ตุลาคม\u0027,\n  \u0027พฤศจิกายน\u0027,\n  \u0027ธันวาคม\u0027\n];\n\nvar ENG_MONTHS_MAP = {\n  jan: \u002701\u0027,\n  feb: \u002702\u0027,\n  mar: \u002703\u0027,\n  apr: \u002704\u0027,\n  may: \u002705\u0027,\n  jun: \u002706\u0027,\n  jul: \u002707\u0027,\n  aug: \u002708\u0027,\n  sep: \u002709\u0027,\n  oct: \u002710\u0027,\n  nov: \u002711\u0027,\n  dec: \u002712\u0027\n};\n\nfunction pad2_(n) {\n  var num = Number(n);\n  return num \u003c 10 ? (\u00270\u0027 + num) : String(num);\n}\n\n/**\n * แปลงค่า id ทุกรูปแบบ (Date object, \"ANES_STAFF_DIR\", \"ANES_2569_12\", \"DOC2_2569_12\", \"DOC_2569_12\", \"2569-12\", \"2569-12-no-oncall\", \"Fri Dec 01 2569...\")\n * ให้เป็นรูปแบบมาตรฐานเพื่อใช้เปรียบเทียบและป้องกันแถวซ้ำ โดยแยกแผนก Scrub Nurse และ ดมยา (Anesthesia) ออกจากกันอย่างสมบูรณ์\n */\nfunction normalizeId_(val) {\n  if (val === null || val === undefined) return \u0027\u0027;\n  if (Object.prototype.toString.call(val) === \u0027[object Date]\u0027 \u0026\u0026 !isNaN(val.getTime())) {\n    var tz = Session.getScriptTimeZone() || \u0027Asia/Bangkok\u0027;\n    return Utilities.formatDate(val, tz, \u0027yyyy-MM\u0027);\n  }\n  var s = String(val).trim();\n  if (!s) return \u0027\u0027;\n\n  if (/^ANES_STAFF_DIR$/i.test(s)) {\n    return \u0027ANES_STAFF_DIR\u0027;\n  }\n  var anesMatch = s.match(/^ANES[_-](\\d{4})[_-](\\d{1,2})$/i);\n  if (anesMatch) {\n    return \u0027ANES_\u0027 + anesMatch[1] + \u0027_\u0027 + pad2_(anesMatch[2]);\n  }\n  var pnMatch = s.match(/^PN[_-](\\d{4})[_-](\\d{1,2})$/i);\n  if (pnMatch) {\n    return \u0027PN_\u0027 + pnMatch[1] + \u0027_\u0027 + pad2_(pnMatch[2]);\n  }\n  var extraMatch = s.match(/^EXTRA[_-](\\d{4})[_-](\\d{1,2})$/i);\n  if (extraMatch) {\n    return \u0027EXTRA_\u0027 + extraMatch[1] + \u0027_\u0027 + pad2_(extraMatch[2]);\n  }\n  var doc2Match = s.match(/^DOC2_(\\d{4})_(\\d{1,2})$/i);\n  if (doc2Match) {\n    return doc2Match[1] + \u0027-\u0027 + pad2_(doc2Match[2]) + \u0027-no-oncall\u0027;\n  }\n  var ym2Match = s.match(/^(\\d{4})-(\\d{1,2})-no-oncall$/i);\n  if (ym2Match) {\n    return ym2Match[1] + \u0027-\u0027 + pad2_(ym2Match[2]) + \u0027-no-oncall\u0027;\n  }\n  var docMatch = s.match(/^DOC_(\\d{4})_(\\d{1,2})$/i);\n  if (docMatch) {\n    return docMatch[1] + \u0027-\u0027 + pad2_(docMatch[2]);\n  }\n  var ymMatch = s.match(/^(\\d{4})-(\\d{1,2})$/);\n  if (ymMatch) {\n    return ymMatch[1] + \u0027-\u0027 + pad2_(ymMatch[2]);\n  }\n  var isoMatch = s.match(/^(\\d{4})-(\\d{2})-\\d{2}/);\n  if (isoMatch) {\n    return isoMatch[1] + \u0027-\u0027 + isoMatch[2];\n  }\n  var engMatch = s.match(/\\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\s+\\d{1,2}\\s+(\\d{4})\\b/i);\n  if (engMatch) {\n    var mm = ENG_MONTHS_MAP[engMatch[1].toLowerCase()];\n    if (mm) return engMatch[2] + \u0027-\u0027 + mm;\n  }\n  return s;\n}\n\n/**\n * แปลง id เป็นคีย์ข้อความปลอดภัยสำหรับ Google Sheets (\"DOC2_2569_12\", \"ANES_2569_12\", \"ANES_STAFF_DIR\")\n */\nfunction toSafeCloudId_(val) {\n  var s = String(val || \u0027\u0027).trim();\n  if (!s) return \u0027\u0027;\n  if (/^ANES_STAFF_DIR$/i.test(s)) return \u0027ANES_STAFF_DIR\u0027;\n  var anesMatch = s.match(/^ANES[_-](\\d{4})[_-](\\d{1,2})$/i);\n  if (anesMatch) {\n    return \u0027ANES_\u0027 + anesMatch[1] + \u0027_\u0027 + pad2_(anesMatch[2]);\n  }\n  var pnMatch = s.match(/^PN[_-](\\d{4})[_-](\\d{1,2})$/i);\n  if (pnMatch) {\n    return \u0027PN_\u0027 + pnMatch[1] + \u0027_\u0027 + pad2_(pnMatch[2]);\n  }\n  var extraMatch = s.match(/^EXTRA[_-](\\d{4})[_-](\\d{1,2})$/i);\n  if (extraMatch) {\n    return \u0027EXTRA_\u0027 + extraMatch[1] + \u0027_\u0027 + pad2_(extraMatch[2]);\n  }\n  if (/^DOC2?_/i.test(s)) return s;\n  var norm = normalizeId_(s);\n  var ym2Match = norm.match(/^(\\d{4})-(\\d{1,2})-no-oncall$/i);\n  if (ym2Match) {\n    return \u0027DOC2_\u0027 + ym2Match[1] + \u0027_\u0027 + pad2_(ym2Match[2]);\n  }\n  var ymMatch = norm.match(/^(\\d{4})-(\\d{1,2})$/);\n  if (ymMatch) {\n    return \u0027DOC_\u0027 + ymMatch[1] + \u0027_\u0027 + pad2_(ymMatch[2]);\n  }\n  return s;\n}\n\n/**\n * สร้างหรือดึงชีตฐานข้อมูลหลัก (OR_Workload_DB)\n */\nfunction getOrCreateDbSheet_() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sheet = ss.getSheetByName(DB_SHEET_NAME);\n  if (!sheet) {\n    sheet = ss.insertSheet(DB_SHEET_NAME);\n    sheet.getRange(1, 1, 1, 4).setValues([[\u0027id\u0027, \u0027updatedAt\u0027, \u0027staffCount\u0027, \u0027jsonPayload\u0027]]);\n    sheet.getRange(1, 1, 1, 4).setFontWeight(\u0027bold\u0027).setBackground(\u0027#e2e8f0\u0027);\n    sheet.setFrozenRows(1);\n  }\n  // บังคับคอลัมน์ A เป็นข้อความล้วนเสมอ ป้องกัน Google Sheets แปลงเป็นวันที่\n  sheet.getRange(\u0027A:A\u0027).setNumberFormat(\u0027@\u0027);\n  return sheet;\n}\n\n/**\n * สร้างหรือดึงชีตสรุปรายการสำหรับอ่านง่าย (Summary_Log)\n */\nfunction getOrCreateSummarySheet_() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sheet = ss.getSheetByName(SUMMARY_SHEET_NAME);\n  if (!sheet) {\n    sheet = ss.insertSheet(SUMMARY_SHEET_NAME);\n    var headers = [\n      \u0027รหัสเดือน (ID)\u0027,\n      \u0027เดือน / ปี (พ.ศ.)\u0027,\n      \u0027หน่วยงาน\u0027,\n      \u0027จำนวนเจ้าหน้าที่ (คน)\u0027,\n      \u0027ยอดเบิกรวมทั้งสิ้น (บาท)\u0027,\n      \u0027อัปเดตล่าสุด\u0027\n    ];\n    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);\n    sheet.getRange(1, 1, 1, headers.length).setFontWeight(\u0027bold\u0027).setBackground(\u0027#dbeafe\u0027);\n    sheet.setFrozenRows(1);\n    sheet.setColumnWidth(1, 130);\n    sheet.setColumnWidth(2, 160);\n    sheet.setColumnWidth(3, 280);\n    sheet.setColumnWidth(4, 150);\n    sheet.setColumnWidth(5, 180);\n    sheet.setColumnWidth(6, 200);\n  }\n  sheet.getRange(\u0027A:A\u0027).setNumberFormat(\u0027@\u0027);\n  return sheet;\n}\n\n/**\n * ส่งผลลัพธ์กลับเป็น JSON\n */\nfunction jsonResponse_(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\n/**\n * คำนวณยอดเงินรวมทั้งสิ้น (บาท) จากข้อมูล doc\n */\nfunction computeTotalBaht_(doc) {\n  var total = 0;\n  if (!doc || !Array.isArray(doc.staff)) return 0;\n  var shifts = [\u0027morning\u0027, \u0027afternoon\u0027, \u0027night\u0027];\n  for (var i = 0; i \u003c doc.staff.length; i++) {\n    var person = doc.staff[i];\n    if (!person || !person.entries) continue;\n    var excluded = person.excludedShifts || {};\n    var extraShifts = person.extraTeamShifts || {};\n    for (var s = 0; s \u003c shifts.length; s++) {\n      var shiftEntries = person.entries[shifts[s]];\n      if (!shiftEntries) continue;\n      var days = Object.keys(shiftEntries);\n      for (var d = 0; d \u003c days.length; d++) {\n        var shiftDayKey = shifts[s] + \u0027-\u0027 + days[d];\n        if (excluded[shiftDayKey] || extraShifts[shiftDayKey]) continue;\n        var cell = shiftEntries[days[d]];\n        if (!cell) continue;\n        total += (Number(cell.ot) || 0) + (Number(cell.work) || 0);\n      }\n    }\n  }\n  return Math.round(total * 100) / 100;\n}\n\n/**\n * อัปเดตตารางสรุป Summary_Log (ป้องกันแถวซ้ำด้วย normalizeId_)\n */\nfunction updateSummaryLog_(id, updatedAt, staffCount, payload) {\n  try {\n    var normId = normalizeId_(id);\n    if (normId === \u0027ANES_STAFF_DIR\u0027) return;\n\n    var sheet = getOrCreateSummarySheet_();\n    var header = (payload \u0026\u0026 payload.header) ? payload.header : {};\n    var isAnes = /^ANES_\\d{4}_\\d{2}$/i.test(normId) || (payload \u0026\u0026 payload.department === \u0027anesthesia\u0027);\n    var isPn = !isAnes \u0026\u0026 (/^PN_\\d{4}_\\d{2}$/i.test(normId) || (payload \u0026\u0026 payload.scrubSubForm === \u0027pn\u0027));\n    var isExtra = !isAnes \u0026\u0026 !isPn \u0026\u0026 (/^EXTRA_\\d{4}_\\d{2}$/i.test(normId) || (payload \u0026\u0026 payload.scrubSubForm === \u0027extra\u0027));\n    var monthNum = Number(header.month) || 0;\n    var yearStr = header.buddhistYear ? String(header.buddhistYear) : \u0027\u0027;\n    if ((!monthNum || !yearStr) \u0026\u0026 isAnes) {\n      var anesParts = normId.match(/^ANES_(\\d{4})_(\\d{2})$/i);\n      if (anesParts) {\n        yearStr = yearStr || anesParts[1];\n        monthNum = monthNum || Number(anesParts[2]);\n      }\n    }\n    if ((!monthNum || !yearStr) \u0026\u0026 isPn) {\n      var pnParts = normId.match(/^PN_(\\d{4})_(\\d{2})$/i);\n      if (pnParts) {\n        yearStr = yearStr || pnParts[1];\n        monthNum = monthNum || Number(pnParts[2]);\n      }\n    }\n    if ((!monthNum || !yearStr) \u0026\u0026 isExtra) {\n      var extraParts = normId.match(/^EXTRA_(\\d{4})_(\\d{2})$/i);\n      if (extraParts) {\n        yearStr = yearStr || extraParts[1];\n        monthNum = monthNum || Number(extraParts[2]);\n      }\n    }\n    var monthName = THAI_MONTHS_MAP[monthNum] || \u0027\u0027;\n    var suffix = isAnes ? \u0027 (ดมยา)\u0027 : (isPn ? \u0027 (ผู้ช่วยพยาบาล)\u0027 : (isExtra ? \u0027 (ทีมเสริม)\u0027 : \u0027 (พยาบาล)\u0027));\n    var monthYearLabel = (monthName \u0026\u0026 yearStr)\n      ? (monthName + \u0027 \u0027 + yearStr + suffix)\n      : normId;\n    var dept = header.department || header.unit || (isAnes ? \u0027งานวิสัญญี (ดมยา)\u0027 : \u0027งานห้องผ่าตัด\u0027);\n    var totalBaht = computeTotalBaht_(payload);\n\n    var lastRow = sheet.getLastRow();\n    var matchingRows = [];\n    if (lastRow \u003e= 2) {\n      var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n      for (var i = 0; i \u003c ids.length; i++) {\n        if (normalizeId_(ids[i][0]) === normId) {\n          matchingRows.push(i + 2);\n        }\n      }\n    }\n\n    var targetRow = matchingRows.length \u003e 0 ? matchingRows[0] : (lastRow + 1);\n    var rowData = [toSafeCloudId_(normId), monthYearLabel, dept, Number(staffCount) || 0, totalBaht, updatedAt];\n    sheet.getRange(targetRow, 1).setNumberFormat(\u0027@\u0027);\n    sheet.getRange(targetRow, 1, 1, rowData.length).setValues([rowData]);\n    sheet.getRange(targetRow, 5).setNumberFormat(\u0027#,##0.00\u0027);\n\n    // ลบแถวซ้ำใน Summary_Log (ถ้ามี)\n    for (var dup = matchingRows.length - 1; dup \u003e= 1; dup--) {\n      sheet.deleteRow(matchingRows[dup]);\n    }\n  } catch (err) {\n    Logger.log(\u0027Summary_Log update skipped: \u0027 + err);\n  }\n}\n\n/**\n * ลบรายการออกจาก Summary_Log หากไม่มีข้อมูลเดือนนั้นเหลืออยู่ใน OR_Workload_DB แล้ว\n */\nfunction cleanupSummaryLogIfRemoved_(dbSheet, normId) {\n  try {\n    if (!normId) return;\n    var dbLastRow = dbSheet.getLastRow();\n    if (dbLastRow \u003e= 2) {\n      var dbIds = dbSheet.getRange(2, 1, dbLastRow - 1, 1).getValues();\n      for (var i = 0; i \u003c dbIds.length; i++) {\n        if (normalizeId_(dbIds[i][0]) === normId) {\n          return; // ยังมีแถวของเดือนนี้เหลืออยู่\n        }\n      }\n    }\n    var summarySheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SUMMARY_SHEET_NAME);\n    if (!summarySheet) return;\n    var sLastRow = summarySheet.getLastRow();\n    if (sLastRow \u003c 2) return;\n    var sIds = summarySheet.getRange(2, 1, sLastRow - 1, 1).getValues();\n    for (var r = sIds.length - 1; r \u003e= 0; r--) {\n      if (normalizeId_(sIds[r][0]) === normId) {\n        summarySheet.deleteRow(r + 2);\n      }\n    }\n  } catch (err) {\n    Logger.log(\u0027Summary_Log cleanup skipped: \u0027 + err);\n  }\n}\n\n/**\n * แบ่งข้อความยาวเป็นชิ้นย่อยไม่เกิน CHUNK_SIZE ตัวอักษร\n */\nfunction splitIntoChunks_(str) {\n  var chunks = [];\n  if (!str) return [\u0027\u0027];\n  for (var i = 0; i \u003c str.length; i += CHUNK_SIZE) {\n    chunks.push(str.substring(i, i + CHUNK_SIZE));\n  }\n  return chunks;\n}\n\n/**\n * รองรับคำขอ GET:\n * - ?action=ping\n * - ?action=list\n * - ?action=get\u0026id=DOC_2569_12 (หรือ 2569-12)\n */\nfunction doGet(e) {\n  try {\n    var params = (e \u0026\u0026 e.parameter) ? e.parameter : {};\n    var action = String(params.action || \u0027ping\u0027).toLowerCase();\n\n    if (action === \u0027ping\u0027) {\n      var ss = SpreadsheetApp.getActiveSpreadsheet();\n      return jsonResponse_({\n        ok: true,\n        message: \u0027เชื่อมต่อ Google Sheets สำเร็จ\u0027,\n        spreadsheetName: ss ? ss.getName() : \u0027\u0027,\n        timestamp: new Date().toISOString()\n      });\n    }\n\n    var sheet = getOrCreateDbSheet_();\n    var lastRow = sheet.getLastRow();\n\n    if (action === \u0027list\u0027) {\n      var months = [];\n      if (lastRow \u003e= 2) {\n        var metaRows = sheet.getRange(2, 1, lastRow - 1, 3).getValues();\n        for (var i = 0; i \u003c metaRows.length; i++) {\n          var rawCell = metaRows[i][0];\n          var rowId = (Object.prototype.toString.call(rawCell) === \u0027[object Date]\u0027)\n            ? String(rawCell)\n            : String(rawCell || \u0027\u0027).trim();\n          if (!rowId) continue;\n          months.push({\n            id: rowId,\n            normalizedId: normalizeId_(rawCell),\n            updatedAt: String(metaRows[i][1] || \u0027\u0027),\n            staffCount: Number(metaRows[i][2]) || 0,\n            rowIndex: i + 2\n          });\n        }\n      }\n      months.sort(function (a, b) {\n        var cmp = String(b.normalizedId || b.id).localeCompare(String(a.normalizedId || a.id));\n        if (cmp !== 0) return cmp;\n        return String(b.updatedAt || \u0027\u0027).localeCompare(String(a.updatedAt || \u0027\u0027));\n      });\n      return jsonResponse_({\n        ok: true,\n        months: months,\n        message: \u0027โหลดรายการเดือนสำเร็จ\u0027\n      });\n    }\n\n    if (action === \u0027get\u0027) {\n      var targetId = String(params.id || \u0027\u0027).trim();\n      var targetNorm = normalizeId_(targetId);\n      if (!targetId) {\n        return jsonResponse_({ ok: false, data: null, message: \u0027กรุณาระบุพารามิเตอร์ id\u0027 });\n      }\n      if (lastRow \u003c 2) {\n        return jsonResponse_({ ok: true, data: null, message: \u0027ยังไม่มีข้อมูลเดือนนี้บนคลาวด์\u0027 });\n      }\n\n      var lastCol = Math.max(sheet.getLastColumn(), 4);\n      var idCol = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n      var foundRow = -1;\n      // ค้นหาจากล่างขึ้นบน เพื่อให้ได้ข้อมูลล่าสุดหากมีแถวเก่าซ้ำอยู่\n      for (var r = idCol.length - 1; r \u003e= 0; r--) {\n        var cellVal = idCol[r][0];\n        if (String(cellVal).trim() === targetId || (targetNorm \u0026\u0026 normalizeId_(cellVal) === targetNorm)) {\n          foundRow = r + 2;\n          break;\n        }\n      }\n\n      if (foundRow === -1) {\n        return jsonResponse_({ ok: true, data: null, message: \u0027ยังไม่มีข้อมูลเดือนนี้บนคลาวด์\u0027 });\n      }\n\n      var rowVals = sheet.getRange(foundRow, 4, 1, lastCol - 3).getValues()[0];\n      var jsonStr = \u0027\u0027;\n      for (var c = 0; c \u003c rowVals.length; c++) {\n        if (rowVals[c] !== null \u0026\u0026 rowVals[c] !== undefined \u0026\u0026 rowVals[c] !== \u0027\u0027) {\n          jsonStr += String(rowVals[c]);\n        }\n      }\n\n      var parsedDoc = jsonStr ? JSON.parse(jsonStr) : null;\n      return jsonResponse_({\n        ok: true,\n        data: parsedDoc,\n        message: \u0027โหลดข้อมูลสำเร็จ\u0027\n      });\n    }\n\n    return jsonResponse_({ ok: false, message: \u0027ไม่รู้จัก action: \u0027 + action });\n  } catch (err) {\n    return jsonResponse_({\n      ok: false,\n      message: \u0027เกิดข้อผิดพลาดฝั่งเซิร์ฟเวอร์: \u0027 + (err \u0026\u0026 err.message ? err.message : String(err))\n    });\n  }\n}\n\n/**\n * รองรับคำขอ POST:\n * - { action: \u0027save\u0027, id: \u0027DOC_2569_12\u0027, payload: { ... } }\n * - { action: \u0027delete\u0027, id: \u0027...\u0027, rowIndex: 3 }\n * - { action: \u0027delete_many\u0027, items: [{ id: \u0027...\u0027, rowIndex: 3 }, ...] }\n */\nfunction doPost(e) {\n  var lock = LockService.getScriptLock();\n  var hasLock = false;\n  try {\n    hasLock = lock.tryLock(25000);\n    if (!hasLock) {\n      return jsonResponse_({\n        ok: false,\n        message: \u0027มีเครื่องอื่นกำลังบันทึกข้อมูลอยู่ กรุณาลองใหม่อีกครั้งในอีกสักครู่\u0027\n      });\n    }\n\n    var rawBody = (e \u0026\u0026 e.postData \u0026\u0026 e.postData.contents) ? e.postData.contents : \u0027\u0027;\n    if (!rawBody) {\n      return jsonResponse_({ ok: false, message: \u0027ไม่พบข้อมูลที่ส่งมาในคำขอ\u0027 });\n    }\n\n    var body = JSON.parse(rawBody);\n    var action = String(body.action || \u0027save\u0027).toLowerCase();\n    var sheet = getOrCreateDbSheet_();\n    var lastRow = sheet.getLastRow();\n\n    if (action === \u0027delete_many\u0027) {\n      var items = Array.isArray(body.items) ? body.items : [];\n      if (items.length === 0) {\n        return jsonResponse_({ ok: false, deletedCount: 0, message: \u0027ไม่ได้เลือกรายการที่ต้องการลบ\u0027 });\n      }\n\n      var rowSet = {};\n      var rowIndices = [];\n      var fallbackIds = [];\n      var affectedNorms = {};\n\n      for (var m = 0; m \u003c items.length; m++) {\n        var it = items[m] || {};\n        var rIdx = (it.rowIndex !== null \u0026\u0026 it.rowIndex !== undefined) ? Number(it.rowIndex) : -1;\n        var itId = String(it.id || \u0027\u0027).trim();\n        if (rIdx \u003e= 2 \u0026\u0026 rIdx \u003c= lastRow) {\n          if (!rowSet[rIdx]) {\n            rowSet[rIdx] = itId;\n            rowIndices.push(rIdx);\n          }\n        } else if (itId) {\n          fallbackIds.push(itId);\n        }\n      }\n\n      // เรียง rowIndex จากมากไปน้อย เพื่อลบจากล่างขึ้นบนโดยลำดับแถวไม่เลื่อน\n      rowIndices.sort(function (a, b) { return b - a; });\n      var bulkDeleted = 0;\n\n      for (var ri = 0; ri \u003c rowIndices.length; ri++) {\n        var rowNum = rowIndices[ri];\n        if (rowNum \u003c 2 || rowNum \u003e sheet.getLastRow()) continue;\n        var expectedId = rowSet[rowNum];\n        var expectedNorm = normalizeId_(expectedId);\n        var actualVal = sheet.getRange(rowNum, 1).getValue();\n        var actualNorm = normalizeId_(actualVal);\n        if (!expectedId || String(actualVal).trim() === expectedId || (expectedNorm \u0026\u0026 actualNorm === expectedNorm)) {\n          sheet.deleteRow(rowNum);\n          bulkDeleted++;\n          if (actualNorm) affectedNorms[actualNorm] = true;\n          else if (expectedNorm) affectedNorms[expectedNorm] = true;\n        } else if (expectedId) {\n          fallbackIds.push(expectedId);\n        }\n      }\n\n      // สำหรับรายการที่ไม่มี rowIndex หรือตำแหน่งเลื่อน ให้ค้นหาและลบตาม id จากล่างขึ้นบน\n      if (fallbackIds.length \u003e 0 \u0026\u0026 sheet.getLastRow() \u003e= 2) {\n        var remainLast = sheet.getLastRow();\n        var remainIds = sheet.getRange(2, 1, remainLast - 1, 1).getValues();\n        for (var rr = remainIds.length - 1; rr \u003e= 0; rr--) {\n          var rv = remainIds[rr][0];\n          var rvStr = String(rv).trim();\n          var rvNorm = normalizeId_(rv);\n          var matched = false;\n          for (var f = 0; f \u003c fallbackIds.length; f++) {\n            var fid = fallbackIds[f];\n            var fNorm = normalizeId_(fid);\n            if (rvStr === fid || (fNorm \u0026\u0026 rvNorm === fNorm)) {\n              matched = true;\n              break;\n            }\n          }\n          if (matched) {\n            sheet.deleteRow(rr + 2);\n            bulkDeleted++;\n            if (rvNorm) affectedNorms[rvNorm] = true;\n          }\n        }\n      }\n\n      var normKeys = Object.keys(affectedNorms);\n      for (var nk = 0; nk \u003c normKeys.length; nk++) {\n        cleanupSummaryLogIfRemoved_(sheet, normKeys[nk]);\n      }\n\n      if (bulkDeleted \u003e 0) {\n        return jsonResponse_({\n          ok: true,\n          deletedCount: bulkDeleted,\n          message: \u0027ลบรายการที่เลือกเรียบร้อย (\u0027 + bulkDeleted + \u0027 รายการ)\u0027\n        });\n      }\n      return jsonResponse_({\n        ok: false,\n        deletedCount: 0,\n        message: \u0027ไม่พบรายการที่ต้องการลบบน Google Sheets\u0027\n      });\n    }\n\n    if (action === \u0027delete\u0027) {\n      var delId = String(body.id || \u0027\u0027).trim();\n      var delNorm = normalizeId_(delId);\n      var reqRowIndex = body.rowIndex !== null \u0026\u0026 body.rowIndex !== undefined ? Number(body.rowIndex) : -1;\n      var deletedCount = 0;\n\n      if (reqRowIndex \u003e= 2 \u0026\u0026 reqRowIndex \u003c= lastRow) {\n        var rowCellVal = sheet.getRange(reqRowIndex, 1).getValue();\n        var rowMatches = !delId || String(rowCellVal).trim() === delId || (delNorm \u0026\u0026 normalizeId_(rowCellVal) === delNorm);\n        if (rowMatches) {\n          var removedNorm = normalizeId_(rowCellVal) || delNorm;\n          sheet.deleteRow(reqRowIndex);\n          deletedCount = 1;\n          cleanupSummaryLogIfRemoved_(sheet, removedNorm);\n          return jsonResponse_({\n            ok: true,\n            deletedCount: deletedCount,\n            message: \u0027ลบรายการเรียบร้อย\u0027\n          });\n        }\n      }\n\n      if (delId \u0026\u0026 lastRow \u003e= 2) {\n        var allIds = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n        for (var dIdx = allIds.length - 1; dIdx \u003e= 0; dIdx--) {\n          var v = allIds[dIdx][0];\n          if (String(v).trim() === delId || (delNorm \u0026\u0026 normalizeId_(v) === delNorm)) {\n            sheet.deleteRow(dIdx + 2);\n            deletedCount++;\n          }\n        }\n        if (deletedCount \u003e 0) {\n          cleanupSummaryLogIfRemoved_(sheet, delNorm);\n          return jsonResponse_({\n            ok: true,\n            deletedCount: deletedCount,\n            message: \u0027ลบรายการเรียบร้อย\u0027\n          });\n        }\n      }\n\n      return jsonResponse_({\n        ok: false,\n        deletedCount: 0,\n        message: \u0027ไม่พบรายการที่ต้องการลบบน Google Sheets\u0027\n      });\n    }\n\n    if (action !== \u0027save\u0027) {\n      return jsonResponse_({ ok: false, message: \u0027ไม่รองรับ POST action: \u0027 + action });\n    }\n\n    var rawId = String(body.id || (body.payload \u0026\u0026 body.payload.id) || \u0027\u0027).trim();\n    var payload = body.payload;\n    if (!rawId || !payload || typeof payload !== \u0027object\u0027) {\n      return jsonResponse_({ ok: false, message: \u0027ข้อมูลเอกสาร (id หรือ payload) ไม่ครบถ้วน\u0027 });\n    }\n\n    var normId = normalizeId_(rawId);\n    var safeId = toSafeCloudId_(normId);\n    var updatedAt = payload.updatedAt || new Date().toISOString();\n    payload.id = normId;\n    payload.updatedAt = updatedAt;\n    var staffCount = Array.isArray(payload.staff) ? payload.staff.length : 0;\n\n    var jsonStr = JSON.stringify(payload);\n    var chunks = splitIntoChunks_(jsonStr);\n\n    var matchingRows = [];\n    if (lastRow \u003e= 2) {\n      var idValues = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n      for (var i = 0; i \u003c idValues.length; i++) {\n        var existingVal = idValues[i][0];\n        if (String(existingVal).trim() === safeId || String(existingVal).trim() === rawId || (normId \u0026\u0026 normalizeId_(existingVal) === normId)) {\n          matchingRows.push(i + 2);\n        }\n      }\n    }\n\n    var targetRow = matchingRows.length \u003e 0 ? matchingRows[0] : (lastRow + 1);\n\n    // ตรวจสอบจำนวนคอลัมน์เดิม เพื่อเคลียร์คอลัมน์ chunk ส่วนเกินหากข้อมูลใหม่สั้นลง\n    var existingCols = Math.max(sheet.getLastColumn(), 4);\n    var neededCols = 3 + chunks.length;\n    var totalWriteCols = Math.max(existingCols, neededCols);\n\n    // เพิ่มหัวคอลัมน์ chunk ใหม่หากจำเป็น\n    if (neededCols \u003e existingCols) {\n      var extraHeaders = [];\n      for (var col = existingCols + 1; col \u003c= neededCols; col++) {\n        extraHeaders.push(\u0027jsonPayload_part\u0027 + (col - 3));\n      }\n      sheet.getRange(1, existingCols + 1, 1, extraHeaders.length)\n        .setValues([extraHeaders])\n        .setFontWeight(\u0027bold\u0027)\n        .setBackground(\u0027#e2e8f0\u0027);\n    }\n\n    var rowValues = [safeId, updatedAt, staffCount];\n    for (var k = 0; k \u003c chunks.length; k++) {\n      rowValues.push(chunks[k]);\n    }\n    while (rowValues.length \u003c totalWriteCols) {\n      rowValues.push(\u0027\u0027);\n    }\n\n    // บังคับเซลล์คอลัมน์ A เป็นข้อความล้วนก่อนเขียนค่า\n    sheet.getRange(targetRow, 1).setNumberFormat(\u0027@\u0027);\n    sheet.getRange(targetRow, 1, 1, rowValues.length).setValues([rowValues]);\n\n    // ลบแถวซ้ำเดิมของเดือนเดียวกัน (ถ้ามีจากเวอร์ชันก่อน)\n    for (var dupIdx = matchingRows.length - 1; dupIdx \u003e= 1; dupIdx--) {\n      sheet.deleteRow(matchingRows[dupIdx]);\n    }\n\n    // อัปเดตชีตสรุป Summary_Log\n    updateSummaryLog_(normId, updatedAt, staffCount, payload);\n\n    return jsonResponse_({\n      ok: true,\n      id: safeId,\n      normalizedId: normId,\n      updatedAt: updatedAt,\n      staffCount: staffCount,\n      chunks: chunks.length,\n      message: \u0027บันทึกข้อมูลขึ้น Google Sheets สำเร็จ\u0027\n    });\n  } catch (err) {\n    return jsonResponse_({\n      ok: false,\n      message: \u0027บันทึกข้อมูลไม่สำเร็จ: \u0027 + (err \u0026\u0026 err.message ? err.message : String(err))\n    });\n  } finally {\n    if (hasLock) {\n      lock.releaseLock();\n    }\n  }\n}\n";
 
       function escHtml(str) {
         return String(str == null ? '' : str)
@@ -2183,6 +2243,7 @@
         var mm = String(m).padStart(2, '0');
         if (dept === 'anesthesia') return 'ANES_' + y + '_' + mm;
         if (scrubSubForm === 'pn') return 'PN_' + y + '_' + mm;
+        if (scrubSubForm === 'extra') return 'EXTRA_' + y + '_' + mm;
         return y + '-' + mm + '-no-oncall';
       }
 
@@ -2209,11 +2270,13 @@
       function calcShiftTotal(member, shiftKey) {
         var shiftObj = (member.entries && member.entries[shiftKey]) || {};
         var excluded = member.excludedShifts || {};
+        var extra = member.extraTeamShifts || {};
         var sum = 0;
         var keys = Object.keys(shiftObj);
         for (var i = 0; i < keys.length; i++) {
           var dKey = keys[i];
-          if (excluded[shiftKey + '-' + dKey]) continue;
+          var skDay = shiftKey + '-' + dKey;
+          if (excluded[skDay] || extra[skDay]) continue;
           var cell = shiftObj[dKey];
           if (!cell) continue;
           sum += (Number(cell.ot) || 0) + (Number(cell.work) || 0);
@@ -2237,7 +2300,9 @@
         var m = Number(month) || 6;
         var y = Number(buddhistYear) || 2569;
         var isAnes = dept === 'anesthesia';
-        var isPn = !isAnes && scrubSubForm === 'pn';
+        var sub = !isAnes ? (scrubSubForm === 'pn' ? 'pn' : (scrubSubForm === 'extra' ? 'extra' : 'rn')) : 'rn';
+        var isPn = !isAnes && sub === 'pn';
+        var isExtra = !isAnes && sub === 'extra';
         var nextM = m === 12 ? 1 : m + 1;
         var nextY = m === 12 ? y + 1 : y;
         var src;
@@ -2247,14 +2312,16 @@
           src = ANESTHESIA_DEFAULT_STAFF_LIST;
         } else if (isPn) {
           src = PN_DEFAULT_STAFF_LIST;
+        } else if (isExtra) {
+          src = [{ id: 'staff-extra-1', name: '', position: '' }];
         } else {
           src = DEFAULT_STAFF_LIST;
         }
         var sigSrc = isAnes ? ANESTHESIA_DEFAULT_SIGNATURES : DEFAULT_SIGNATURES;
         return {
-          id: getMonthKey(m, y, isAnes ? 'anesthesia' : 'scrub', isPn ? 'pn' : 'rn'),
+          id: getMonthKey(m, y, isAnes ? 'anesthesia' : 'scrub', sub),
           dept: isAnes ? 'anesthesia' : 'scrub',
-          scrubSubForm: isAnes ? undefined : (isPn ? 'pn' : 'rn'),
+          scrubSubForm: isAnes ? undefined : sub,
           formVariant: 'no-oncall',
           updatedAt: new Date().toISOString(),
           header: {
@@ -2270,7 +2337,7 @@
             checkEveningNightShift: true,
             to: 'ผู้อำนวยการโรงพยาบาลอำนาจเจริญ',
             unit: isAnes ? 'งานวิสัญญี (ดมยา)' : 'งานห้องผ่าตัด',
-            roleGroup: isAnes ? 'พยาบาลวิสัญญี' : (isPn ? 'ผู้ช่วยพยาบาล' : 'พยาบาล'),
+            roleGroup: isAnes ? 'พยาบาลวิสัญญี' : (isPn ? 'ผู้ช่วยพยาบาล' : (isExtra ? 'พยาบาล / ทีมเสริม' : 'พยาบาล')),
             month: m,
             buddhistYear: y,
             holidays: []
@@ -2279,7 +2346,7 @@
             return {
               id: s.id,
               name: s.name || '',
-              position: s.position || (isAnes ? 'พยาบาลวิสัญญี' : (isPn ? 'ผู้ช่วยพยาบาล' : 'RNชำนาญการ')),
+              position: (s.position !== undefined && s.position !== '') ? s.position : (isExtra ? '' : (isAnes ? 'พยาบาลวิสัญญี' : (isPn ? 'ผู้ช่วยพยาบาล' : 'RNชำนาญการ'))),
               entries: { morning: {}, afternoon: {}, night: {} },
               highlights: {}
             };
@@ -2367,6 +2434,10 @@
         return /^PN[_-]\d{4}[_-]\d{1,2}$/i.test(String(rawId || '').trim());
       }
 
+      function isExtraCloudId(rawId) {
+        return /^EXTRA[_-]\d{4}[_-]\d{1,2}$/i.test(String(rawId || '').trim());
+      }
+
       function fromCloudId(rawId) {
         var s = String(rawId || '').trim();
         if (!s) return '';
@@ -2375,6 +2446,8 @@
         if (anesMatch) return 'ANES_' + anesMatch[1] + '_' + String(Number(anesMatch[2])).padStart(2, '0');
         var pnMatch = s.match(/^PN[_-](\d{4})[_-](\d{1,2})$/i);
         if (pnMatch) return 'PN_' + pnMatch[1] + '_' + String(Number(pnMatch[2])).padStart(2, '0');
+        var extraMatch = s.match(/^EXTRA[_-](\d{4})[_-](\d{1,2})$/i);
+        if (extraMatch) return 'EXTRA_' + extraMatch[1] + '_' + String(Number(extraMatch[2])).padStart(2, '0');
         var doc2Match = s.match(/^DOC2_(\d{4})_(\d{1,2})$/i);
         if (doc2Match) return doc2Match[1] + '-' + String(Number(doc2Match[2])).padStart(2, '0') + '-no-oncall';
         var ym2Match = s.match(/^(\d{4})-(\d{1,2})-no-oncall$/i);
@@ -2402,6 +2475,8 @@
         if (anesMatch) return 'ANES_' + anesMatch[1] + '_' + String(Number(anesMatch[2])).padStart(2, '0');
         var pnMatch = norm.match(/^PN_(\d{4})_(\d{1,2})$/i);
         if (pnMatch) return 'PN_' + pnMatch[1] + '_' + String(Number(pnMatch[2])).padStart(2, '0');
+        var extraMatch = norm.match(/^EXTRA_(\d{4})_(\d{1,2})$/i);
+        if (extraMatch) return 'EXTRA_' + extraMatch[1] + '_' + String(Number(extraMatch[2])).padStart(2, '0');
         var ymAny = norm.match(/^(\d{4})-(\d{1,2})(?:-no-oncall)?$/i);
         if (dept === 'anesthesia') {
           if (ymAny) return 'ANES_' + ymAny[1] + '_' + String(Number(ymAny[2])).padStart(2, '0');
@@ -2424,6 +2499,11 @@
         if (pnMatch) {
           var mNumP = parseInt(pnMatch[2], 10);
           if (THAI_MONTHS[mNumP - 1]) return THAI_MONTHS[mNumP - 1] + ' ' + pnMatch[1] + ' (ผู้ช่วยพยาบาล)';
+        }
+        var extraMatch = norm.match(/^EXTRA_(\d{4})_(\d{1,2})$/i);
+        if (extraMatch) {
+          var mNumE = parseInt(extraMatch[2], 10);
+          if (THAI_MONTHS[mNumE - 1]) return THAI_MONTHS[mNumE - 1] + ' ' + extraMatch[1] + ' (ทีมเสริม)';
         }
         var ymMatch = norm.match(/^(\d{4})-(\d{1,2})(?:-no-oncall)?$/i);
         if (ymMatch) {
@@ -2809,7 +2889,7 @@
         if (!docObj || dept !== 'scrub') return docObj;
         if (!Array.isArray(docObj.staff) || docObj.staff.length === 0) return docObj;
 
-        if (isPnCloudId(docObj.id) || docObj.scrubSubForm === 'pn') {
+        if (isPnCloudId(docObj.id) || docObj.scrubSubForm === 'pn' || isExtraCloudId(docObj.id) || docObj.scrubSubForm === 'extra') {
           var dedupedPn = dedupeAndMergeStaffList(docObj.staff, DEFAULT_STAFF_LIST);
           var pnNameChanged = dedupedPn.some(function (p, idx) {
             return !docObj.staff[idx] || p.name !== docObj.staff[idx].name;
@@ -3249,18 +3329,20 @@
               var dayObj = visibleDays[dIdx];
               var holCls = isHol(dayObj) ? 'wt-holiday-cell' : '';
               var dayEntries = (member.entries && member.entries[shift.key] && member.entries[shift.key][String(dayObj.day)]) || {};
-              var isShiftExcluded = Boolean(member.excludedShifts && member.excludedShifts[shift.key + '-' + dayObj.day]);
+              var skDayKey = shift.key + '-' + dayObj.day;
+              var isShiftExcluded = Boolean(member.excludedShifts && member.excludedShifts[skDayKey]);
+              var isExtraTeam = Boolean(member.extraTeamShifts && member.extraTeamShifts[skDayKey]);
 
               for (var fIdx = 0; fIdx < fCount; fIdx++) {
                 var field = activeFields[fIdx];
                 var edgeCls = (fIdx === 0 ? 'wt-day-first wt-day-start ' : '') + (fIdx === fCount - 1 ? 'wt-day-last wt-day-end' : '');
                 var hKey = shift.key + '-' + dayObj.day + '-' + field.key;
                 var isHl = Boolean(member.highlights && member.highlights[hKey]);
-                var hlCls = (isHl && !(readOnly && isShiftExcluded)) ? 'wt-highlighted' : '';
-                var exCls = (!readOnly && isShiftExcluded) ? 'wt-cell-excluded' : '';
+                var hlCls = (isHl && !(readOnly && (isShiftExcluded || isExtraTeam))) ? 'wt-highlighted' : '';
+                var exCls = !readOnly ? (isShiftExcluded ? 'wt-cell-excluded' : (isExtraTeam ? 'wt-cell-extra' : '')) : '';
                 var hlModeCls = (!readOnly && state.highlightMode) ? 'wt-data-cell--hl-mode' : '';
                 var val = dayEntries[field.key];
-                var displayVal = (readOnly && isShiftExcluded)
+                var displayVal = (readOnly && (isShiftExcluded || isExtraTeam))
                   ? ''
                   : ((val === undefined || val === null || val === '') ? '' : String(val));
 
@@ -3372,6 +3454,10 @@
         var ndBtn = document.getElementById('btn-night-deduct-modal');
         if (ndBtn) {
           ndBtn.style.display = isAnes ? 'none' : 'inline-flex';
+        }
+        var etBtn = document.getElementById('btn-extra-team-modal');
+        if (etBtn) {
+          etBtn.style.display = isAnes ? 'none' : 'inline-flex';
         }
         document.getElementById('sel-month').value = String(state.doc.header.month);
         document.getElementById('sel-year').value = String(state.doc.header.buddhistYear);
@@ -3680,7 +3766,7 @@
         var key = getMonthKey(m, y, dept, targetSub);
         var allLocal = loadLocalDocs(dept);
         var hasLocal = Boolean(allLocal[key]);
-        var dLabel = isAnes ? ' (ดมยา)' : (targetSub === 'pn' ? ' (ผู้ช่วยพยาบาล)' : ' (พยาบาล)');
+        var dLabel = isAnes ? ' (ดมยา)' : (targetSub === 'pn' ? ' (ผู้ช่วยพยาบาล)' : (targetSub === 'extra' ? ' (ทีมเสริม)' : ' (พยาบาล)'));
         if (hasLocal) {
           state.doc = cleanupScrubRnDocOnLoad(migrateDocumentPositions(allLocal[key]), dept);
           if (!isAnes) state.scrubSubForm = targetSub;
@@ -4561,7 +4647,7 @@
           if (res && res.ok && res.data) {
             state.doc = cleanupScrubRnDocOnLoad(migrateDocumentPositions(res.data), dept);
             if (dept === 'scrub') {
-              state.scrubSubForm = isPnCloudId(state.doc.id) ? 'pn' : 'rn';
+              state.scrubSubForm = isExtraCloudId(state.doc.id) ? 'extra' : (isPnCloudId(state.doc.id) ? 'pn' : 'rn');
             }
             saveLocalDoc(state.doc, dept);
             updateDynamicPageCss();
@@ -5016,6 +5102,9 @@
         if (incomingPerson && incomingPerson.excludedShifts && typeof incomingPerson.excludedShifts === 'object') {
           merged.excludedShifts = Object.assign({}, merged.excludedShifts || {}, incomingPerson.excludedShifts);
         }
+        if (incomingPerson && incomingPerson.extraTeamShifts && typeof incomingPerson.extraTeamShifts === 'object') {
+          merged.extraTeamShifts = Object.assign({}, merged.extraTeamShifts || {}, incomingPerson.extraTeamShifts);
+        }
         return merged;
       }
       function dedupeAndMergeStaffList(staffArray, defaultStaffList) {
@@ -5079,12 +5168,15 @@
         if (/RNชำนาญการ|ชำนาญการ|พยาบาลวิชาชีพ|RN/i.test(p)) return 'RNชำนาญการ';
         return p;
       }
-      function extractStaffOtWlFromPayload(payload) {
+      function extractStaffOtWlFromPayload(payload, formType) {
         if (!payload || typeof payload !== 'object') return [];
+        var isForm34 = String(formType || payload.formType || '').toLowerCase() === 'wlb34';
+        var teamNoOffset = isForm34 ? 2 : 0;
         var teamCaseMap = {};
-        ['team1', 'team2', 'team3'].forEach(function (tk) {
+        ['team1', 'team2', 'team3'].forEach(function (tk, tIdx) {
           var team = payload[tk];
           if (!team || typeof team !== 'object' || !Array.isArray(team.rows)) return;
+          var teamNo = teamNoOffset + tIdx + 1;
           var rows = team.rows.slice(0, 16);
           var smallCount = 0, bigCount = 0;
           rows.forEach(function (r) {
@@ -5100,11 +5192,12 @@
             if (seenInTeam[normKey]) return;
             seenInTeam[normKey] = true;
             if (!teamCaseMap[normKey]) {
-              teamCaseMap[normKey] = { big: bigCount, small: smallCount };
+              teamCaseMap[normKey] = { big: bigCount, small: smallCount, teamNo: teamNo };
             } else {
               teamCaseMap[normKey] = {
                 big: teamCaseMap[normKey].big + bigCount,
-                small: teamCaseMap[normKey].small + smallCount
+                small: teamCaseMap[normKey].small + smallCount,
+                teamNo: Math.min(teamCaseMap[normKey].teamNo || teamNo, teamNo)
               };
             }
           });
@@ -5122,9 +5215,10 @@
           var mappedCases = explicitCases || teamCaseMap[key] || null;
           var bigCases = mappedCases ? mappedCases.big : null;
           var smallCases = mappedCases ? mappedCases.small : null;
+          var teamNo = mappedCases && mappedCases.teamNo != null ? mappedCases.teamNo : null;
           if (!byStaff[key]) {
             order.push(key);
-            byStaff[key] = { name: cleanName, pos: String(rawPos || '').trim(), ot: ot, wl: wl, total: wliRound2(ot + wl), bigCases: bigCases, smallCases: smallCases };
+            byStaff[key] = { name: cleanName, pos: String(rawPos || '').trim(), ot: ot, wl: wl, total: wliRound2(ot + wl), bigCases: bigCases, smallCases: smallCases, teamNo: teamNo };
           } else {
             var prev = byStaff[key];
             var mOt = Math.max(prev.ot, ot);
@@ -5135,7 +5229,8 @@
             var mSmall = explicitCases
               ? (prev.smallCases || 0) + explicitCases.small
               : (prev.smallCases != null ? prev.smallCases : smallCases);
-            byStaff[key] = { name: prev.name, pos: prev.pos || String(rawPos || '').trim(), ot: mOt, wl: mWl, total: wliRound2(mOt + mWl), bigCases: mBig, smallCases: mSmall };
+            var mTeamNo = prev.teamNo != null && teamNo != null ? Math.min(prev.teamNo, teamNo) : (prev.teamNo != null ? prev.teamNo : teamNo);
+            byStaff[key] = { name: prev.name, pos: prev.pos || String(rawPos || '').trim(), ot: mOt, wl: mWl, total: wliRound2(mOt + mWl), bigCases: mBig, smallCases: mSmall, teamNo: mTeamNo };
           }
         }
         var summaryRows = Array.isArray(payload.summary) ? payload.summary : [];
@@ -5233,7 +5328,7 @@
           var dayNum = parseThaiDay(meta.day != null ? meta.day : hdr.day);
           var shiftKey = mapThaiShiftToKey(meta.shift != null ? meta.shift : hdr.shift);
           if (!dayNum || !shiftKey) return;
-          var extracted = extractStaffOtWlFromPayload(payload);
+          var extracted = extractStaffOtWlFromPayload(payload, meta.formType || payload.formType);
           if (extracted.length === 0) return;
 
           var anyApplied = false;
@@ -5424,7 +5519,7 @@
           var dayNum = parseThaiDay(meta.day != null ? meta.day : hdr.day);
           var shiftKey = mapThaiShiftToKey(meta.shift != null ? meta.shift : hdr.shift);
           if (!dayNum || !shiftKey) return;
-          var extracted = extractStaffOtWlFromPayload(payload);
+          var extracted = extractStaffOtWlFromPayload(payload, meta.formType || payload.formType);
           if (extracted.length === 0) return;
 
           var anyApplied = false;
@@ -5474,14 +5569,20 @@
               cell.work = nWl > 0 ? nWl : '';
               anyApplied = true;
             }
-            if ((canOt || canWl) && (entry.bigCases != null || entry.smallCases != null)) {
+            if ((canOt || canWl) && (entry.bigCases != null || entry.smallCases != null || entry.teamNo != null)) {
               if (!person.caseMeta || typeof person.caseMeta !== 'object') person.caseMeta = {};
               var metaKey = shiftKey + '-' + dayStr;
               var prevMeta = prevB && person.caseMeta[metaKey] ? person.caseMeta[metaKey] : null;
-              person.caseMeta[metaKey] = {
+              var nextMeta = {
                 big: (prevMeta ? prevMeta.big : 0) + (entry.bigCases || 0),
                 small: (prevMeta ? prevMeta.small : 0) + (entry.smallCases || 0)
               };
+              if (entry.teamNo != null || (prevMeta && prevMeta.teamNo != null)) {
+                nextMeta.teamNo = (prevMeta && prevMeta.teamNo != null && entry.teamNo != null)
+                  ? Math.min(prevMeta.teamNo, entry.teamNo)
+                  : (entry.teamNo != null ? entry.teamNo : prevMeta.teamNo);
+              }
+              person.caseMeta[metaKey] = nextMeta;
             }
             tMap[bKey] = { ot: Number(cell.ot) || 0, wl: Number(cell.work) || 0 };
           });
@@ -5832,7 +5933,9 @@
         state.dayPageTab = 'page1';
         var init = loadInitialDocForDept(dept);
         state.doc = init.doc;
-        state.scrubSubForm = (dept === 'scrub' && isPnCloudId(state.doc && state.doc.id)) ? 'pn' : 'rn';
+        state.scrubSubForm = dept === 'scrub'
+          ? (isExtraCloudId(state.doc && state.doc.id) ? 'extra' : (isPnCloudId(state.doc && state.doc.id) ? 'pn' : 'rn'))
+          : 'rn';
         loginPassInput.value = '';
         loginErrEl.className = 'login-error-msg';
         loginOverlay.classList.add('hidden');
@@ -6032,7 +6135,8 @@
                 var wl = auditToNum(cell.work);
                 if (ot <= 0 && wl <= 0) return;
                 var isExcluded = Boolean(person && person.excludedShifts && person.excludedShifts[sh.key + '-' + day]);
-                if (!isExcluded) {
+                var isExtraTeam = Boolean(person && person.extraTeamShifts && person.extraTeamShifts[sh.key + '-' + day]);
+                if (!isExcluded && !isExtraTeam) {
                   otSum += ot;
                   wlSum += wl;
                 }
@@ -6047,6 +6151,7 @@
                   wl: wl,
                   total: Math.round((ot + wl) * 100) / 100,
                   isExcluded: isExcluded,
+                  isExtraTeam: isExtraTeam,
                   caseInfo: auditFormatCaseWl(person, sh.key, day, ot, wl, isPn),
                   noOtAnomaly: wl > 0 && ot <= 0
                 });
@@ -6096,10 +6201,10 @@
             } else {
               html += '<div class="audit-table-wrap"><table class="audit-table"><thead><tr><th style="width:74px;">วันที่</th><th>เวร</th><th class="num">OT</th><th class="num">WL</th><th class="num">รวม</th><th>จำนวนเคส WL</th><th style="width:92px;text-align:center;">ลบเวรนี้</th></tr></thead><tbody>';
               selected.rows.forEach(function (r) {
-                var exTr = r.isExcluded ? ' class="audit-row-excluded"' : '';
-                var exCls = r.isExcluded ? ' audit-strike' : '';
+                var exTr = r.isExcluded ? ' class="audit-row-excluded"' : (r.isExtraTeam ? ' class="audit-row-extra"' : '');
+                var exCls = r.isExcluded ? ' audit-strike' : (r.isExtraTeam ? ' audit-strike-green' : '');
                 html += '<tr' + exTr + '><td class="center"><strong>' + r.day + '</strong></td>';
-                html += '<td>' + escHtml(r.shiftLabel) + (r.isExcluded ? '<span class="audit-excluded-pill">ตัดชดเชยวันทำการ (ไม่รวมเงิน)</span>' : '') + (r.noOtAnomaly ? '<span class="audit-warn-pill">⚠ ตรวจสอบ: ไม่มี OT</span>' : '') + '</td>';
+                html += '<td>' + escHtml(r.shiftLabel) + (r.isExcluded ? '<span class="audit-excluded-pill">ตัดชดเชยวันทำการ (ไม่รวมเงิน)</span>' : '') + (r.isExtraTeam ? '<span class="audit-extra-pill">ทีมเสริม (แยกฟอร์ม — ไม่รวมเงิน)</span>' : '') + (r.noOtAnomaly ? '<span class="audit-warn-pill">⚠ ตรวจสอบ: ไม่มี OT</span>' : '') + '</td>';
                 html += '<td class="num' + exCls + '">' + (r.ot > 0 ? auditFormatMoney(r.ot) : '-') + '</td>';
                 html += '<td class="num' + exCls + '">' + (r.wl > 0 ? auditFormatMoney(r.wl) : '-') + '</td>';
                 html += '<td class="num' + exCls + '"><strong>' + auditFormatMoney(r.total) + '</strong></td>';
@@ -6151,6 +6256,7 @@
                   if (ot <= 0 && wl <= 0) return;
                   shiftsToday++;
                   var isExcluded = Boolean(person && person.excludedShifts && person.excludedShifts[sh.key + '-' + day]);
+                  var isExtraTeam = Boolean(person && person.extraTeamShifts && person.extraTeamShifts[sh.key + '-' + day]);
                   bucket[sh.key].push({
                     subForm: subForm,
                     isPn: isPnSub,
@@ -6161,6 +6267,7 @@
                     wl: wl,
                     total: Math.round((ot + wl) * 100) / 100,
                     isExcluded: isExcluded,
+                    isExtraTeam: isExtraTeam,
                     caseInfo: auditFormatCaseWl(person, sh.key, day, ot, wl, isPnSub),
                     noOtAnomaly: wl > 0 && ot <= 0
                   });
@@ -6204,9 +6311,9 @@
               dHtml += '<div class="audit-table-wrap"><table class="audit-table"><thead><tr><th>ชื่อ - สกุล</th><th style="width:130px;">ตำแหน่ง</th><th class="num">OT</th><th class="num">WL</th><th class="num">รวม</th><th>เคส WL</th><th style="width:84px;text-align:center;">ลบเวรนี้</th></tr></thead><tbody>';
               rows.forEach(function (r) {
                 var isTriple = Boolean(activeBucket.tripleMap[r.subForm + ':' + r.staffId]);
-                var exTr2 = r.isExcluded ? ' class="audit-row-excluded"' : '';
-                var exCls2 = r.isExcluded ? ' audit-strike' : '';
-                dHtml += '<tr' + exTr2 + '><td><strong>' + escHtml(r.name) + '</strong>' + (r.isExcluded ? '<span class="audit-excluded-pill">ตัดชดเชยวันทำการ (ไม่รวมเงิน)</span>' : '') + (r.noOtAnomaly ? '<span class="audit-warn-pill">⚠ ตรวจสอบ: ไม่มี OT</span>' : '') + (isTriple ? '<span class="audit-warn-pill">⚠ ขึ้นครบ 3 เวรในวันเดียว</span>' : '') + '</td>';
+                var exTr2 = r.isExcluded ? ' class="audit-row-excluded"' : (r.isExtraTeam ? ' class="audit-row-extra"' : '');
+                var exCls2 = r.isExcluded ? ' audit-strike' : (r.isExtraTeam ? ' audit-strike-green' : '');
+                dHtml += '<tr' + exTr2 + '><td><strong>' + escHtml(r.name) + '</strong>' + (r.isExcluded ? '<span class="audit-excluded-pill">ตัดชดเชยวันทำการ (ไม่รวมเงิน)</span>' : '') + (r.isExtraTeam ? '<span class="audit-extra-pill">ทีมเสริม (แยกฟอร์ม — ไม่รวมเงิน)</span>' : '') + (r.noOtAnomaly ? '<span class="audit-warn-pill">⚠ ตรวจสอบ: ไม่มี OT</span>' : '') + (isTriple ? '<span class="audit-warn-pill">⚠ ขึ้นครบ 3 เวรในวันเดียว</span>' : '') + '</td>';
                 dHtml += '<td><span class="audit-role-chip ' + (r.isPn ? 'pn' : 'rn') + '">' + escHtml(r.position) + '</span></td>';
                 dHtml += '<td class="num' + exCls2 + '">' + (r.ot > 0 ? auditFormatMoney(r.ot) : '-') + '</td>';
                 dHtml += '<td class="num' + exCls2 + '">' + (r.wl > 0 ? auditFormatMoney(r.wl) : '-') + '</td>';
@@ -6351,6 +6458,7 @@
         if (!dObj || !Array.isArray(dObj.staff)) return norms;
         var dStr = String(dayNum);
         dObj.staff.forEach(function (p) {
+          if (p && p.extraTeamShifts && p.extraTeamShifts['night-' + dStr]) return;
           var cell = p && p.entries && p.entries.night && p.entries.night[dStr];
           if (!cell) return;
           if (auditToNum(cell.ot) + auditToNum(cell.work) > 0) {
@@ -6482,6 +6590,7 @@
               Object.keys(sm).forEach(function (dStr) {
                 var day = Number(dStr);
                 if (!(day >= 1 && day <= 31)) return;
+                if (person.extraTeamShifts && person.extraTeamShifts[sk + '-' + day]) return;
                 var cell = sm[dStr];
                 if (!cell) return;
                 var ot = auditToNum(cell.ot);
@@ -6634,6 +6743,7 @@
             Object.keys(p.entries.night).forEach(function (dStr) {
               var dNum = Number(dStr);
               if (!(dNum >= 1 && dNum <= totalDays)) return;
+              if (p.extraTeamShifts && p.extraTeamShifts['night-' + dNum]) return;
               var cell = p.entries.night[dStr];
               if (!cell || (auditToNum(cell.ot) + auditToNum(cell.work)) <= 0) return;
               if (!ndIsQualifyingNightDay(dNum, totalDays, month, year, holMap, ndState.nextMonthDay1Holiday)) return;
@@ -6938,6 +7048,317 @@
         showToast('ล้างไฮไลต์ตัดเวรสีแดงทั้งหมดและคืนยอดเงินเดิมแล้ว', 'info');
       });
 
+      /* =====================================================================
+         10d. Scrub Nurse Extra Team (ทีมเสริม) Modal (Scrub Nurse ONLY)
+         ===================================================================== */
+      var etModalEl = document.getElementById('extra-team-modal');
+      var etBodyEl = document.getElementById('et-modal-body');
+      var etSubtitleEl = document.getElementById('et-subtitle');
+      var ET_SHIFTS = [
+        { key: 'morning', label: 'เวรเช้า (8.00-16.00น.)', short: 'เช้า' },
+        { key: 'afternoon', label: 'เวรบ่าย (16.00-24.00น.)', short: 'บ่าย' },
+        { key: 'night', label: 'เวรดึก (00.00-8.00น.)', short: 'ดึก' }
+      ];
+      var etState = {
+        showSmallShifts: false,
+        selectedExtraMap: {},
+        allBuckets: []
+      };
+
+      function buildEtBuckets(rnDoc, pnDoc, totalDays) {
+        var buckets = [];
+        for (var day = 1; day <= totalDays; day++) {
+          var dStr = String(day);
+          ET_SHIFTS.forEach(function (sh) {
+            var members = [];
+            function collectFrom(dObj, subForm) {
+              if (!dObj || !Array.isArray(dObj.staff)) return;
+              dObj.staff.forEach(function (person) {
+                if (!person) return;
+                var cell = person.entries && person.entries[sh.key] && person.entries[sh.key][dStr];
+                if (!cell) return;
+                var ot = auditToNum(cell.ot);
+                var work = auditToNum(cell.work);
+                var total = Math.round((ot + work) * 100) / 100;
+                if (total <= 0) return;
+                var metaKey = sh.key + '-' + day;
+                var meta = person.caseMeta && person.caseMeta[metaKey];
+                var teamNo = meta && meta.teamNo != null ? Number(meta.teamNo) : null;
+                var alreadyExtra = Boolean(person.extraTeamShifts && person.extraTeamShifts[metaKey]);
+                members.push({
+                  selKey: subForm + ':' + person.id + '|' + metaKey,
+                  shiftDayKey: metaKey,
+                  subForm: subForm,
+                  staffId: person.id,
+                  name: person.name || '(ไม่ระบุชื่อ)',
+                  position: person.position || (subForm === 'pn' ? 'ผู้ช่วยพยาบาล' : 'RN'),
+                  ot: ot,
+                  work: work,
+                  total: total,
+                  teamNo: teamNo,
+                  alreadyExtra: alreadyExtra
+                });
+              });
+            }
+            collectFrom(rnDoc, 'rn');
+            collectFrom(pnDoc, 'pn');
+            if (members.length > 0) {
+              buckets.push({ id: day + '-' + sh.key, day: day, shiftKey: sh.key, shiftLabel: sh.label, members: members });
+            }
+          });
+        }
+        return buckets;
+      }
+
+      function renderExtraTeamModal() {
+        if (state.unlockedDept !== 'scrub' || !state.doc) return;
+        var pair = getAuditPairDocs();
+        var rnDoc = pair.rnDoc;
+        var pnDoc = pair.pnDoc;
+        var month = Number(state.doc.header && state.doc.header.month) || 6;
+        var year = Number(state.doc.header && state.doc.header.buddhistYear) || 2569;
+        var monthName = getThaiMonthName(month);
+        var totalDays = getDaysInMonth(month, year).length;
+
+        etSubtitleEl.textContent = 'เดือน ' + monthName + ' พ.ศ. ' + year + ' • แยกเวรที่ขึ้นเกิน 3 คนออกจากฟอร์มหลัก (ไฮไลต์สีเขียว & ซ่อนตอนพิมพ์ในฟอร์มหลัก และสร้างใบเบิกแยกในแท็บ "ทีมเสริม")';
+
+        var allBuckets = buildEtBuckets(rnDoc, pnDoc, totalDays);
+        etState.allBuckets = allBuckets;
+        var visibleBuckets = etState.showSmallShifts
+          ? allBuckets
+          : allBuckets.filter(function (b) { return b.members.length > 3; });
+
+        var shiftCount = 0, totalBaht = 0, staffSet = {};
+        allBuckets.forEach(function (b) {
+          b.members.forEach(function (m) {
+            if (etState.selectedExtraMap[m.selKey]) {
+              shiftCount++;
+              totalBaht += m.total;
+              staffSet[m.subForm + ':' + m.staffId] = true;
+            }
+          });
+        });
+        totalBaht = Math.round(totalBaht * 100) / 100;
+        var staffCount = Object.keys(staffSet).length;
+
+        var html = '';
+        if (!(month === 12 && year === 2569)) {
+          html += '<div class="et-month-note">ℹ️ ขณะนี้เปิดเดือน ' + escHtml(monthName) + ' พ.ศ. ' + year + ' (รองรับการแยกทีมเสริมสำหรับทุกเดือน — สามารถคลิกเลือกเจ้าหน้าที่ที่จะแยกเข้าใบเบิก "ทีมเสริม" ได้ทันที)</div>';
+        }
+        html += '<div class="et-top-controls">';
+        html += '<label class="nd-checkbox-label"><input type="checkbox" id="et-show-small-cb"' + (etState.showSmallShifts ? ' checked' : '') + ' /><span>แสดงเวรที่มีคนขึ้น ≤ 3 คนด้วย (' + allBuckets.length + ' เวรทั้งหมด)</span></label>';
+        html += '<div class="et-summary-pills"><span>เลือกทีมเสริม: <strong>' + shiftCount + '</strong> เวร</span><span>เจ้าหน้าที่: <strong>' + staffCount + '</strong> คน</span><span class="et-summary-baht">ยอดแยกเข้าทีมเสริม: <strong>' + auditFormatMoney(totalBaht) + '</strong> ฿</span></div>';
+        html += '</div>';
+
+        if (visibleBuckets.length === 0) {
+          html += '<div class="audit-empty">ไม่พบเวรที่มีเจ้าหน้าที่ขึ้นพร้อมกันเกิน 3 คนในเดือน ' + escHtml(monthName) + ' พ.ศ. ' + year + '<br />(สามารถติ๊ก "แสดงเวรที่มีคนขึ้น ≤ 3 คนด้วย" ด้านบนเพื่อเลือกแยกทีมเสริมด้วยตนเองได้)</div>';
+        } else {
+          html += '<div class="et-buckets-list">';
+          visibleBuckets.forEach(function (b) {
+            var extraCnt = b.members.filter(function (m) { return Boolean(etState.selectedExtraMap[m.selKey]); }).length;
+            var mainCnt = b.members.length - extraCnt;
+            var warn = mainCnt > 3;
+            html += '<div class="et-bucket-card' + (warn ? ' et-bucket-warn' : '') + '"><div class="et-bucket-head">';
+            html += '<div class="et-bucket-title"><strong>วันที่ ' + b.day + ' • ' + escHtml(b.shiftLabel) + '</strong><span class="et-bucket-total">(' + b.members.length + ' คน' + (b.members.length > 3 ? ' — เกิน 3 คน' : '') + ')</span></div>';
+            html += '<div class="et-bucket-counters"><span class="et-counter-main' + (warn ? ' warn' : '') + '">' + (warn ? '⚠ ' : '') + 'ทีมหลัก: ' + mainCnt + ' คน</span><span class="et-counter-extra">🟢 ทีมเสริม: ' + extraCnt + ' คน</span></div>';
+            html += '</div><div class="et-chips-row">';
+            b.members.forEach(function (m) {
+              var isEx = Boolean(etState.selectedExtraMap[m.selKey]);
+              html += '<button type="button" class="et-member-chip' + (isEx ? ' extra' : '') + '" data-et-sel="' + escHtml(m.selKey) + '" title="คลิกเพื่อ' + (isEx ? 'ย้ายกลับทีมหลัก' : 'แยกเป็นทีมเสริม') + ' — OT ' + auditFormatMoney(m.ot) + ', WL ' + auditFormatMoney(m.work) + '">';
+              html += '<span class="et-chip-name">' + (isEx ? '🟢 ' : '') + escHtml(m.name) + '</span>';
+              html += '<span class="nd-prev-grp ' + m.subForm + '">' + (m.subForm === 'pn' ? 'PN' : 'RN') + '</span>';
+              if (m.teamNo != null && m.teamNo >= 2) html += '<span class="et-team-badge">ทีม ' + m.teamNo + '</span>';
+              html += '<span class="et-chip-money">' + auditFormatMoney(m.total) + ' บ.</span></button>';
+            });
+            html += '</div></div>';
+          });
+          html += '</div>';
+        }
+        etBodyEl.innerHTML = html;
+      }
+
+      function openExtraTeamModal() {
+        if (state.unlockedDept !== 'scrub' || !state.doc) return;
+        var pair = getAuditPairDocs();
+        var m = Number(state.doc.header && state.doc.header.month) || 6;
+        var y = Number(state.doc.header && state.doc.header.buddhistYear) || 2569;
+        var totalDays = getDaysInMonth(m, y).length;
+        var buckets = buildEtBuckets(pair.rnDoc, pair.pnDoc, totalDays);
+        var initMap = {};
+        buckets.forEach(function (b) {
+          var hasSaved = b.members.some(function (mem) { return mem.alreadyExtra; });
+          if (hasSaved) {
+            b.members.forEach(function (mem) { if (mem.alreadyExtra) initMap[mem.selKey] = true; });
+          } else if (b.members.length > 3) {
+            b.members.forEach(function (mem) { if (mem.teamNo != null && mem.teamNo >= 2) initMap[mem.selKey] = true; });
+          }
+        });
+        etState.showSmallShifts = false;
+        etState.selectedExtraMap = initMap;
+        etModalEl.classList.add('open');
+        renderExtraTeamModal();
+      }
+      function closeExtraTeamModal() {
+        etModalEl.classList.remove('open');
+      }
+
+      document.getElementById('btn-extra-team-modal').addEventListener('click', openExtraTeamModal);
+      document.getElementById('et-close-btn').addEventListener('click', closeExtraTeamModal);
+      document.getElementById('et-cancel-btn').addEventListener('click', closeExtraTeamModal);
+      etModalEl.addEventListener('click', closeExtraTeamModal);
+      etBodyEl.addEventListener('click', function (e) {
+        var chip = e.target.closest('[data-et-sel]');
+        if (chip) {
+          var sk = chip.getAttribute('data-et-sel');
+          if (etState.selectedExtraMap[sk]) delete etState.selectedExtraMap[sk];
+          else etState.selectedExtraMap[sk] = true;
+          renderExtraTeamModal();
+        }
+      });
+      etBodyEl.addEventListener('change', function (e) {
+        if (e.target && e.target.id === 'et-show-small-cb') {
+          etState.showSmallShifts = Boolean(e.target.checked);
+          renderExtraTeamModal();
+        }
+      });
+      document.getElementById('et-apply-btn').addEventListener('click', function () {
+        if (state.unlockedDept !== 'scrub' || !state.doc) return;
+        var m = state.doc.header.month;
+        var y = state.doc.header.buddhistYear;
+        var ts = new Date().toISOString();
+        var pair = getAuditPairDocs();
+        var allLocal = loadLocalDocs('scrub') || {};
+        var extraKey = getMonthKey(m, y, 'scrub', 'extra');
+
+        var rnExtraById = {};
+        var pnExtraById = {};
+        Object.keys(etState.selectedExtraMap).forEach(function (selKey) {
+          if (!etState.selectedExtraMap[selKey]) return;
+          var pIdx = selKey.indexOf('|');
+          if (pIdx < 0) return;
+          var left = selKey.slice(0, pIdx);
+          var skDay = selKey.slice(pIdx + 1);
+          var cIdx = left.indexOf(':');
+          if (cIdx < 0) return;
+          var sub = left.slice(0, cIdx);
+          var sid = left.slice(cIdx + 1);
+          var target = sub === 'pn' ? pnExtraById : rnExtraById;
+          if (!target[sid]) target[sid] = {};
+          target[sid][skDay] = true;
+        });
+
+        function updateMain(baseDoc, mapById) {
+          var next = JSON.parse(JSON.stringify(baseDoc));
+          next.updatedAt = ts;
+          next.staff = (next.staff || []).map(function (mem) {
+            mem.extraTeamShifts = mapById[mem.id] || {};
+            return mem;
+          });
+          return next;
+        }
+        var nextRn = updateMain(pair.rnDoc, rnExtraById);
+        var nextPn = updateMain(pair.pnDoc, pnExtraById);
+
+        var baseExtra = allLocal[extraKey]
+          ? JSON.parse(JSON.stringify(allLocal[extraKey]))
+          : createDefaultDocument(m, y, 'scrub', null, 'extra');
+        baseExtra.id = extraKey;
+        baseExtra.dept = 'scrub';
+        baseExtra.scrubSubForm = 'extra';
+        baseExtra.updatedAt = ts;
+        baseExtra.header.month = m;
+        baseExtra.header.buddhistYear = y;
+        if (!baseExtra.header.roleGroup) baseExtra.header.roleGroup = 'พยาบาล / ทีมเสริม';
+        baseExtra.header.holidays = Array.isArray(nextRn.header.holidays) ? nextRn.header.holidays.slice() : [];
+
+        var extraStaff = [];
+        var totalExtraShifts = 0;
+        function appendFrom(srcDoc, mapById) {
+          (srcDoc.staff || []).forEach(function (person) {
+            var picked = mapById[person.id];
+            if (!picked) return;
+            var pickedKeys = Object.keys(picked).filter(function (k) { return picked[k]; });
+            if (pickedKeys.length === 0) return;
+            var entries = { morning: {}, afternoon: {}, night: {} };
+            var caseMeta = {};
+            var hasMoney = false;
+            pickedKeys.forEach(function (skDay) {
+              var dIdx = skDay.indexOf('-');
+              if (dIdx < 0) return;
+              var shKey = skDay.slice(0, dIdx);
+              var dStr = skDay.slice(dIdx + 1);
+              var cell = person.entries && person.entries[shKey] && person.entries[shKey][dStr];
+              if (!cell) return;
+              var ot = Number(cell.ot) || 0;
+              var wl = Number(cell.work) || 0;
+              if (ot <= 0 && wl <= 0) return;
+              entries[shKey][dStr] = { ot: ot > 0 ? ot : '', work: wl > 0 ? wl : '' };
+              if (person.caseMeta && person.caseMeta[skDay]) {
+                caseMeta[skDay] = Object.assign({}, person.caseMeta[skDay]);
+              }
+              hasMoney = true;
+              totalExtraShifts++;
+            });
+            if (hasMoney) {
+              var obj = { id: 'extra-' + person.id, name: person.name, position: person.position || '', entries: entries, highlights: {} };
+              if (Object.keys(caseMeta).length > 0) obj.caseMeta = caseMeta;
+              extraStaff.push(obj);
+            }
+          });
+        }
+        appendFrom(nextRn, rnExtraById);
+        appendFrom(nextPn, pnExtraById);
+        var extraCount = extraStaff.length;
+        baseExtra.staff = extraStaff.length > 0
+          ? extraStaff
+          : [{ id: 'staff-extra-1', name: '', position: '', entries: { morning: {}, afternoon: {}, night: {} }, highlights: {} }];
+
+        saveLocalDoc(nextRn, 'scrub');
+        saveLocalDoc(nextPn, 'scrub');
+        saveLocalDoc(baseExtra, 'scrub');
+        if (state.syncConfig.scriptUrl) {
+          apiSaveRemote(state.syncConfig.scriptUrl, nextRn, {}, 'scrub').catch(function () {});
+          apiSaveRemote(state.syncConfig.scriptUrl, nextPn, {}, 'scrub').catch(function () {});
+          apiSaveRemote(state.syncConfig.scriptUrl, baseExtra, {}, 'scrub').catch(function () {});
+        }
+        state.doc = state.scrubSubForm === 'pn' ? nextPn : (state.scrubSubForm === 'extra' ? baseExtra : nextRn);
+        renderAll();
+        closeExtraTeamModal();
+        showToast('แยกทีมเสริมสำเร็จ: ' + extraCount + ' คน (' + totalExtraShifts + ' เวร) — กดแท็บ "ทีมเสริม" เพื่อดู/พิมพ์ใบเบิกทีมเสริม', 'success');
+      });
+      document.getElementById('et-reset-all-btn').addEventListener('click', function () {
+        if (state.unlockedDept !== 'scrub' || !state.doc) return;
+        if (!window.confirm('ต้องการล้างการแยกทีมเสริมสีเขียวทั้งหมดและคืนยอดเงินกลับเข้าฟอร์มหลักหรือไม่?')) return;
+        var m = state.doc.header.month;
+        var y = state.doc.header.buddhistYear;
+        var ts = new Date().toISOString();
+        var pair = getAuditPairDocs();
+        var extraKey = getMonthKey(m, y, 'scrub', 'extra');
+        function clearEx(dObj) {
+          var next = JSON.parse(JSON.stringify(dObj));
+          next.updatedAt = ts;
+          next.staff = (next.staff || []).map(function (mem) { mem.extraTeamShifts = {}; return mem; });
+          return next;
+        }
+        var nextRn = clearEx(pair.rnDoc);
+        var nextPn = clearEx(pair.pnDoc);
+        var emptyExtra = createDefaultDocument(m, y, 'scrub', null, 'extra');
+        emptyExtra.id = extraKey;
+        emptyExtra.updatedAt = ts;
+        saveLocalDoc(nextRn, 'scrub');
+        saveLocalDoc(nextPn, 'scrub');
+        saveLocalDoc(emptyExtra, 'scrub');
+        if (state.syncConfig.scriptUrl) {
+          apiSaveRemote(state.syncConfig.scriptUrl, nextRn, {}, 'scrub').catch(function () {});
+          apiSaveRemote(state.syncConfig.scriptUrl, nextPn, {}, 'scrub').catch(function () {});
+          apiSaveRemote(state.syncConfig.scriptUrl, emptyExtra, {}, 'scrub').catch(function () {});
+        }
+        state.doc = state.scrubSubForm === 'pn' ? nextPn : (state.scrubSubForm === 'extra' ? emptyExtra : nextRn);
+        renderAll();
+        closeExtraTeamModal();
+        showToast('ล้างการแยกทีมเสริมสีเขียวทั้งหมดและคืนยอดเงินกลับเข้าฟอร์มหลักแล้ว', 'info');
+      });
+
       document.getElementById('btn-lock-dept').addEventListener('click', function () {
         flushPendingCloudSave();
         if (state.autoSyncTimer) clearTimeout(state.autoSyncTimer);
@@ -6948,6 +7369,7 @@
         closeWorkloadImportModal();
         closeAuditModal();
         closeNightDeductModal();
+        closeExtraTeamModal();
         if (toolsMenuEl) toolsMenuEl.classList.remove('open');
         closeMonthSwitchModal(false);
         wliState.volatileApiKey = '';
