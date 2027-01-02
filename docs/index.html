@@ -3532,7 +3532,7 @@
         html += '</table>';
 
         var padTo = opts.padToStaffCount !== undefined ? Number(opts.padToStaffCount) : 11;
-        var missingStaff = padTo > 0 ? Math.max(0, padTo - staffList.length) : 0;
+        var missingStaff = padTo > 0 ? Math.max(0, padTo - (staffSlice ? staffSlice.length : 0)) : 0;
         var missingGt = (padTo > 0 && !showGrandTotal) ? 1 : 0;
         if (padTo > 0 && (missingStaff > 0 || missingGt > 0)) {
           html += '<table class="wt-spacer-table' + (!readOnly ? ' wt-spacer-table--print-only' : '') + '" aria-hidden="true"><tbody>';
