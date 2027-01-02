@@ -1039,7 +1039,12 @@
       margin-bottom: 2px;
       font-weight: 600;
     }
-    .pp-sheet-footer { margin-top: 6px; }
+    .pp-sheet-footer,
+    .pp-sheet .signature-footer,
+    .pp-sheet .signature-footer-readonly {
+      margin-top: auto !important;
+      padding-top: 8px !important;
+    }
 
     /* ================= @media print (Exact Single-Sheet Fit <= 174mm for 15 Staff) ================= */
     @media print {
@@ -1082,6 +1087,11 @@
         break-inside: avoid;
         page-break-inside: avoid;
       }
+      body:not(.print-preview-open) .document-canvas {
+        display: flex !important;
+        flex-direction: column !important;
+        min-height: 186mm !important;
+      }
       body.print-preview-open .workspace-main { display: none !important; }
       body.print-preview-open .pp-overlay {
         position: static !important;
@@ -1094,10 +1104,11 @@
       }
       .pp-stage { display: block !important; overflow: visible !important; padding: 0 !important; margin: 0 !important; gap: 0 !important; }
       .pp-sheet {
+        display: flex !important;
+        flex-direction: column !important;
         width: 100% !important;
         max-width: 100% !important;
         min-width: 0 !important;
-        min-height: 0 !important;
         height: auto !important;
         margin: 0 !important;
         padding: 0 !important;
@@ -1109,6 +1120,9 @@
         break-inside: avoid;
         page-break-inside: avoid;
       }
+      .pp-sheet--legal { min-height: 186mm !important; }
+      .pp-sheet--a4 { min-height: 180mm !important; }
+      .pp-sheet-body { flex: 1 1 auto !important; }
       .pp-sheet:last-child { break-after: auto; page-break-after: auto; }
 
       /* Universal Zero-Overflow Print Fit (<= 156mm for 11 Staff, Safe 7mm 8mm Margins, A-/A+ Resizable) */
@@ -1177,8 +1191,22 @@
       .wt-table td.wt-cell-extra input.wt-cell-input,
       .wt-table td.wt-cell-extra .wt-cell-value { color: transparent !important; -webkit-text-fill-color: transparent !important; opacity: 0 !important; text-decoration: none !important; }
 
-      /* Larger Balanced 5-Column SignatureFooter in Print (A-/A+ & Scale Resizable) */
-      .signature-footer, .pp-sheet-footer { margin-top: 6px !important; padding: 0 4px !important; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; font-size: calc(var(--part-signature-fs, 11pt) * var(--print-scale, 1)) !important; line-height: 1.2 !important; color: #000000 !important; }
+      /* Larger Balanced 5-Column SignatureFooter Pinned to Bottom of Every Page (A-/A+ & Scale Resizable) */
+      .signature-footer,
+      .signature-footer-readonly,
+      .pp-sheet-footer,
+      .pp-sheet .signature-footer,
+      .pp-sheet .signature-footer-readonly,
+      .document-canvas .signature-footer {
+        margin-top: auto !important;
+        padding: 6px 4px 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        font-size: calc(var(--part-signature-fs, 11pt) * var(--print-scale, 1)) !important;
+        line-height: 1.2 !important;
+        color: #000000 !important;
+      }
       .signature-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 12px !important; width: 100% !important; }
       .signature-block { display: grid !important; grid-template-columns: auto minmax(44px, 1fr) auto !important; row-gap: 1px !important; font-size: inherit !important; line-height: 1.2 !important; }
       .signature-footer input, .sig-input, .sig-name, .sig-role, .sig-prefix, .sig-title, .sig-input-title { font-size: inherit !important; line-height: 1.2 !important; color: #000000 !important; }
